@@ -1,0 +1,51 @@
+{
+  "name": "@kinetune/cli",
+  "version": "5.0.1",
+  "description": "Command line for Kinetune: lyric videos, Spotify Canvas loops and AI music videos from your songs, for people and AI agents.",
+  "license": "MIT",
+  "author": {
+    "name": "Kinetune",
+    "email": "support@kinetune.com",
+    "url": "https://kinetune.com"
+  },
+  "homepage": "https://kinetune.com/developers#cli",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kinetune/cli.git"
+  },
+  "bugs": {
+    "url": "https://github.com/kinetune/cli/issues"
+  },
+  "keywords": [
+    "lyric video",
+    "spotify canvas",
+    "music video",
+    "cli",
+    "ai agents",
+    "mcp"
+  ],
+  "type": "module",
+  "bin": {
+    "kinetune": "dist/kinetune.mjs"
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "node build.mjs",
+    "prepublishOnly": "node build.mjs"
+  },
+  "devDependencies": {
+    "commander": "^15.0.0",
+    "esbuild": "^0.28.2",
+    "zod": "^4.6.5"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  }
+}
