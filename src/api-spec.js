@@ -1,6 +1,6 @@
 // Generated from the Kinetune API spec by the Kinetune monorepo (do not edit): the operations, request
 // building and schemas the CLI's commands are made from. Released with each CLI version.
-// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/n8n-verified/saas/packages/composition/src/categories.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/release-admin/saas/packages/composition/src/categories.ts
 var CATEGORY_IDS = [
   "release",
   "fall",
@@ -25,18 +25,18 @@ var CATEGORY_IDS = [
   "dreamy"
 ];
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/n8n-verified/saas/packages/composition/src/look.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/release-admin/saas/packages/composition/src/look.ts
 import { z as z4 } from "zod";
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/n8n-verified/saas/packages/composition/src/clips.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/release-admin/saas/packages/composition/src/clips.ts
 import { z } from "zod";
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/n8n-verified/saas/packages/composition/src/song.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/release-admin/saas/packages/composition/src/song.ts
 var SPECTRUM_BANDS = 32;
 var SECTION_TYPES = ["intro", "verse", "chorus", "drop", "bridge", "outro"];
 var FRAME_BYTES = 5 + SPECTRUM_BANDS;
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/n8n-verified/saas/packages/composition/src/clips.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/release-admin/saas/packages/composition/src/clips.ts
 var CUT_DENSITIES = ["one", "fewer", "even", "more"];
 var MAX_CLIP_SOURCES = 50;
 var TRANSITIONS = {
@@ -141,7 +141,7 @@ var EditSchema = z.object({
   clips: z.array(EditClipSchema).min(1).max(6e3)
 }).strict();
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/n8n-verified/saas/packages/composition/src/fonts.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/release-admin/saas/packages/composition/src/fonts.ts
 var FONTS = {
   inter: { family: "Inter", kind: "sans", weights: [300, 500, 700, 800] },
   montserrat: { family: "Montserrat", kind: "sans", weights: [500, 700, 800] },
@@ -202,7 +202,7 @@ var SCRIPT_FONTS = [
 var SCRIPT_FONT_STACK = SCRIPT_FONTS.map((f) => `"${f.family}"`).join(", ");
 var SCRIPT_CHAR = new RegExp(`[${SCRIPT_FONTS.flatMap((f) => f.range.split(",")).map((r) => r.replace("U+", "").split("-").map((h) => `\\u{${h}}`).join("-")).join("")}]`, "gu");
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/n8n-verified/saas/packages/composition/src/effects.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/release-admin/saas/packages/composition/src/effects.ts
 import { z as z2 } from "zod";
 var EFFECTS = {
   "light-leak": { name: "Light leak", group: "light" },
@@ -226,7 +226,7 @@ var EffectSchema = z2.object({ id: z2.enum(EFFECT_IDS), amount: z2.number().min(
 var EffectsSchema = z2.array(EffectSchema).max(MAX_EFFECTS).refine((list) => new Set(list.map((e) => e.id)).size === list.length, { message: "Each effect once" });
 var TAU = Math.PI * 2;
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/n8n-verified/saas/packages/composition/src/visualizers/engine-ids.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/release-admin/saas/packages/composition/src/visualizers/engine-ids.ts
 var VIZZ_ENGINE_IDS = [
   "mesh-grid",
   "sphericalShader",
@@ -243,10 +243,10 @@ var VIZZ_ENGINE_IDS = [
 var LIQUID_ENGINE = "liquid";
 var VISUALIZER_ENGINE_IDS = [...VIZZ_ENGINE_IDS, LIQUID_ENGINE];
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/n8n-verified/saas/packages/composition/src/lyric-styles.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/release-admin/saas/packages/composition/src/lyric-styles.ts
 import { z as z3 } from "zod";
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/n8n-verified/saas/packages/composition/src/short-styles.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/release-admin/saas/packages/composition/src/short-styles.ts
 var S = (x, y, blur, opacity) => ({ x, y, blur, opacity });
 var F = (font2, weight, more = {}) => ({ font: font2, weight, ...more });
 var SHORT_SPECS = {
@@ -537,7 +537,7 @@ var MIXTAPE_FLICKER = [
   F("abril-fatface", 400)
 ];
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/n8n-verified/saas/packages/composition/src/lyric-styles.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/release-admin/saas/packages/composition/src/lyric-styles.ts
 var LYRIC_STAGES = ["showcase", "kinetic"];
 var LYRIC_LAYOUTS = ["line", "stack", "word", "scatter", "typewriter", "cascade", "subtitle", "chat", "short"];
 var SHADER_REVEALS = ["burn", "ink", "smoke", "particles", "drip"];
@@ -997,7 +997,7 @@ function styleParts(id3) {
   return { style: id3, lyrics: { ...s.lyrics }, fx: { ...s.fx }, spectrum: { ...s.spectrum }, finish: { ...s.finish }, player: s.player, hero: s.hero ?? "none" };
 }
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/n8n-verified/saas/packages/composition/src/look.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/release-admin/saas/packages/composition/src/look.ts
 var LOOK_VERSION = 3;
 var ASPECT_RATIOS = ["9:16", "16:9", "1:1"];
 var AspectRatioSchema = z4.enum(ASPECT_RATIOS);
@@ -1136,6 +1136,8 @@ var LookSpecSchema = z4.object({
     blend: z4.enum(["screen", "lighten", "normal"]),
     // 0 = none: the picture alone (over a picture each visual is also capped at its own measured maximum).
     intensity: z4.number().min(0).max(1),
+    // Set by the person over a picture: how strongly every shot shows, in place of intensity, each shot's opacity and the caps.
+    strength: z4.number().min(0).max(1).optional(),
     shots: z4.object(Object.fromEntries(SECTION_TYPES.map((t) => [t, ShotSchema]))).strict()
   }).strict(),
   motion: z4.object({
@@ -1161,6 +1163,10 @@ var DisplaySchema = z4.object({
   cover: z4.boolean().default(true),
   lyrics: z4.boolean().default(true),
   badges: z4.boolean().default(true),
+  clips: z4.boolean().optional(),
+  // false: the clips are left out (the video's ground and visual show); omitted: on
+  song: z4.boolean().optional(),
+  // false: the song is left out of the sound (a silent video); omitted: on
   censor: z4.boolean().optional(),
   // swear words show their vowels as * (the song is untouched); omitted: off
   headline: z4.enum(HEADLINES).optional(),
@@ -1178,10 +1184,26 @@ var DisplaySchema = z4.object({
 }).strict();
 var DEFAULT_DISPLAY = { title: true, artist: true, cover: true, lyrics: true, badges: true };
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/n8n-verified/saas/packages/composition/src/outro.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/release-admin/saas/packages/composition/src/colours.ts
+var COLOUR_SETS = {
+  midnight: { label: "Midnight", palette: { text: "#F4F6FF", muted: "#AEB8DD", accent: "#5B8CFF", accent2: "#9B7BFF", shade: "#070B1A" } },
+  ember: { label: "Ember", palette: { text: "#FFF4EC", muted: "#E3BBA4", accent: "#FF6A2B", accent2: "#FFB23F", shade: "#160805" } },
+  neon: { label: "Neon", palette: { text: "#FFFFFF", muted: "#C7F9F1", accent: "#00F0C8", accent2: "#FF2E93", shade: "#05050A" } },
+  rose: { label: "Rose", palette: { text: "#FFF1F5", muted: "#E6B8C6", accent: "#FF5C8A", accent2: "#FFB3C7", shade: "#1A0710" } },
+  forest: { label: "Forest", palette: { text: "#F1FFF4", muted: "#B8D9BF", accent: "#3DDC84", accent2: "#C6F25B", shade: "#04120A" } },
+  gold: { label: "Gold", palette: { text: "#FFF9EA", muted: "#DCCB9F", accent: "#F5C542", accent2: "#FF8A3D", shade: "#120D02" } },
+  ocean: { label: "Ocean", palette: { text: "#EFFBFF", muted: "#A9D3E3", accent: "#22B8F0", accent2: "#4AF2D1", shade: "#021018" } },
+  violet: { label: "Violet", palette: { text: "#F7F0FF", muted: "#C9B6E8", accent: "#A35BFF", accent2: "#FF6BD6", shade: "#0D0618" } },
+  canary: { label: "Canary", palette: { text: "#FFFFFF", muted: "#D6D6CF", accent: "#FFE500", accent2: "#FF4FA3", shade: "#0E0E13" } },
+  mono: { label: "Black and white", palette: { text: "#FFFFFF", muted: "#A8A8A8", accent: "#FFFFFF", accent2: "#8A8A8A", shade: "#000000" } }
+};
+var COLOUR_SET_IDS = Object.keys(COLOUR_SETS);
+var COLOUR_CHOICES = ["style", "cover", ...COLOUR_SET_IDS];
+
+// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/release-admin/saas/packages/composition/src/outro.ts
 import { z as z5 } from "zod";
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/n8n-verified/saas/packages/composition/src/defaults.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/release-admin/saas/packages/composition/src/defaults.ts
 var EXAMPLE_LOOK = {
   version: LOOK_VERSION,
   category: "release",
@@ -1221,7 +1243,7 @@ var EXAMPLE_LOOK = {
   motion: { energy: 0.6, intro: "rise" }
 };
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/n8n-verified/saas/packages/composition/src/outro.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/release-admin/saas/packages/composition/src/outro.ts
 var hex2 = z5.string().regex(/^#[0-9a-fA-F]{6}$/);
 var font = z5.enum(FONT_IDS);
 var OUTRO_BACKDROPS = ["scrim", "darken", "blur"];
@@ -1245,17 +1267,21 @@ var OutroDesignSchema = z5.object({
 }).strict();
 var OutroDisplaySchema = DisplaySchema.omit({ lyrics: true, headline: true, title_card: true });
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/n8n-verified/saas/packages/composition/src/visualizers/choice-schema.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/release-admin/saas/packages/composition/src/visualizers/choice-schema.ts
 import { z as z6 } from "zod";
+var VISUAL_STRENGTH = { min: 0.1, max: 1, step: 0.05 };
 var VisualKeySchema = z6.string().regex(/^[A-Za-z0-9-]+\/[a-z0-9-]+$/, 'A visual key from GET /v1/options (visualizers), like "liquid/amber-aurora"');
 var VisualChoiceSchema = z6.object({
   /** The visual for the whole song, or "none" (no visual at all). */
   preset: z6.union([z6.literal("none"), VisualKeySchema]),
   /** Another visual for some sections (intro, verse, chorus, bridge, drop, outro). */
-  sections: z6.partialRecord(z6.enum(SECTION_TYPES), VisualKeySchema).optional()
+  sections: z6.partialRecord(z6.enum(SECTION_TYPES), VisualKeySchema).optional(),
+  /** How strongly it shows over a picture (clips), 0.1–1; left out, the visual's own level (visualStrength). The Visualizer picture
+   *  always plays it at full strength. */
+  strength: z6.number().min(VISUAL_STRENGTH.min).max(VISUAL_STRENGTH.max).optional()
 }).strict();
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/n8n-verified/saas/packages/composition/src/background-motion.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/release-admin/saas/packages/composition/src/background-motion.ts
 var DIRECTIONS = {
   center: [0, 0],
   up: [0, -1],
@@ -1268,7 +1294,7 @@ var DIRECTIONS = {
   "down-right": [Math.SQRT1_2, Math.SQRT1_2]
 };
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/n8n-verified/saas/packages/composition/src/stock.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/release-admin/saas/packages/composition/src/stock.ts
 var STOCK_PROVIDERS = {
   pexels: { name: "Pexels", url: "https://www.pexels.com", kinds: ["photo", "video"] },
   // Pixabay's API serves photos at most 1280 px: too small for a background, so only its videos are offered.
@@ -1277,12 +1303,12 @@ var STOCK_PROVIDERS = {
 var STOCK_PROVIDER_IDS = Object.keys(STOCK_PROVIDERS);
 var STOCK_ITEM_ID_PATTERN = new RegExp(`^(?:(${STOCK_PROVIDER_IDS.join("|")}):)?\\d{1,20}$`);
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/n8n-verified/saas/packages/composition/src/clips-editor.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/release-admin/saas/packages/composition/src/clips-editor.ts
 var VISUAL_ENERGIES = [{ value: "all", label: "All" }, { value: "calm", label: "Calm" }, { value: "medium", label: "Medium" }, { value: "bold", label: "Bold" }];
 var CLIP_SORTS = [{ value: "best", label: "Best first" }, { value: "newest", label: "Newest" }, { value: "length", label: "Length" }];
 var CLIP_BROWSE_SHAPES = [{ value: "both", label: "Both" }, { value: "tall", label: "Tall" }, { value: "wide", label: "Wide" }];
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/n8n-verified/saas/packages/composition/src/canvas-frame.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/release-admin/saas/packages/composition/src/canvas-frame.ts
 var CANVAS_SPEEDS = [0.25, ...CLIP_SPEEDS];
 var CANVAS_CROSSFADE = { min: 0.25, max: 2, default: 0.75, step: 0.05 };
 var CANVAS_CAMERAS = ["still", "push", "pull"];
@@ -1292,7 +1318,7 @@ var CANVAS_ZOOM = { min: 1, max: 3 };
 var HEX_COLOUR = /^#[0-9a-fA-F]{6}$/;
 var DEFAULT_CANVAS_FRAME = { crossfade: CANVAS_CROSSFADE.default, camera: "still", fade: false, x: 0, y: 0, zoom: 1, rotate: 0, colour: null, steady: false };
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/n8n-verified/saas/packages/composition/src/canvas-settings.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/release-admin/saas/packages/composition/src/canvas-settings.ts
 import { z as z7 } from "zod";
 var CANVAS_SECONDS = { min: 3, max: 8, default: 8 };
 var CANVAS_VISUAL_KEY = /^[A-Za-z0-9-]+\/[a-z0-9-]+$/;
@@ -1313,10 +1339,10 @@ var CanvasLookSchema = z7.object({
   atmosphere: z7.enum(OVERLAYS).default("none")
 }).strict().refine((v) => v.fill !== "colour" || v.fill_colour, { message: "A colour fill needs fill_colour", path: ["fill_colour"] });
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/n8n-verified/saas/packages/video-types/src/index.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/release-admin/saas/packages/video-types/src/index.ts
 import { z as z10 } from "zod";
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/n8n-verified/saas/packages/video-types/src/kit.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/release-admin/saas/packages/video-types/src/kit.ts
 var KIT_KINDS = ["outfit", "place", "prop"];
 var KIT_ANGLES = ["wide", "three-quarter", "side", "reverse", "corner", "low", "high", "overhead", "detail", "framed"];
 var KIT_ANGLE_LINES = {
@@ -1338,7 +1364,7 @@ var SHOT_MOVES = ["push-in", "pull-out", "arc", "tilt", "dolly", "handheld", "lo
 var CHARACTER_DESCRIPTION_MIN = 10;
 var CHARACTER_DESCRIPTION_MAX = 600;
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/n8n-verified/saas/packages/video-types/src/model-guide.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/release-admin/saas/packages/video-types/src/model-guide.ts
 var AA_T2V = { board: "Artificial Analysis \xB7 Text to video with audio", source: "Artificial Analysis Video Arena", url: "https://artificialanalysis.ai/video/leaderboard/text-to-video" };
 var AA_I2V = { board: "Artificial Analysis \xB7 Image to video with audio", source: "Artificial Analysis Video Arena", url: "https://artificialanalysis.ai/video/leaderboard/image-to-video" };
 var DA_MULTI = { board: "DesignArena \xB7 Multi-image to video", source: "DesignArena", url: "https://designarena.ai/leaderboard?tab=video&section=video&board=multi-to-video" };
@@ -1395,7 +1421,7 @@ var MUSIC_VIDEO_MODEL_GUIDES = {
   }
 };
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/n8n-verified/saas/packages/video-types/src/visual-styles.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/release-admin/saas/packages/video-types/src/visual-styles.ts
 var MUSIC_VIDEO_STYLE_IDS = [
   "natural",
   "film",
@@ -1417,7 +1443,7 @@ var MUSIC_VIDEO_STYLE_IDS = [
   "clay"
 ];
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/n8n-verified/saas/packages/video-types/src/cover-art.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/release-admin/saas/packages/video-types/src/cover-art.ts
 import { z as z8 } from "zod";
 var COVER_STYLE_IDS = ["auto", "portrait", "snapshot", "film-still", "object", "place", "painted", "illustrated", "cartoon", "anime", "collage", "3d", "graphic", "type"];
 var COVER_VIBE_IDS = ["dark", "sad", "romantic", "aggressive", "luxury", "aesthetic", "urban", "hood", "space", "surreal", "vintage"];
@@ -1472,7 +1498,7 @@ var CoverRequestSchema = z8.object({
 }).strict().refine((r) => r.style !== "type" || r.words !== "none", { message: "The Type style needs words: title, or artist and title", path: ["words"] });
 var CoverRedrawSchema = z8.object({ cover_id: z8.string().min(1), note: z8.string().trim().min(1).max(COVER_NOTE_MAX), credits: z8.number().int().positive() }).strict();
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/n8n-verified/saas/packages/video-types/src/song-models.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/release-admin/saas/packages/video-types/src/song-models.ts
 import { z as z9 } from "zod";
 var SONG_MODEL_IDS = ["mureka-v9-5", "lyria-3-5", "eleven-music-v2-5", "minimax-music-3"];
 var DEFAULT_SONG_MODEL = "mureka-v9-5";
@@ -1506,7 +1532,7 @@ var SongDraftFormSchema = z9.object({
 }).strict();
 var SongWritePickSchema = z9.object({ style: z9.boolean().optional(), voice: z9.boolean().optional() }).strict();
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/n8n-verified/saas/packages/video-types/src/index.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/release-admin/saas/packages/video-types/src/index.ts
 var MAX_VARIATIONS = 4;
 var variations = z10.number().int().min(1).max(MAX_VARIATIONS).default(1);
 var MIN_TRIM_SECONDS = 8;
@@ -1542,6 +1568,7 @@ var UploadCreateSchema = z10.object({
 }).strict();
 var LookRequestSchema = z10.object({
   lyric_style: z10.enum(LYRIC_STYLE_IDS).optional(),
+  colours: z10.enum(COLOUR_CHOICES).optional(),
   behind: z10.boolean().optional(),
   visual: VisualChoiceSchema.optional(),
   background: BackgroundChoiceSchema.optional()
@@ -1636,8 +1663,12 @@ var VideoDraftEditShape = z10.object({
   type: z10.enum(["lyric-video", "canvas"]).default("lyric-video"),
   reset: z10.boolean().optional(),
   lyric_style: z10.enum(LYRIC_STYLE_IDS).nullable().optional(),
+  /** A lyric video's colours: "style" (its lyric style's own), "cover" (the song's cover's) or a set (get_options colours). */
+  colours: z10.enum(COLOUR_CHOICES).optional(),
   behind: z10.boolean().nullable().optional(),
   visual: z10.string().min(1).max(120).nullable().optional(),
+  /** How strongly a lyric video's visual shows over clips (0.1–1); null: the visual's own level. */
+  visual_strength: z10.number().min(VISUAL_STRENGTH.min).max(VISUAL_STRENGTH.max).nullable().optional(),
   picture: z10.enum(["clips", "visualizer", "cover"]).optional(),
   sources: z10.object({ moods: z10.array(z10.string().min(1).max(80)).max(40).optional(), folders: z10.array(z10.string().min(1).max(80)).max(40).optional() }).strict().optional(),
   density: z10.enum(CUT_DENSITIES).optional(),
@@ -1685,7 +1716,7 @@ function checkVideoDraftEdit(v, ctx) {
     for (const key of ["loop", "seconds", "cut", "motion", "light", "atmosphere", "frame"]) if (v[key] !== void 0) ctx.addIssue({ code: "custom", path: [key], message: `${key} is for a Canvas (type canvas)` });
     if (v.picture === "cover") ctx.addIssue({ code: "custom", path: ["picture"], message: "A lyric video's picture is clips or visualizer" });
   } else {
-    for (const key of ["lyric_style", "behind", "density", "shape", "joins", "format", "trim", "display"]) if (v[key] !== void 0) ctx.addIssue({ code: "custom", path: [key], message: `${key} is for a lyric video` });
+    for (const key of ["lyric_style", "behind", "visual_strength", "density", "shape", "joins", "format", "trim", "display"]) if (v[key] !== void 0) ctx.addIssue({ code: "custom", path: [key], message: `${key} is for a lyric video` });
   }
 }
 var VideoDraftEditSchema = VideoDraftEditShape.superRefine(checkVideoDraftEdit);
@@ -1963,13 +1994,13 @@ var MusicVideoRequestSchema = z10.object({
 });
 var VideoRequestSchema = z10.discriminatedUnion("type", [LyricVideoRequestSchema, CanvasRequestSchema, MusicVideoRequestSchema]);
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/n8n-verified/saas/packages/api-spec/src/song-brief.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/release-admin/saas/packages/api-spec/src/song-brief.ts
 var SONG_BRIEF_LIMITS = { theme: 400, tone: 80, story: 1200, setting: 300, section: 60, feeling: 240, sections: 40 };
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/n8n-verified/saas/packages/api-spec/src/index.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/release-admin/saas/packages/api-spec/src/index.ts
 import { z as z12 } from "zod";
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/n8n-verified/saas/packages/api-spec/src/artist-pages.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/release-admin/saas/packages/api-spec/src/artist-pages.ts
 import { z as z11 } from "zod";
 var seg = (re) => (url) => url.pathname.match(re)?.[1] ?? null;
 var PLATFORMS = [
@@ -2178,11 +2209,11 @@ var PageDocSchema = z11.object({
 });
 var PageDocPatchSchema = z11.object(Object.fromEntries(Object.entries(PageDocSchema.shape).map(([key, schema]) => [key, (schema instanceof z11.ZodDefault ? schema.unwrap() : schema).optional()])));
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/n8n-verified/saas/packages/api-spec/src/versioning.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/release-admin/saas/packages/api-spec/src/versioning.ts
 var API_VERSION = 1;
 var deprecationNote = (d) => `Deprecated since ${d.since}${d.use ? `: use ${d.use} instead` : ""}. It stops working on ${d.sunset}.`;
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/n8n-verified/saas/packages/api-spec/src/queue.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/release-admin/saas/packages/api-spec/src/queue.ts
 var minutes = (seconds) => Math.max(1, Math.round(seconds / 60));
 function queueLabel(queue) {
   if (queue.reason === "plan_limit") return queue.position && queue.position > 1 ? `#${queue.position} in line` : "Next in line";
@@ -2190,7 +2221,7 @@ function queueLabel(queue) {
   return queue.estimated_wait_seconds != null ? `Machines busy \xB7 about ${minutes(queue.estimated_wait_seconds)} min` : "Machines busy";
 }
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/n8n-verified/saas/packages/api-spec/src/index.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/release-admin/saas/packages/api-spec/src/index.ts
 var SCOPES = ["videos:read", "videos:write", "music:read", "music:write", "library:read", "library:write", "organizations:read", "organizations:write"];
 var SCOPE_DESCRIPTIONS = {
   "videos:read": "See videos, quotes and your credit balance",
@@ -2253,9 +2284,9 @@ var lyricInput = z12.object({
   song_id: songId,
   callback_url: CALLBACK,
   metadata: METADATA,
-  look: lyricShape.look.describe(`How it looks. Anything left out is the song's draft, picked by rules (get_song_draft shows it). Change any part: "lyric_style" (get_options lyric_styles), "behind" (true: big words go behind the subject of the clips, a person or a solid figure, which stands in front of them; only the lyric styles get_options marks behind: true take it, others keep their words in front; the behind style has it on, false turns it off), "visual" (get_options visualizers), and "background": {"kind":"clips","sources":{"moods":["euphoria"],"folders":["folder_\u2026"]},"density":"even","transitions":{"style":"auto","amount":0.5,"feel":0.5},"grade":"clean","grade_amount":1,"effects":[{"id":"film-grain","amount":0.5}],"shape":"both","fill":"blur","speed":1} for short clips cut on the beat (moods: get_options clip_moods; folders: list_clip_folders; transitions, grades and densities: get_options; grade_amount: the grade's strength 0\u20131, default 1; effects: up to three from get_options effects, each with an amount 0\u20131, drawn over the clips across the song), or {"kind":"visualizer"} for a visual that fills the frame. The lyric style brings its colours and type. No AI designs anything: a lyric video costs its per-video price and render only (quote_lyric_video shows both)`),
+  look: lyricShape.look.describe(`How it looks. Anything left out is the song's draft, picked by rules (get_song_draft shows it). Change any part: "lyric_style" (get_options lyric_styles), "behind" (true: big words go behind the subject of the clips, a person or a solid figure, which stands in front of them; only the lyric styles get_options marks behind: true take it, others keep their words in front; the behind style has it on, false turns it off), "colours" ("style": the lyric style's own, the default; "cover": the song's cover's colours, the style's own without a cover; or a set from get_options colours: any colours suit any style), "visual" (get_options visualizers: {"preset":"liquid/\u2026"}, with "strength" 0.1\u20131 for how strongly it shows over clips; left out, the visual's own level; the Visualizer picture plays it at full strength), and "background": {"kind":"clips","sources":{"moods":["euphoria"],"folders":["folder_\u2026"]},"density":"even","transitions":{"style":"auto","amount":0.5,"feel":0.5},"grade":"clean","grade_amount":1,"effects":[{"id":"film-grain","amount":0.5}],"shape":"both","fill":"blur","speed":1} for short clips cut on the beat (moods: get_options clip_moods; folders: list_clip_folders; transitions, grades and densities: get_options; grade_amount: the grade's strength 0\u20131, default 1; effects: up to three from get_options effects, each with an amount 0\u20131, drawn over the clips across the song), or {"kind":"visualizer"} for a visual that fills the frame. The lyric style brings its type, and its colours unless "colours" names others. On a song with no vocals (get_song instrumental) the video is a Visualizer: the title card holds the screen, so pick a style for its colours, title card and effects. No AI designs anything: a lyric video costs its per-video price and render only (quote_lyric_video shows both)`),
   aspect_ratios: lyricShape.aspect_ratios.describe('Formats to render, each its own file: "9:16" (vertical), "16:9" (wide), "1:1" (square)'),
-  display: lyricShape.display.describe("Which elements show (title, artist, cover, lyrics, badges, headline) and their sizes. title_card: when a kinetic lyric style shows its big title card instead of the small label: ends (before the first line and after the last; the default over clips), breaks (also every break of 3 s or more; the default otherwise) or label (never). censor: true shows swear words with their vowels as * (the song is untouched)"),
+  display: lyricShape.display.describe("Which elements show (title, artist, cover, lyrics, badges, headline) and their sizes. clips false leaves the clips out (the video's ground in its colours, with its visual if it has one); song false leaves the song out of the sound (a silent video); both default to on. title_card: when a kinetic lyric style shows its big title card instead of the small label: ends (before the first line and after the last; the default over clips), breaks (also every break of 3 s or more; the default otherwise) or label (never). censor: true shows swear words with their vowels as * (the song is untouched)"),
   trim: lyricShape.trim.describe("Render only this section of the song (at least 8 seconds). Best: a part from get_song_analysis (parts[]: its start and end never cut a word)"),
   variations: lyricShape.variations.describe("1\u20134 videos with a clips picture, each drawing other clips (the next seed); one otherwise"),
   edit: lyricShape.edit.describe(`A clips picture's cut: {"seed":7} draws the clips (same seed, same video; another seed, other clips on the same cuts), or "clips" lists them exactly as a studio previewed them (list_clips and @kinetune/composition planEdit: {clip_id, at, in, duration, transition}, each cut where you want it, each clip from where you want it to start); a clip may also set its own transition's transition_seconds (0.07\u20131), direction (left, right, up, down: whip, stack, wipe, slip, slice) and intensity (0\u20131, 0.5 as designed: hits, zooms, flashes, warps); one variation only`)
@@ -2540,7 +2571,7 @@ var OPERATIONS = [
     group: "account",
     title: "List the options",
     summary: "Video types, lyric styles, clip moods, formats and the current credit prices",
-    description: "Everything a request can choose from, with the credit table (plans and credit_packs: the plan catalog the app shows, each plan's monthly credits, limits, features and shelf, its prices in cents and the app's highlighted one, and each pack's credits and price; reference only, nothing is bought through the API; music_video.categories: each kind, with demos, the real music videos of it Kinetune chose: one per model (model: its id) and a fallback (model null) for a model without its own; each with sound in video_url, a few silent seconds from its poster moment hover_seconds in hover_url, its poster in still_url, made_with: the model and quality it was made with, and story: its brief, the director's idea and its shots; signed for about a week. Show the one for the model in hand, else the fallback; demo is the fallback alone, as before. music_video.styles: each visual style (how the video is rendered), with its one picture: image_url (512 px square WebP) and thumbnail_url (160 px); its demo and demos are deprecated (still given until 2027-05-05: use image_url). music_video.models[].guide: what each model is best for (best_for), its strengths and weaknesses, the kinds it suits, its sharpest resolution (max_quality), public benchmark scores (board, entry, score, source, url, date) and page_url, the page comparing them; music_video.categories[].recommended_model: the offered model to suggest for that kind when the person hasn't named one. The catalog is set by Kinetune's admins and can change; a subscription keeps what it was bought with. credits.character_sheet: what drawing one character sheet costs now (draw_character_sheet). credits.cover: what a round of covers costs now, counts by how many (1 to 4), and redraw, one cover redrawn with a note (make_cover, redraw_cover). credits.song: what a song made costs now: takes, one take of each model everyone is offered at its usual length (model, label, credits; each take is a different song), write_lyrics (lyrics written for you) and voice (setting up the artist's voice, once); the same numbers song.models and quote_new_song give. credits.examples: what a lyric video of a song_seconds song costs now in one 9:16 format, as lyric_video, and clips: the same for the parts of a song people post (seconds: 15, 30, 60). clip_moods: Stock, the clip collections Kinetune keeps for everyone (free): each with id, name, group (kinetune or stock) and group_name, the heading people see (Feelings: moods, mostly tall; Places & textures: real footage), clips (how many are ready), tall and wide (how many of each shape) and poster_url; browse_clip_mood looks inside one. Use it to pick a category or source and to explain prices.",
+    description: "Everything a request can choose from (colours: the colour sets a lyric video's look.colours takes, each with its text, muted, accent, accent2 and shade), with the credit table (plans and credit_packs: the plan catalog the app shows, each plan's monthly credits, limits, features and shelf, its prices in cents and the app's highlighted one, and each pack's credits and price; reference only, nothing is bought through the API; music_video.categories: each kind, with demos, the real music videos of it Kinetune chose: one per model (model: its id) and a fallback (model null) for a model without its own; each with sound in video_url, a few silent seconds from its poster moment hover_seconds in hover_url, its poster in still_url, made_with: the model and quality it was made with, and story: its brief, the director's idea and its shots; signed for about a week. Show the one for the model in hand, else the fallback; demo is the fallback alone, as before. music_video.styles: each visual style (how the video is rendered), with its one picture: image_url (512 px square WebP) and thumbnail_url (160 px); its demo and demos are deprecated (still given until 2027-05-05: use image_url). music_video.models[].guide: what each model is best for (best_for), its strengths and weaknesses, the kinds it suits, its sharpest resolution (max_quality), public benchmark scores (board, entry, score, source, url, date) and page_url, the page comparing them; music_video.categories[].recommended_model: the offered model to suggest for that kind when the person hasn't named one. The catalog is set by Kinetune's admins and can change; a subscription keeps what it was bought with. credits.character_sheet: what drawing one character sheet costs now (draw_character_sheet). credits.cover: what a round of covers costs now, counts by how many (1 to 4), and redraw, one cover redrawn with a note (make_cover, redraw_cover). credits.song: what a song made costs now: takes, one take of each model everyone is offered at its usual length (model, label, credits; each take is a different song) and at each length it offers (by_length: seconds, credits; a model that picks its own length: its usual one alone), write_lyrics (lyrics written for you) and voice (setting up the artist's voice, once); the same numbers song.models and quote_new_song give. credits.examples: what a lyric video of a song_seconds song costs now in one 9:16 format, as lyric_video, and clips: the same for the parts of a song people post (seconds: 15, 30, 60). clip_moods: Stock, the clip collections Kinetune keeps for everyone (free): each with id, name, group (kinetune or stock) and group_name, the heading people see (Feelings: moods, mostly tall; Places & textures: real footage), clips (how many are ready), tall and wide (how many of each shape) and poster_url; browse_clip_mood looks inside one. Use it to pick a category or source and to explain prices.",
     method: "GET",
     path: "/api/v1/options",
     scopes: ["videos:read", "music:read", "library:read"],
@@ -3353,7 +3384,7 @@ var OPERATIONS = [
       ...search("Part of the song title or artist name"),
       status: z12.enum(["pending", "processing", "ready", "failed"]).optional().describe("Only songs whose analysis has this status (ready = usable for videos)"),
       sort: z12.enum(["title", "newest"]).optional().describe("title (default): by artist then title; newest: latest uploads first"),
-      include: z12.enum(["videos"]).optional().describe("videos: each song also answers videos, its lyric videos, Canvases and music videos by kind (ready and in_production counts, the newest ready one's latest_video_id and poster_url, and your own draft of that kind or null), to see what a song still needs"),
+      include: z12.enum(["videos"]).optional().describe("videos: each song also answers videos, its lyric videos, Canvases and music videos by kind (ready and in_production counts, the newest ready one's latest_video_id, poster_url and web_url (its 720p MP4), and your own draft of that kind or null), to see what a song still needs"),
       source: z12.enum(["made", "uploaded"]).optional().describe("made: only songs Kinetune made (make_song); uploaded: only songs uploaded or imported"),
       counts: z12.boolean().optional().describe("true: also answer counts: songs (the artist's when artist_id is given), made, uploaded, and artists")
     }),
@@ -3515,7 +3546,7 @@ var OPERATIONS = [
     group: "songs",
     title: "Rename a song",
     summary: "Change a song\u2019s title",
-    description: `A new title changes nothing else. instrumental is deprecated: the analysis hears whether a song has vocals. Switching it still analyzes the song again and replaces the analysis (an instrumental isn't transcribed, and its lyrics, including any set with set_song_lyrics, are deleted): poll get_song until analysis.status is "ready". Leave it out unless the user asks.`,
+    description: `A new title changes nothing else. instrumental is deprecated: the analysis hears whether a song has vocals (get_song: instrumental; instrumental_by says whether the analysis heard none or it was marked). Switching it still analyzes the song again (an instrumental isn't transcribed; its own lyrics are kept, set aside): poll get_song until analysis.status is "ready". When the analysis missed a song's vocals, transcribe_song with vocals: true finds its words. Leave instrumental out.`,
     method: "PATCH",
     path: "/api/v1/songs/{song_id}",
     scopes: ["music:write", "videos:write"],
@@ -3614,7 +3645,7 @@ var OPERATIONS = [
       title: z12.string().trim().max(SONG_TITLE_MAX).optional().describe("The song\u2019s title"),
       style: z12.string().trim().min(1).max(SONG_STYLE_MAX).describe("Genre, mood, tempo, instruments; never another artist\u2019s name"),
       voice: z12.object({ use: z12.enum(["artist", "new"]).optional().describe("artist (the artist\u2019s Voice) or new (default)"), gender: z12.enum(SONG_VOICE_GENDERS).optional().describe("A new voice: female, male or any") }).optional().describe("Whose voice sings"),
-      length: z12.union([z12.literal("auto"), z12.number().int()]).optional().describe("Seconds, one of the model\u2019s lengths, or auto"),
+      length: z12.union([z12.literal("auto"), z12.number().int()]).optional().describe("Seconds, one of the model\u2019s lengths, or auto (always auto in the artist\u2019s voice on a model without voice-length)"),
       takes: z12.number().int().min(SONG_TAKES.min).max(SONG_TAKES.max).optional().describe("How many takes, 1 to 4 (default 2)"),
       credits: z12.number().int().min(0).describe("credits from quote_new_song")
     }),
@@ -3692,7 +3723,7 @@ var OPERATIONS = [
         title: z12.string().max(SONG_TITLE_MAX).optional().describe("The song\u2019s title"),
         style: z12.array(z12.string().max(80)).max(12).optional().describe("Style words: genre, mood, tempo, instruments"),
         voice: z12.object({ use: z12.enum(["artist", "new"]).optional().describe("artist (the artist\u2019s Voice) or new"), gender: z12.enum(SONG_VOICE_GENDERS).optional().describe("A new voice: female, male or any") }).optional().describe("Whose voice sings"),
-        length: z12.union([z12.literal("auto"), z12.number().int()]).optional().describe("Seconds, one of the model\u2019s lengths, or auto"),
+        length: z12.union([z12.literal("auto"), z12.number().int()]).optional().describe("Seconds, one of the model\u2019s lengths, or auto (always auto in the artist\u2019s voice on a model without voice-length)"),
         takes: z12.number().int().min(SONG_TAKES.min).max(SONG_TAKES.max).optional().describe("How many takes, 1 to 4"),
         write_id: z12.string().optional().describe("The kept write the lyrics came from (get_song_creation_draft writes[].id)")
       }).describe("The Create a song fields")
@@ -4037,7 +4068,8 @@ var OPERATIONS = [
     input: z12.object({
       song_id: songId,
       credits: z12.number().int().min(0).optional().describe("The price you were shown (get_transcription_price)"),
-      language: z12.string().max(20).nullable().optional().describe('The language it is sung in, e.g. "fr"; omitted: the one the analysis found')
+      language: z12.string().max(20).nullable().optional().describe('The language it is sung in, e.g. "fr"; omitted: the one the analysis found'),
+      vocals: z12.boolean().optional().describe("true: the user says a song the analysis heard as instrumental has vocals; it is listened to for its words, and once some are heard it is a song with vocals (nothing is charged if none are). Only with the user's word")
     }),
     readOnly: false,
     destructive: true,
@@ -4113,7 +4145,7 @@ var OPERATIONS = [
     group: "clips",
     title: "Change the video draft",
     summary: "Change the person's lyric video or Canvas draft: style, clips, a clip at a cut, transitions, grade, effects, format",
-    description: "Changes the draft get_video_draft answers, as the editor would, and saves it: the person sees the same draft in the editor (with no change, it only saves it, for editor_url). Send only what changes. Clips: sources (Stock mood ids from get_options clip_moods or browse_clip_mood; the workspace's folders from list_clip_folders, where the person's own uploads and the clips cut from their links land: import_clips), shuffle (other clips on the same cuts), replace [{cut, clip_id}] (one clip at a cut, e.g. one found with similar_clips or list_clips), joins [{cut, transition, seconds, direction, intensity}] (the transition into a cut: get_options transitions, or cut), starts [{cut, at}] (where in its clip a cut starts). Style: lyric_style, behind, visual. Recipe: density, transitions {style, amount, feel}, grade, grade_amount, effects, shape, fill, speed. format 9:16 or 16:9, trim (null: the whole song), display. Canvas (type canvas): picture clips|cover|visualizer, loop, seconds, cut, motion, visual, light, atmosphere, frame, effects. reset true starts over from the song's rules draft. A change to sources, density, shape, speed, seed, format or section plans a new cut and lets go of clips put in by hand. Answers the draft (cuts, request) like get_video_draft. Free (no AI); only making the video costs, after a quote and the person's yes.",
+    description: "Changes the draft get_video_draft answers, as the editor would, and saves it: the person sees the same draft in the editor (with no change, it only saves it, for editor_url). Send only what changes. Clips: sources (Stock mood ids from get_options clip_moods or browse_clip_mood; the workspace's folders from list_clip_folders, where the person's own uploads and the clips cut from their links land: import_clips), shuffle (other clips on the same cuts), replace [{cut, clip_id}] (one clip at a cut, e.g. one found with similar_clips or list_clips), joins [{cut, transition, seconds, direction, intensity}] (the transition into a cut: get_options transitions, or cut), starts [{cut, at}] (where in its clip a cut starts). Style: lyric_style, behind, visual, visual_strength (how strongly the visual shows over clips, 0.1\u20131; null: the visual's own level; get_video_draft answers the level it shows at). Recipe: density, transitions {style, amount, feel}, grade, grade_amount, effects, shape, fill, speed. format 9:16 or 16:9, trim (null: the whole song), display. Canvas (type canvas): picture clips|cover|visualizer, loop, seconds, cut, motion, visual, light, atmosphere, frame, effects. reset true starts over from the song's rules draft. A change to sources, density, shape, speed, seed, format or section plans a new cut and lets go of clips put in by hand. Answers the draft (cuts, request) like get_video_draft. Free (no AI); only making the video costs, after a quote and the person's yes.",
     method: "PATCH",
     path: "/api/v1/songs/{song_id}/video-draft",
     scopes: ["videos:write"],
@@ -4131,7 +4163,7 @@ var OPERATIONS = [
     group: "clips",
     title: "Get a song's draft lyric video",
     summary: "The lyric style and clips picture Kinetune picks for a song, at once and without AI",
-    description: "Everything picked by rules from the song, no AI: lyric_style (as lively as the song, able to keep up with how fast it is sung), background (a clips picture: moods, the feelings of the song's sections from its brief; density from its tempo; transitions from its tempo and loudness; grade and effects from its main feeling; shape, fill, speed) and edit.seed. The lyric style brings the colours and type. The artist's last lyric video brings its lyric_style, behind (words behind the subject) and folders back. Each section of the song's map (get_song_analysis) carries its mood, and the cut draws that section's clips from it. A create_lyric_video that leaves look out makes exactly this. With type canvas: the song's draft Canvas instead (picture: its clips sources and grade, loop drift, seconds 8, edit.seed), what a create_canvas with a clips picture and no sources makes. Change anything before creating.",
+    description: `Everything picked by rules from the song, no AI: lyric_style (as lively as the song, able to keep up with how fast it is sung), background (a clips picture: moods, the feelings of the song's sections from its brief; density from its tempo; transitions from its tempo and loudness; grade and effects from its main feeling; shape, fill, speed), edit.seed, picture (visualizer for a song with nothing sung, else clips), suggested_visual (the visual that suits the song: as lively as it is, in its feeling's light and near its lyric style's colours) and visual (what the draft plays: {"preset": suggested_visual} on the Visualizer picture, null over clips, where a visual is only added when picked). The lyric style brings the type and, unless look.colours names others, the colours; cover_colours are the song's cover's (what colours "cover" draws with; null without a cover) and instrumental says no vocals were heard (its lyric video is a Visualizer: no Short styles are picked for it). The artist's last lyric video brings its lyric_style, behind (words behind the subject) and folders back. Each section of the song's map (get_song_analysis) carries its mood, and the cut draws that section's clips from it. A create_lyric_video that leaves look out makes exactly this. With type canvas: the song's draft Canvas instead (picture: its clips sources and grade, loop drift, seconds 8, edit.seed), what a create_canvas with a clips picture and no sources makes. Change anything before creating.`,
     method: "GET",
     path: "/api/v1/songs/{song_id}/draft",
     scopes: ["videos:read", "videos:write"],

@@ -1,30 +1,63 @@
 <a href="https://kinetune.com/developers/cli?utm_source=github&utm_medium=readme&utm_campaign=cli"><img src="https://kinetune.com/og/developers.jpg" alt="Kinetune CLI: every video, from your code" width="100%"></a>
 
-# Kinetune CLI
+<h1 align="center">Kinetune CLI</h1>
 
-[![npm](https://img.shields.io/npm/v/@kinetune/cli?color=f2cf2e&labelColor=16161d&logo=npm)](https://www.npmjs.com/package/@kinetune/cli)
-[![npm downloads](https://img.shields.io/npm/dm/@kinetune/cli?color=f2cf2e&labelColor=16161d)](https://www.npmjs.com/package/@kinetune/cli)
-[![License: MIT](https://img.shields.io/badge/license-MIT-f2cf2e?labelColor=16161d)](https://github.com/kinetune/cli/blob/main/LICENSE.md)
+<p align="center">
+<b>Music videos, lyric videos, Spotify Canvas loops, cover art and AI songs, from your terminal.</b>
+</p>
 
-Make music videos, lyric videos, Spotify Canvas loops, cover art and AI songs from your terminal with [Kinetune](https://kinetune.com/?utm_source=github&utm_medium=readme&utm_campaign=cli). Every command prints JSON when piped, so it fits scripts, CI and local AI agents (Claude Code, Codex, Cursor) as well as people.
+<p align="center">
+<a href="https://www.npmjs.com/package/@kinetune/cli"><img src="https://img.shields.io/npm/v/@kinetune/cli?color=f2cf2e&labelColor=16161d&logo=npm" alt="npm"></a>
+<a href="https://www.npmjs.com/package/@kinetune/cli"><img src="https://img.shields.io/npm/dm/@kinetune/cli?color=f2cf2e&labelColor=16161d" alt="npm downloads"></a>
+<img src="https://img.shields.io/badge/node-20%2B-f2cf2e?labelColor=16161d&logo=nodedotjs" alt="Node 20+">
+<a href="https://github.com/kinetune/cli/blob/main/LICENSE.md"><img src="https://img.shields.io/badge/license-MIT-f2cf2e?labelColor=16161d" alt="License: MIT"></a>
+<a href="https://kinetune.com/?utm_source=github&utm_medium=readme&utm_campaign=cli"><img src="https://img.shields.io/badge/Try_Kinetune-free-f2cf2e?labelColor=16161d" alt="Try Kinetune"></a>
+</p>
+
+<p align="center">
+<a href="#quick-start">Quick start</a> ·
+<a href="#command-map">Commands</a> ·
+<a href="#music-videos">Music videos</a> ·
+<a href="#for-agents-and-scripts">Agents &amp; scripts</a> ·
+<a href="https://kinetune.com/developers/cli?utm_source=github&utm_medium=readme&utm_campaign=cli">Full docs</a>
+</p>
+
+Every command prints JSON when piped, so the CLI fits scripts, CI and local AI agents (Claude Code, Codex, Cursor) as well as people. Every paid command quotes the exact credits first and waits for your yes.
+
+> [!TIP]
+> **New:** a song with no vocals makes a **Visualizer** (its cover and motion, no lyrics). Lyric videos take **Colours** apart from their lyric style (`--look '{"colours":"cover"}'`). A video can leave out its clips or its song (`--display '{"clips":false}'`, `'{"song":false}'`). And when the analysis missed a song's vocals, `kinetune songs transcribe SONG_ID --vocals` finds the words.
+
+## What you can make
+
+| | What you get | Start with |
+|---|---|---|
+| 🎬 | **AI music videos**: the artist performs the song, lip-synced, from 15 seconds to 10 minutes (MiniMax H3 Max, Seedance) | `kinetune plan music-video` |
+| 🎤 | **Lyric videos**: words timed to the vocal in 63 lyric styles, over clips cut on the beat or a visualizer, in 9:16, 16:9 and 1:1 | `kinetune create lyric-video` |
+| 🔁 | **Spotify Canvas**: 3 to 8 second loops from clips, the cover, a visualizer or a picture made for the song | `kinetune create canvas` |
+| 🖼️ | **Cover art** made from what the song is about | `kinetune covers make` |
+| 🎹 | **Songs made with AI**: lyrics written for you or your own, Mureka, Lyria, Eleven Music or MiniMax, even in the artist's own voice | `kinetune songs make` |
+| 🌐 | **Artist pages** at `kinetune.com/@you`, with their links and stats | `kinetune artists page claim` |
+| 📥 | **Song import**: released songs from the catalog, or a folder of masters | `kinetune songs import` |
+
+## Quick start
+
+**1. Sign in** (Node 20+)
 
 ```bash
 npx @kinetune/cli auth login                    # sign in through the browser
-npx @kinetune/cli songs create --audio ./midnight-drive.wav
-npx @kinetune/cli create lyric-video --song-id SONG_ID   # shows the exact credits, asks, then makes it
 ```
 
-**What it can do**
+**2. Add a song**
 
-- **AI music videos**: the artist performs the song, lip-synced, from 15 seconds to 10 minutes (MiniMax H3 Max, Seedance)
-- **Lyric videos**: words timed to the vocal in 63 lyric styles, over clips cut on the beat or a visualizer, in 9:16, 16:9 and 1:1
-- **Spotify Canvas**: 3 to 8 second loops from clips, the cover, a visualizer or a picture made for the song
-- **Cover art** made from what the song is about
-- **Songs made with AI**: lyrics written for you or your own, Mureka, Lyria, Eleven Music or MiniMax, even in the artist's own voice
-- **Artist pages** at `kinetune.com/@you`, with their links and stats
-- **Song import**: released songs from the catalog, or a folder of masters
+```bash
+npx @kinetune/cli songs create --audio ./midnight-drive.wav
+```
 
-Every paid command quotes the exact credits first and waits for your yes (or `--yes` and `--max-credits` in scripts). Full docs: [kinetune.com/developers/cli](https://kinetune.com/developers/cli?utm_source=github&utm_medium=readme&utm_campaign=cli).
+**3. Make a video**
+
+```bash
+npx @kinetune/cli create lyric-video --song-id SONG_ID   # shows the exact credits, asks, then makes it
+```
 
 ## Install
 
@@ -43,14 +76,17 @@ kinetune auth login --api-key kt_live_KEY    # or store a workspace API key
 kinetune auth status                         # the workspace, its plan and credits
 ```
 
-A new account sets up its workspace in the browser first: an artist's (one artist) or a label's (a roster),
-and a plan. Uploading and making videos need an active plan; without one they answer `plan_required`.
-Each plan has storage (`kinetune account` shows `storage`); an upload or video that wouldn't fit answers
-`storage_full`: delete videos or archive songs you no longer need, or move up a plan.
+- **Workspace and plan.** A new account sets up its workspace in the browser first: an artist's (one artist) or a label's (a roster), and a plan. Uploading and making videos need an active plan; without one they answer `plan_required`.
+- **Storage.** Each plan has storage (`kinetune account` shows `storage`). An upload or video that wouldn't fit answers `storage_full`: delete videos or archive songs you no longer need, or move up a plan.
+- **CI.** Set `KINETUNE_API_KEY` instead; it wins over the stored sign-in.
+- **Where credentials live.** `~/.config/kinetune/config.json` (mode 600). `KINETUNE_CONFIG_DIR` keeps them in another folder, a separate set of sign-ins.
 
-A sign-in acts for the workspace you picked (an "organization" in commands and fields). Sign in to each
-workspace you work in: the CLI keeps every sign-in, the last one is the default, and any command takes
-`--organization` (an id or name; or `KINETUNE_ORGANIZATION` for a shell) to act for another:
+<details>
+<summary><b>Several workspaces</b></summary>
+
+<br>
+
+A sign-in acts for the workspace you picked (an "organization" in commands and fields). Sign in to each workspace you work in: the CLI keeps every sign-in, the last one is the default, and any command takes `--organization` (an id or name; or `KINETUNE_ORGANIZATION` for a shell) to act for another.
 
 ```bash
 kinetune organizations list                                      # yours, with type and role; "current" is the one you act for
@@ -62,24 +98,142 @@ kinetune songs list --organization ORG_ID                        # act for one o
 kinetune auth logout --organization ORG_ID                       # forget one (plain logout forgets all)
 ```
 
-In CI, set `KINETUNE_API_KEY` instead; it wins over the stored sign-in. Credentials live in `~/.config/kinetune/config.json` (mode 600); `KINETUNE_CONFIG_DIR` keeps them in another folder, a separate set of sign-ins.
+</details>
+
+## Command map
+
+| Area | Commands |
+|---|---|
+| **Account** | `auth login` · `auth status` · `auth list` · `auth logout` · `account` · `options` · `organizations list/create/update` |
+| **Artists** | `artists create/list/get/rename/archive` · `artists find/link` · `artists image set/remove` · `artists set-voice` |
+| **Songs** | `songs create/list/get/rename/archive` · `songs set-lyrics/clear-lyrics` · `songs edit-brief/rewrite-brief` · `songs set-cover` · `songs transcribe` · `songs download` |
+| **Song import** | `songs released` · `songs import` · `songs imports` · `songs import-audio` |
+| **AI songs** | `songs write-lyrics` · `songs quote-new` · `songs make` · `songs creation` |
+| **Lyric videos & Canvas** | `songs draft` · `quote lyric-video` · `create lyric-video` · `create canvas` · `clips browse/similar` · `clip-folders list/import` · `stock search` |
+| **Music videos** | `characters start/draw/keep` · `characters face-check start` · `kit add/angles/update/delete` · `plan music-video` · `plans list/get/frames/draw-frame/pictures/draw-pictures/drop-angle/swap-place/versions/delete-version` · `quote music-video` · `create music-video` · `videos revision-prices/revise` |
+| **Cover art** | `covers quote/make/get/redraw/list/use/delete` |
+| **Videos** | `videos wait/download/get/share/unshare` · `concepts list/get/delete` |
+| **Artist pages** | `artists page check/claim/update/preview/publish/unpublish/stats` · `artists profiles list/add/update/order/remove/discover` |
+| **Community** | `ideas list/vote/unvote/follow/unfollow/suggest` |
+| **For agents** | `schema <command>` · `openapi` |
+
+Run `kinetune <command> --help` for every flag.
 
 ## Make a video
 
 ```bash
 kinetune artists create --name "Nova Lane"
 kinetune songs create --artist-id ARTIST_ID --title "Midnight Drive" --audio ./midnight-drive.wav --cover-art ./cover.jpg
-# --cover-art is optional: leave it out and add one later with songs set-cover
-# in an artist workspace, --artist-id can be left out: its songs are its artist's
 kinetune songs get SONG_ID                # wait for analysis.status "ready"
 kinetune create canvas --song-id SONG_ID  # quotes first, shows the credits and asks
-# a Canvas: --picture '{"kind":"clips","sources":{"moods":["euphoria"],"folders":[]}}' (or cover, visualizer, generate)
-#           --loop drift|rebound|cuts --seconds 3–8 --atmosphere dust
 kinetune videos wait VIDEO_ID             # its progress, or why it waits (its place in line, or busy machines)
 kinetune videos download VIDEO_ID
 ```
 
-## Make a song
+- `--cover-art` is optional: leave it out and add one later with `songs set-cover`.
+- In an artist workspace, `--artist-id` can be left out: its songs are its artist's.
+- A Canvas takes `--picture '{"kind":"clips","sources":{"moods":["euphoria"],"folders":[]}}'` (or `cover`, `visualizer`, `generate`), `--loop drift|rebound|cuts`, `--seconds 3–8` and `--atmosphere dust`.
+
+> [!IMPORTANT]
+> `kinetune create …` never spends credits without asking. In scripts, pass `--yes`, or `--max-credits N` to refuse anything pricier.
+
+### A lyric video's style and picture
+
+```bash
+kinetune songs draft SONG_ID                                 # the lyric style and clips Kinetune picks for the song
+kinetune quote lyric-video --song-id SONG_ID --look '{"lyric_style":"neon","background":{"kind":"clips","sources":{"moods":["city"],"folders":[]}}}'
+```
+
+A lyric video is made from its song: leave `--look` out and it gets the song's draft (`kinetune songs draft`). Change any part of it in `--look`:
+
+| Part | What it does |
+|---|---|
+| `"lyric_style"` | How the words move. `kinetune options` lists them. |
+| `"colours"` | **New.** The video's colours apart from its lyric style: `"style"` (the style's own, the default), `"cover"` (the song's cover's colours) or a set id from `kinetune options` `colours` (Midnight, Ember, Neon…). |
+| `"background":{"kind":"clips",…}` | Short clips cut on the beat, from Stock collections and your own folders. |
+| `{"kind":"visualizer"}` | A visualizer instead of clips. |
+
+`--display '{"clips":false}'` leaves the clips out (the video's ground in its colours, with its visual if it has one), and `--display '{"song":false}'` leaves the song out (a silent video). A song with no vocals makes a **Visualizer**: its cover and motion, no lyrics.
+
+<details>
+<summary><b>Finding clips</b></summary>
+
+<br>
+
+- `kinetune options` lists the Stock collections as `clip_moods`, in three groups: Feelings, Places & textures, and Seasons & holidays.
+- `kinetune clips browse city --shape tall --sort best` looks inside one.
+- `kinetune clips similar CLIP_ID` finds more like a clip.
+- `kinetune clip-folders list` shows My footage.
+- `kinetune clip-folders import FOLDER_ID --stock-id ID` cuts a stock video from `kinetune stock search` into one of your folders.
+
+</details>
+
+## Your songs
+
+### The song's own lyrics
+
+Every song is transcribed, and a transcription can mishear a word. Give the song its lyrics (plain text, Suno `[Verse]`/`[Chorus]` tags are fine, or an `.srt`, `.vtt` or `.lrc` file) and videos spell every word your way and break lines where you do; the timing still comes from the audio.
+
+```bash
+kinetune songs create --artist-id ARTIST_ID --title "Midnight Drive" --audio ./midnight-drive.wav --cover-art ./cover.jpg --lyrics-file ./midnight-drive.txt
+kinetune songs set-lyrics SONG_ID --lyrics-file ./midnight-drive.srt   # add or replace them later
+kinetune songs clear-lyrics SONG_ID                                    # back to the transcribed words
+```
+
+> [!NOTE]
+> **Vocals missed?** When the analysis heard a song as instrumental, listen again with vocals: `kinetune songs transcription-price SONG_ID` shows the credits, then `kinetune songs transcribe SONG_ID --vocals --credits N` finds the words (nothing is charged if none are heard).
+
+### The song's brief
+
+Every director reads the song's brief first: what it is about, its story, how the feeling moves through its sections. `songs get` shows it (`brief`). When it reads the song wrong, correct it; your version is kept until you ask for a rewrite.
+
+```bash
+kinetune songs edit-brief SONG_ID --theme "A daughter talking to her late father about the life he missed"
+kinetune songs rewrite-brief SONG_ID                                   # drop your correction, read the song again
+```
+
+### Covers and files
+
+A song without cover art gets one with `set-cover` too. A new cover goes in use and the one before stays on the song (`covers list`); videos already made keep theirs, and everything made next uses it. `songs download` saves the cover in use at full size (3000 px for a made cover) and the audio as uploaded, named "Artist - Title".
+
+```bash
+kinetune songs set-cover SONG_ID --cover-art ./new-cover.jpg
+kinetune songs download SONG_ID --out ./release    # both
+kinetune songs download SONG_ID --cover            # only the cover (--audio: only the audio)
+```
+
+### Find artists and songs
+
+Lists return 50 per page, sorted by name; search with `--q` and page with `--limit` (1-100) and `--offset`.
+
+```bash
+kinetune artists list --q "nova"                          # part of the artist name
+kinetune songs list --q "tide" --limit 20                 # part of the title or the artist name
+kinetune songs list --status ready --sort newest          # analyzed songs, latest uploads first
+kinetune songs list --artist-id ARTIST_ID --offset 50     # the next page of one artist's songs
+kinetune songs list --sort newest --include videos       # what each song has: lyric videos, Canvases, music videos, your drafts
+```
+
+### Bring in your released songs
+
+Link the artist to their released songs once, then import them by id: Kinetune fetches the audio and uses each release's cover.
+
+```bash
+kinetune artists find --q "Nova Lane"                       # the catalog profiles that match, with their covers
+kinetune artists link ARTIST_ID --catalog-artist-id 6803333408
+kinetune songs released ARTIST_ID                           # newest first; song_id when it's already in Kinetune
+kinetune songs import --artist-id ARTIST_ID --track-ids 6817595861 --track-ids 6816549264
+kinetune songs imports                                      # queued, fetching, done (song_id) or failed (why)
+kinetune songs import-audio IMPORT_ID --audio ./master.wav  # one we couldn't fetch: give the file
+```
+
+Unreleased songs: `songs create` without `--title` names the song from the file's tags (then its file name), so a folder goes in with one line. The same song twice is refused.
+
+```bash
+for f in ./masters/*.wav; do kinetune songs create --artist-id ARTIST_ID --audio "$f"; done
+```
+
+## Make a song with AI
 
 No song yet? Kinetune makes one for the artist with an AI music model: from an idea (lyrics written for you, a few credits a write), your own lyrics, or an instrumental. Each take comes back as an ordinary song of the artist, ready for videos.
 
@@ -93,92 +247,9 @@ kinetune songs creation CREATION_ID       # each take, and the song it became
 kinetune artists set-voice ARTIST_ID ...  # sing in the artist's own voice (their consent, 15-30 seconds of it)
 ```
 
-## Bring in your released songs
-
-Link the artist to their released songs once, then import them by id: Kinetune fetches the audio and uses each release's cover.
-
-```bash
-kinetune artists find --q "Nova Lane"                       # the catalog profiles that match, with their covers
-kinetune artists link ARTIST_ID --catalog-artist-id 6803333408
-kinetune songs released ARTIST_ID                           # newest first; song_id when it's already in Kinetune
-kinetune songs import --artist-id ARTIST_ID --track-ids 6817595861 --track-ids 6816549264
-kinetune songs imports                                      # queued, fetching, done (song_id) or failed (why)
-kinetune songs import-audio IMPORT_ID --audio ./master.wav  # one we couldn't fetch: give the file
-```
-
-Unreleased songs: `songs create` without `--title` names the song from the file's tags (then its file name), so a folder goes in with
-`for f in ./masters/*.wav; do kinetune songs create --artist-id ARTIST_ID --audio "$f"; done`. The same song twice is refused.
-
-`kinetune create …` never spends credits without asking: pass `--yes`, or `--max-credits N` to refuse anything pricier.
-
-## Artist pages
-
-An artist workspace's (or label's) artists each get a page at `kinetune.com/@handle`: their newest release, where to listen,
-videos, releases, links and an about. Claim the address, edit the draft, then publish it (owners and admins).
-
-```bash
-kinetune artists page check novalane --artist-id ARTIST_ID      # free, or why not (taken, reserved, yours) with suggestions
-kinetune artists page claim ARTIST_ID --handle novalane          # --take-from-profile moves your own username here
-kinetune artists page update ARTIST_ID --theme paper --genres Alt-pop --place "Montréal"
-kinetune artists page update ARTIST_ID --sections '[{"id":"about","type":"about","text":"From Montréal."}]'  # replaces every section
-kinetune artists page preview ARTIST_ID                          # the draft as fans will see it
-kinetune artists page publish ARTIST_ID                          # live; unpublish takes it offline, everything kept
-kinetune artists page stats ARTIST_ID --days 30                  # views, visitors, clicks by day, service, link and referrer
-```
-
-The page's links are the artist's profiles on other services. Linking Apple Music (`artists link`) looks for the others
-automatically; found ones stay unconfirmed until the artist says they are theirs.
-
-```bash
-kinetune artists profiles list ARTIST_ID                         # in page order, with the automatic search's state
-kinetune artists profiles update ARTIST_ID PROFILE_ID --confirmed   # or --state hidden, --title "Tour dates", --url …
-kinetune artists profiles add ARTIST_ID --url https://www.instagram.com/novalane
-kinetune artists profiles order ARTIST_ID --order PROFILE_ID --order PROFILE_ID
-kinetune artists profiles remove ARTIST_ID PROFILE_ID            # for good: never found again (hide it to keep it)
-kinetune artists profiles discover ARTIST_ID                     # look again, in the background
-```
-
 ## Music videos
 
-The song's artist performs a music video, lip-synced, made from their character, so make it first: `kinetune characters start --photos ./nova-1.jpg ./nova-2.jpg --rights-confirmed`,
-then `characters draw` for the price it shows and `characters keep REQUEST_ID --artist-id ARTIST_ID` (or add a finished sheet
-with `--mode add`, free). Cast someone made up from a few words with `kinetune characters start --mode describe --description "Late twenties, a short silver bob, freckles"` (drawn for credits like photos, kept AI-made). Artist photos (`kinetune artists photos …`) were removed in 2.0.0: every video keeps the artist
-from their character.
-`--model` picks one of Kinetune's music video models (`one-take` by default, MiniMax H3 Max: shots cut between the lines, 15 seconds to 10 minutes, about
-5 minutes to make per minute of song; or `seedance-2-0`, `seedance-2-0-fast`, `seedance-2-0-mini`, `seedance-2-5` when offered to you: a real person in a model that needs a face check (`face_check` in `GET /options`) passes it first: `kinetune characters face-check start CHARACTER_ID --model seedance-2-5 --consent` once they agreed, which gives the page they open on their phone); `GET /options`
-lists the ones offered to you with what each makes. The price follows the length (the whole song or a section) and the quality, one of those
-`GET /options` lists for the model (`480p`, `720p`, `768p`, `1080p`, `4k`): left out, the model's default (768p for MiniMax H3 Max, 720p for
-Seedance); a sharper one is the same video for more credits.
-
-The artist kit holds their outfits and the workspace's places and props, each with an @handle a brief can mention:
-`kinetune kit add --kind prop --name "Chrome mic" --stock-id ID --crop '{"x":0.3,"y":0.2,"w":0.25,"h":0.4}'` (or
-`--file ./mic.jpg --rights-confirmed`), then `--direction "the @chrome-mic in hand"`: a mentioned piece is used exactly
-as it is, and the director designs the rest. `--scenes '{"mode":"stock"}'` sets the places it leaves open in real ones
-the director finds (empty of people, the artist put into them); `kinetune plans swap-place --plan-id PLAN_ID --place 1 --stock-id ID`
-changes one place's photo. Words in (parentheses) in the lyrics are backing vocals, sung off camera. Once the direction
-mentions a kit piece the video shows only what the kit's pictures show (no other place, prop, person or lighting change);
-`--no-kit-only` lets the director add to it, `--kit-only` holds it to the kit even without a mention.
-
-Pin a change to a lyric or a time in the direction: `--direction 'On "Drop it" cut to @rooftop-club. @grandma appears on "She said yes".'`
-(on every "…" for each time the words are sung, or at 1:05 for the song's time). A shot starts exactly there, in the first kit place the
-sentence names, with the characters it names appearing in it; `kinetune plans get` shows it as `shots[].cue`.
-
-Other angles of a place: `kinetune kit angles KIT_ID --angles reverse,low,overhead` prices them (pick one or more of `wide`,
-`three-quarter`, `side`, `reverse`, `corner`, `low`, `high`, `overhead`, `detail`, `framed`); add `--confirm --credits N`
-(the price shown) to draw the same set from those angles. Each comes back as a new place, `pending` until
-`kinetune kit update KIT_ID --kept` keeps it or `kinetune kit delete KIT_ID` leaves it out; a brief that mentions places of
-one set gets them as one set, and the director cuts between them.
-
-Plan it first: the director's concept and its shots (cut between the song's lines) with their lyrics,
-how each comes in (a cut, or carrying on in a continuous take) and how it is framed (`camera`: size, angle and move), in about a minute. Writing it costs credits, and so does every rewrite: `kinetune plans list --song-id SONG_ID` shows the price
-(`price.credits`), sent as `--credits N` (charged once written, nothing if it fails). Rewrite it with a note until it's right, then quote and
-create with its plan id: the video is made from exactly that plan, with no creative direction line in its quote. A shot list's pictures: the director covers every place from the angles its shots need (`places[].angle`), draws the
-outfits on its people and may design the props a shot turns on (`designed_props`). `kinetune plans pictures PLAN_ID` lists them by key
-(`place:3`, `outfit:1`, `person:1`, `prop:2`) with their pictures, `kinetune plans draw-pictures PLAN_ID` prices drawing them now
-(`--confirm --credits N` draws them; otherwise they are drawn with the video, in its quote); each drawn one waits in the artist's kit,
-`pending`, until kept. `kinetune plans drop-angle PLAN_ID PLACE` leaves an angle out.
-Every rewrite is a version of the same shot list: `kinetune plans versions PLAN_ID` lists them, `kinetune plans delete-version PLAN_ID VERSION_ID`
-deletes one (not one a video was made from; its pictures stay).
+The song's artist performs the video, lip-synced, made from their **character**. Plan the shot list, test the chorus, then make the whole thing.
 
 ```bash
 kinetune plan music-video --song-id SONG_ID --credits 12 --category cinematic --aspect-ratio 16:9 --trim '{"start_seconds":32,"end_seconds":96}'
@@ -192,16 +263,81 @@ kinetune create music-video --song-id SONG_ID --plan-id PLAN_ID   # quotes first
 kinetune videos wait VIDEO_ID --timeout 10800
 ```
 
-`--test` makes only the plan's test shots (the first chorus, about 20 seconds) at 480p, with the plan's seeds and pictures, to
-see the face, the look and the lip-sync before the whole video; its quote's `test` says which shots and seconds. A test has
-no outro and is never revised; order the whole video from the same `--plan-id` afterwards.
+| Step | What happens |
+|---|---|
+| **1. Character** | Make the artist's character from photos, a finished sheet or a few words (`kinetune characters start`). |
+| **2. Plan** | The director's concept and its shots, in about a minute. Writing it costs credits, and so does every rewrite. |
+| **3. Test** | `--test` makes the first chorus (about 20 seconds) at 480p, to see the face, the look and the lip-sync. |
+| **4. Make** | Quote and create with the plan id: the video is made from exactly that plan. |
+| **5. Revise** | After delivery, change it shot by shot. Only the shots made again are charged. |
 
-`--cast '{"outfit_kit":"blue-set"}'` dresses the artist in a kit outfit in every shot (left out, the director picks).
-Without `--plan-id`, the director plans the video while it is made.
+<details>
+<summary><b>Characters, models and quality</b></summary>
 
-After delivery, while `revisable_until` (`videos get`) is ahead, change it shot by shot. `videos get` lists each shot
-with its seconds and `frame_url`, a picture of the shot as it came out. The director rewrites the shots you name, free, into
-a plan; quote and create it with the video's quality: only the shots made again are charged, and the revision is a new video.
+<br>
+
+- **Character.** Make it first: `kinetune characters start --photos ./nova-1.jpg ./nova-2.jpg --rights-confirmed`, then `characters draw` for the price it shows and `characters keep REQUEST_ID --artist-id ARTIST_ID`. Or add a finished sheet with `--mode add`, free. Cast someone made up from a few words with `kinetune characters start --mode describe --description "Late twenties, a short silver bob, freckles"` (drawn for credits like photos, kept AI-made).
+- **Artist photos** (`kinetune artists photos …`) were removed in 2.0.0: every video keeps the artist from their character.
+- **Models.** `--model` picks one of Kinetune's music video models: `one-take` by default (MiniMax H3 Max: shots cut between the lines, 15 seconds to 10 minutes, about 5 minutes to make per minute of song), or `seedance-2-0`, `seedance-2-0-fast`, `seedance-2-0-mini`, `seedance-2-5` when offered to you. `GET /options` lists the ones offered to you with what each makes.
+- **Face check.** A real person in a model that needs a face check (`face_check` in `GET /options`) passes it first: `kinetune characters face-check start CHARACTER_ID --model seedance-2-5 --consent` once they agreed, which gives the page they open on their phone.
+- **Price and quality.** The price follows the length (the whole song or a section) and the quality, one of those `GET /options` lists for the model (`480p`, `720p`, `768p`, `1080p`, `4k`). Left out, the model's default (768p for MiniMax H3 Max, 720p for Seedance); a sharper one is the same video for more credits.
+- **Kinds** (`--category`): `performance` (default), `cinematic`, `story`, `surreal` and the others `GET /options` lists.
+- **Visual styles** (`--style`): `natural`, `film`, `golden-hour`, `neon-night`, `noir`, `vintage`, `dreamy`, `super-8`, `vhs`, `documentary`, `glossy-pop`, `indie`, `cyberpunk`, `y2k`, `lofi`, `painterly`, `anime`, `clay` (some models make only some; `GET /options` lists each with its image). Leave `--style` out and the director picks one.
+
+</details>
+
+<details>
+<summary><b>The artist kit: outfits, places and props</b></summary>
+
+<br>
+
+The artist kit holds their outfits and the workspace's places and props, each with an @handle a brief can mention:
+
+```bash
+kinetune kit add --kind prop --name "Chrome mic" --stock-id ID --crop '{"x":0.3,"y":0.2,"w":0.25,"h":0.4}'
+# or --file ./mic.jpg --rights-confirmed
+```
+
+- Then `--direction "the @chrome-mic in hand"`: a mentioned piece is used exactly as it is, and the director designs the rest.
+- `--scenes '{"mode":"stock"}'` sets the places it leaves open in real ones the director finds (empty of people, the artist put into them); `kinetune plans swap-place --plan-id PLAN_ID --place 1 --stock-id ID` changes one place's photo.
+- Words in (parentheses) in the lyrics are backing vocals, sung off camera.
+- Once the direction mentions a kit piece the video shows only what the kit's pictures show (no other place, prop, person or lighting change). `--no-kit-only` lets the director add to it, `--kit-only` holds it to the kit even without a mention.
+- `--cast '{"outfit_kit":"blue-set"}'` dresses the artist in a kit outfit in every shot (left out, the director picks).
+
+**Other angles of a place.** `kinetune kit angles KIT_ID --angles reverse,low,overhead` prices them (pick one or more of `wide`, `three-quarter`, `side`, `reverse`, `corner`, `low`, `high`, `overhead`, `detail`, `framed`); add `--confirm --credits N` (the price shown) to draw the same set from those angles. Each comes back as a new place, `pending` until `kinetune kit update KIT_ID --kept` keeps it or `kinetune kit delete KIT_ID` leaves it out. A brief that mentions places of one set gets them as one set, and the director cuts between them.
+
+</details>
+
+<details>
+<summary><b>Directing: cues, shot lists and pictures</b></summary>
+
+<br>
+
+**Pin a change to a lyric or a time** in the direction: `--direction 'On "Drop it" cut to @rooftop-club. @grandma appears on "She said yes".'` (on every "…" for each time the words are sung, or at 1:05 for the song's time). A shot starts exactly there, in the first kit place the sentence names, with the characters it names appearing in it; `kinetune plans get` shows it as `shots[].cue`.
+
+**The shot list.** Plan it first: the director's concept and its shots (cut between the song's lines) with their lyrics, how each comes in (a cut, or carrying on in a continuous take) and how it is framed (`camera`: size, angle and move), in about a minute.
+
+- Writing it costs credits, and so does every rewrite: `kinetune plans list --song-id SONG_ID` shows the price (`price.credits`), sent as `--credits N` (charged once written, nothing if it fails).
+- Rewrite it with a note until it's right, then quote and create with its plan id: the video is made from exactly that plan, with no creative direction line in its quote.
+- Without `--plan-id`, the director plans the video while it is made.
+- Every rewrite is a version of the same shot list: `kinetune plans versions PLAN_ID` lists them, `kinetune plans delete-version PLAN_ID VERSION_ID` deletes one (not one a video was made from; its pictures stay).
+
+**A shot list's pictures.** The director covers every place from the angles its shots need (`places[].angle`), draws the outfits on its people and may design the props a shot turns on (`designed_props`).
+
+- `kinetune plans pictures PLAN_ID` lists them by key (`place:3`, `outfit:1`, `person:1`, `prop:2`) with their pictures.
+- `kinetune plans draw-pictures PLAN_ID` prices drawing them now (`--confirm --credits N` draws them; otherwise they are drawn with the video, in its quote). Each drawn one waits in the artist's kit, `pending`, until kept.
+- `kinetune plans drop-angle PLAN_ID PLACE` leaves an angle out.
+
+**Testing first.** `--test` makes only the plan's test shots (the first chorus, about 20 seconds) at 480p, with the plan's seeds and pictures, to see the face, the look and the lip-sync before the whole video; its quote's `test` says which shots and seconds. A test has no outro and is never revised; order the whole video from the same `--plan-id` afterwards.
+
+</details>
+
+<details>
+<summary><b>Revising after delivery</b></summary>
+
+<br>
+
+While `revisable_until` (`videos get`) is ahead, change it shot by shot. `videos get` lists each shot with its seconds and `frame_url`, a picture of the shot as it came out. The director rewrites the shots you name, free, into a plan; quote and create it with the video's quality: only the shots made again are charged, and the revision is a new video.
 
 ```bash
 kinetune videos revision-prices VIDEO_ID                  # each shot's credits, and the setup paid once
@@ -210,50 +346,28 @@ kinetune videos revise VIDEO_ID --shots '[{"shot":3,"note":"closer on her face"}
 kinetune quote music-video --song-id SONG_ID --plan-id PLAN_ID --quality 768p
 ```
 
-`videos get` also shows the director's notes: `music_video.review` lists each shot that needs a fix or could be better, with
-the moment, what's wrong in one line and a revision `note` ready to pass to `videos revise` (an empty list: every shot passed).
-`music_video.lip_sync` lists the shots whose lips were lined up with the lead vocal, free. Nothing is made again on its own.
+- **The director's notes.** `videos get` also shows `music_video.review`: each shot that needs a fix or could be better, with the moment, what's wrong in one line and a revision `note` ready to pass to `videos revise` (an empty list: every shot passed).
+- **Lip sync.** `music_video.lip_sync` lists the shots whose lips were lined up with the lead vocal, free. Nothing is made again on its own.
 
-The artist image, their picture on the artist page and in lists, is uploaded directly and never shown to a model:
-`kinetune artists image set ARTIST_ID --image ./nova.jpg --crop '{"x":0.1,"y":0,"size":0.8}'` (or an https URL;
-the crop is optional), and `kinetune artists image remove ARTIST_ID`.
+</details>
 
-Kinds (`--category`): `performance` (default), `cinematic`, `story`, `surreal` and the others `GET /options` lists. Visual
-styles (`--style`): `natural`, `film`, `golden-hour`, `neon-night`, `noir`, `vintage`, `dreamy`, `super-8`, `vhs`,
-`documentary`, `glossy-pop`, `indie`, `cyberpunk`, `y2k`, `lofi`, `painterly`, `anime`, `clay` (some models make only some;
-`GET /options` lists each with its image); leave `--style` out and the director picks one.
+<details>
+<summary><b>The artist image</b></summary>
 
-## The song's own lyrics
+<br>
 
-Every song is transcribed, and a transcription can mishear a word. Give the song its lyrics (plain text, Suno
-`[Verse]`/`[Chorus]` tags are fine, or an `.srt`, `.vtt` or `.lrc` file) and videos spell every word your way and
-break lines where you do; the timing still comes from the audio.
+The artist image, their picture on the artist page and in lists, is uploaded directly and never shown to a model. The crop is optional, and an https URL works too.
 
 ```bash
-kinetune songs create --artist-id ARTIST_ID --title "Midnight Drive" --audio ./midnight-drive.wav --cover-art ./cover.jpg --lyrics-file ./midnight-drive.txt
-kinetune songs set-lyrics SONG_ID --lyrics-file ./midnight-drive.srt   # add or replace them later
-kinetune songs clear-lyrics SONG_ID                                    # back to the transcribed words
+kinetune artists image set ARTIST_ID --image ./nova.jpg --crop '{"x":0.1,"y":0,"size":0.8}'
+kinetune artists image remove ARTIST_ID
 ```
 
-Every director reads the song's brief first: what it is about, its story, how the feeling moves through its sections.
-`songs get` shows it (`brief`). When it reads the song wrong, correct it; your version is kept until you ask for a rewrite:
-
-```bash
-kinetune songs edit-brief SONG_ID --theme "A daughter talking to her late father about the life he missed"
-kinetune songs rewrite-brief SONG_ID                                   # drop your correction, read the song again
-```
-
-A song without cover art gets one this way too. A new cover goes in use and the one before stays on the song
-(`covers list`); videos already made keep theirs, and everything made next uses it:
-
-```bash
-kinetune songs set-cover SONG_ID --cover-art ./new-cover.jpg
-```
+</details>
 
 ## Cover art
 
-Kinetune's cover art director makes 1 to 4 covers for an analysed song, each a different idea, about a minute. Price
-the round first and send the same credits; only covers that pass their check are charged. Needs a paid plan.
+Kinetune's cover art director makes 1 to 4 covers for an analysed song, each a different idea, in about a minute. Price the round first and send the same credits; only covers that pass their check are charged. Needs a paid plan.
 
 ```bash
 kinetune covers quote --count 2                    # credits for 2 covers, and redraw_credits
@@ -262,91 +376,84 @@ kinetune covers make --song-id SONG_ID --count 2 --credits 190 \
   --idea "A motel pool at night" --words title       # words are lettered in, spelled exactly as the song
 kinetune covers get REQUEST_ID                     # each cover as it is drawn
 kinetune covers redraw REQUEST_ID --cover-id COVER_ID --note "Warmer, the moon bigger" --credits 40
-```
-
-`--style` is how it is made (`auto`, the director's pick, by default; `portrait`, `snapshot`, `film-still`, `object`,
-`place`, `painted`, `illustrated`, `cartoon`, `anime`, `collage`, `3d`, `graphic`, `type`), `--vibes` up to two moods
-(`dark`, `sad`, `romantic`, `aggressive`, `luxury`, `aesthetic`, `urban`, `hood`, `space`, `surreal`, `vintage`),
-`--artist` `auto`, `always` (needs their character) or `never` (with the artist, a song about two people may also show the
-other person, always an invented one), `--words` `none`, `title` or `artist_title` (the `type`
-style needs words).
-
-Every cover a song has had, made or uploaded, stays on it until you delete it. The song keeps its cover until you pick
-another; videos already made keep theirs.
-
-```bash
 kinetune covers list SONG_ID                       # the one in use marked, and what more cost
 kinetune covers use SONG_ID COVER_ID
 kinetune covers delete SONG_ID COVER_ID            # for good
 ```
 
-Save a song's files: the cover in use at full size (3000 px for a made cover) and the audio as uploaded, named
-"Artist - Title".
+| Flag | Choices |
+|---|---|
+| `--style` | `auto` (the director's pick, the default), `portrait`, `snapshot`, `film-still`, `object`, `place`, `painted`, `illustrated`, `cartoon`, `anime`, `collage`, `3d`, `graphic`, `type` |
+| `--vibes` | Up to two: `dark`, `sad`, `romantic`, `aggressive`, `luxury`, `aesthetic`, `urban`, `hood`, `space`, `surreal`, `vintage` |
+| `--artist` | `auto`, `always` (needs their character) or `never`. With the artist, a song about two people may also show the other person, always an invented one. |
+| `--words` | `none`, `title` or `artist_title` (the `type` style needs words) |
+
+Every cover a song has had, made or uploaded, stays on it until you delete it. The song keeps its cover until you pick another; videos already made keep theirs.
+
+## Artist pages
+
+An artist workspace's (or label's) artists each get a page at `kinetune.com/@handle`: their newest release, where to listen, videos, releases, links and an about. Claim the address, edit the draft, then publish it (owners and admins).
 
 ```bash
-kinetune songs download SONG_ID --out ./release    # both
-kinetune songs download SONG_ID --cover            # only the cover (--audio: only the audio)
+kinetune artists page check novalane --artist-id ARTIST_ID      # free, or why not (taken, reserved, yours) with suggestions
+kinetune artists page claim ARTIST_ID --handle novalane          # --take-from-profile moves your own username here
+kinetune artists page update ARTIST_ID --theme paper --genres Alt-pop --place "Montréal"
+kinetune artists page update ARTIST_ID --sections '[{"id":"about","type":"about","text":"From Montréal."}]'  # replaces every section
+kinetune artists page preview ARTIST_ID                          # the draft as fans will see it
+kinetune artists page publish ARTIST_ID                          # live; unpublish takes it offline, everything kept
+kinetune artists page stats ARTIST_ID --days 30                  # views, visitors, clicks by day, service, link and referrer
 ```
 
-## Find artists and songs
+<details>
+<summary><b>The page's links</b></summary>
 
-Lists return 50 per page, sorted by name; search with `--q` and page with `--limit` (1-100) and `--offset`.
+<br>
+
+The page's links are the artist's profiles on other services. Linking Apple Music (`artists link`) looks for the others automatically; found ones stay unconfirmed until the artist says they are theirs.
 
 ```bash
-kinetune artists list --q "nova"                          # part of the artist name
-kinetune songs list --q "tide" --limit 20                 # part of the title or the artist name
-kinetune songs list --status ready --sort newest          # analyzed songs, latest uploads first
-kinetune songs list --artist-id ARTIST_ID --offset 50     # the next page of one artist's songs
-kinetune songs list --sort newest --include videos       # what each song has: lyric videos, Canvases, music videos, your drafts
+kinetune artists profiles list ARTIST_ID                         # in page order, with the automatic search's state
+kinetune artists profiles update ARTIST_ID PROFILE_ID --confirmed   # or --state hidden, --title "Tour dates", --url …
+kinetune artists profiles add ARTIST_ID --url https://www.instagram.com/novalane
+kinetune artists profiles order ARTIST_ID --order PROFILE_ID --order PROFILE_ID
+kinetune artists profiles remove ARTIST_ID PROFILE_ID            # for good: never found again (hide it to keep it)
+kinetune artists profiles discover ARTIST_ID                     # look again, in the background
 ```
 
-## A lyric video's style and picture
+</details>
 
-```bash
-kinetune songs draft SONG_ID                                 # the lyric style and clips Kinetune picks for the song
-kinetune quote lyric-video --song-id SONG_ID --look '{"lyric_style":"neon","background":{"kind":"clips","sources":{"moods":["city"],"folders":[]}}}'
-```
-
-A lyric video is made from its song: leave `--look` out and it gets the song's draft (`kinetune songs draft`). Change any part of
-it in `--look`: `"lyric_style"` (`kinetune options` lists them), and the picture, `"background":{"kind":"clips",…}` (short clips cut
-on the beat, from Stock collections and your own folders: `kinetune options` lists the collections as `clip_moods`, in three groups,
-Feelings, Places & textures and Seasons & holidays; `kinetune clips browse city --shape tall --sort best` looks inside one,
-`kinetune clips similar CLIP_ID` finds more like a clip, and `kinetune clip-folders list` shows My footage.
-`kinetune clip-folders import FOLDER_ID --stock-id ID` cuts a stock video from `kinetune stock search` into one of your folders)
-or `{"kind":"visualizer"}`.
-
-## Make a video public
+## Share and suggest
 
 ```bash
 kinetune videos share VIDEO_ID                                   # a lyric video or Canvas, into the Community
 kinetune videos share VIDEO_ID --rights-confirmed                # a music video: you may show the artist publicly
 kinetune videos share VIDEO_ID --socials --credit-handle @novalane   # Kinetune may also post it, crediting you
 kinetune videos unshare VIDEO_ID                                 # private again
-```
 
-A public music video's concept becomes reusable by anyone (never the people in it): `kinetune concepts list`, `concepts get`,
-and `concepts delete` for your own. Agents ask before sharing and pass `--rights-confirmed` and `--socials` only when the person said so.
-
-## Ideas for Kinetune
-
-```bash
 kinetune ideas list --q "tiktok"                 # the Community board, most voted first (--sort new, --status open, --yours)
 kinetune ideas vote IDEA_ID                      # or unvote; follow / unfollow for an email when it ships
 kinetune ideas suggest --title "Export a 15-second cut of the hook for TikTok"
 ```
 
+A public music video's concept becomes reusable by anyone (never the people in it): `kinetune concepts list`, `concepts get`, and `concepts delete` for your own. Agents ask before sharing and pass `--rights-confirmed` and `--socials` only when the person said so.
+
 ## For agents and scripts
 
-- Path ids are arguments, fields are flags, `--input file.json` (or `-` for stdin) takes the whole request.
-- `kinetune schema <command>` prints a command's JSON input schema; `kinetune openapi` prints the whole API.
-- Exit codes: `0` done, `1` API or network error, `2` invalid usage or over `--max-credits`, `3` not signed in or not allowed.
+| | |
+|---|---|
+| **Input** | Path ids are arguments, fields are flags, `--input file.json` (or `-` for stdin) takes the whole request. |
+| **Schemas** | `kinetune schema <command>` prints a command's JSON input schema; `kinetune openapi` prints the whole API. |
+| **Spending** | `--yes` skips the question; `--max-credits N` refuses anything pricier. |
+| **Exit codes** | `0` done · `1` API or network error · `2` invalid usage or over `--max-credits` · `3` not signed in or not allowed |
 
 Commands, the REST API, the MCP server (`https://kinetune.com/mcp`) and the n8n node share one definition of every operation.
 
 ## More from Kinetune
 
-- [kinetune.com](https://kinetune.com/?utm_source=github&utm_medium=readme&utm_campaign=cli): the app on the web, with the [iPhone](https://apps.apple.com/app/id6821154371) and [Android](https://play.google.com/store/apps/details?id=com.kinetune.app) apps
-- [kinetune/skills](https://github.com/kinetune/skills): the Kinetune skill for Claude Code, Codex and Cursor, and the MCP server
-- [kinetune/n8n-nodes-kinetune](https://github.com/kinetune/n8n-nodes-kinetune): the n8n node
-- [Developer docs](https://kinetune.com/developers?utm_source=github&utm_medium=readme&utm_campaign=cli) and [pricing](https://kinetune.com/pricing?utm_source=github&utm_medium=readme&utm_campaign=cli)
-- Questions or bugs: [open an issue](https://github.com/kinetune/cli/issues) or write to support@kinetune.com
+| | |
+|---|---|
+| 🌐 **The app** | [kinetune.com](https://kinetune.com/?utm_source=github&utm_medium=readme&utm_campaign=cli) on the web, with the [iPhone](https://apps.apple.com/app/id6821154371) and [Android](https://play.google.com/store/apps/details?id=com.kinetune.app) apps |
+| 🤖 **Agents** | [kinetune/skills](https://github.com/kinetune/skills): the Kinetune skill for Claude Code, Codex and Cursor, and the MCP server |
+| ⚙️ **Automations** | [kinetune/n8n-nodes-kinetune](https://github.com/kinetune/n8n-nodes-kinetune): the n8n node |
+| 📚 **Docs** | [Developer docs](https://kinetune.com/developers?utm_source=github&utm_medium=readme&utm_campaign=cli), the [CLI docs](https://kinetune.com/developers/cli?utm_source=github&utm_medium=readme&utm_campaign=cli) and [pricing](https://kinetune.com/pricing?utm_source=github&utm_medium=readme&utm_campaign=cli) |
+| 💬 **Help** | [Open an issue](https://github.com/kinetune/cli/issues) or write to support@kinetune.com |
