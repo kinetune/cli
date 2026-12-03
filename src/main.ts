@@ -147,7 +147,9 @@ function addOperation(parent:Command,op:Operation){
   cmd.action(async(...args:unknown[])=>{
     const options=args[positional.length] as Record<string,unknown>;
     const input:Record<string,unknown>={...await readInput(options.input as string|undefined)};
-    positional.forEach((name,i)=>{input[name]=args[i];});
+    // A numbered path field (a shot, a place) is sent as its number.
+    positional.forEach((name,i)=>{const type=unwrapNullable(props[name] as any).schema.type;
+      input[name]=(type==='integer'||type==='number')&&typeof args[i]==='string'&&/^\d+(\.\d+)?$/.test(args[i] as string)?Number(args[i]):args[i];});
     const files:{field:string;paths:string[]}[]=[];
     for(const name of Object.keys(props)){
       if(positional.includes(name))continue;
@@ -186,7 +188,7 @@ function addOperation(parent:Command,op:Operation){
   });
 }
 
-const TERMINAL=new Set(['completed','failed','cancelled']);
+const TERMINAL=new Set(['completed','drafted','failed','cancelled']);
 async function waitFor(videoId:string,timeoutSeconds:number){
   const op=operation('videos.get');const deadline=Date.now()+timeoutSeconds*1000;let last='';
   for(;;){
@@ -207,7 +209,7 @@ export function program(){
       workspace=action.parent?.name()==='auth'&&action.name()==='login'?undefined:action.opts().organization as string|undefined;});
   const GROUP_DESCRIPTIONS:Record<string,string>={' uploads':'A signed upload URL for a file (for tools that pass URLs; the CLI sends files itself)',' artists':'Artists, their image, their page and their profiles',' artists profiles':'The artist\'s links on other services: list, add, order, change, remove, find again',' artists page':'The artist page at kinetune.com/@handle: address, draft, preview, publish, stats',' songs':'Songs: upload, list, analysis',
     ' concepts':'Music video concepts: a delivered music video\'s direction, kept to reuse on any song',' quote':'Exact credits for a lyric video, Canvas or music video, before anything is charged',' create':'Create a lyric video, Canvas or music video (quotes first and asks unless --yes)',' videos':'Videos: status, wait, download, cancel',
-    ' plan':'Plan a music video: the director\'s concept and shots, for the credits plans list shows',' plans':'Music video plans made earlier',
+    ' plan':'Plan a music video: the director\'s concept and shots, for the credits plans list shows',' plans':'Music video plans made earlier, and ideas to write one from (each paid step for the credits it shows)',' motion':'Motion videos: ideas one at a time (up to three), the Storyboard of the one picked (its shots, a picture swapped free), drawn, then its preview and free edits by hand; each paid step for the credits it shows',
     ' kit':'The artist kit: outfits, places and props a music video brief mentions by @handle',' casting':'Who else is in a music video: the director proposes people, each drawn as a character sheet after your yes',
     ' covers':'Cover art: Kinetune makes covers for a song (quote first), every cover kept; use, redraw or delete one'};
   const groups=new Map<string,Command>();

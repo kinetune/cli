@@ -1,6 +1,6 @@
 {
   "name": "@kinetune/cli",
-  "version": "5.1.0",
+  "version": "5.5.0",
   "description": "Command line for Kinetune: lyric videos, Spotify Canvas loops and AI music videos from your songs, for people and AI agents.",
   "license": "MIT",
   "author": {
