@@ -1385,6 +1385,11 @@ import { z as z10 } from "zod";
 
 // ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/music-video-llm-costs-94782b/saas/packages/video-types/src/kit.ts
 var KIT_KINDS = ["outfit", "place", "prop"];
+var KIT_PAGES = ["voice", "cast", ...KIT_KINDS];
+var KIT_NAME_MAX = 60;
+var KIT_DESCRIPTION_MAX = 300;
+var KIT_DESCRIBE_MIN = 10;
+var KIT_DESCRIBE_MAX = KIT_DESCRIPTION_MAX;
 var KIT_ANGLES = ["wide", "three-quarter", "side", "reverse", "corner", "low", "high", "overhead", "detail", "framed"];
 var KIT_ANGLE_LINES = {
   wide: "The whole set, pulled far back",
@@ -1447,8 +1452,10 @@ var MUSIC_VIDEO_MODEL_GUIDES = {
     aliases: ["Magi 2", "MAGI 2", "Sand AI MAGI-2"],
     bestFor: "Story, mood and places videos in Full HD, for less.",
     strengths: ["Natural-looking skin and faces", "Every video in 1080p", "Costs less a second than MiniMax or Seedance at 1080p"],
-    weaknesses: ["Doesn\u2019t lip-sync: nobody sings on camera", "Only 1080p, no smaller size"],
+    weaknesses: ["Its lip-sync keeps up with speech, not singing: nobody sings on camera", "Only 1080p, no smaller size"],
     suits: ["mood", "places"],
+    // Our tests (2026-12-01): the mouth fell behind sung vocals.
+    whyNoLipSync: "MAGI-2 can lip-sync, and it does well with talking. With singing it falls behind: held notes and fast lines leave the mouth out of time with the vocal. So Kinetune uses it only for music videos where nobody sings on camera.",
     benchmarks: []
   },
   "one-take": {
@@ -1481,6 +1488,127 @@ var MUSIC_VIDEO_MODEL_GUIDES = {
     benchmarks: [{ ...DA_MULTI, entry: "Seedance 2.0 Mini", score: 1292, date: READ }]
   }
 };
+
+// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/music-video-llm-costs-94782b/saas/packages/video-types/src/camera.ts
+var by = (h3, sd20 = h3, sd25 = sd20, magi = sd25) => ({ "one-take": h3, "seedance-2-0": sd20, "seedance-2-0-fast": sd20, "seedance-2-0-mini": sd20, "seedance-2-5": sd25, "magi-2": magi });
+var DOC = by("documented");
+var entry = (label, name, support = DOC) => ({ label, name, support });
+var CAMERA_SIZES = {
+  ecu: entry("ECU", "extreme close-up"),
+  cu: entry("CU", "close-up"),
+  mcu: entry("MCU", "medium close-up"),
+  ms: entry("MS", "medium shot"),
+  cowboy: entry("Cowboy", "medium-full shot, mid-thigh up"),
+  fs: entry("Full", "full shot"),
+  ws: entry("Wide", "wide shot"),
+  ews: entry("EWS", "extreme wide shot")
+};
+var CAMERA_HEIGHTS = {
+  eye: entry("Eye level", "eye level"),
+  low: entry("Low", "low angle"),
+  high: entry("High", "high angle"),
+  overhead: entry("Overhead", "overhead, looking straight down"),
+  "worms-eye": entry("Worm\u2019s eye", "worm\u2019s-eye view from the ground", by("untested")),
+  dutch: entry("Dutch", "dutch angle", by("untested"))
+};
+var CAMERA_SIDES = {
+  front: entry("Front", "front on"),
+  "three-quarter": entry("\xBE", "three-quarter view"),
+  profile: entry("Profile", "profile"),
+  back: entry("Back", "from behind"),
+  "over-shoulder": entry("OTS", "over the shoulder")
+};
+var CAMERA_POVS = {
+  objective: entry("Objective", "the film\u2019s view", by("proven")),
+  subject: entry("POV", "a person\u2019s point of view", by("untested", "documented", "documented", "untested")),
+  object: entry("Object POV", "the view from an object", by("untested", "documented", "documented", "untested"))
+};
+var CAMERA_LENSES = {
+  "ultra-wide": entry("Ultra-wide", "ultra-wide lens, strong perspective"),
+  wide: entry("Wide lens", "wide lens"),
+  normal: entry("Normal", "natural perspective"),
+  portrait: entry("Portrait", "portrait lens, soft background"),
+  long: entry("Long lens", "long lens, compressed background"),
+  macro: entry("Macro", "macro lens", by("untested")),
+  fisheye: entry("Fisheye", "fisheye lens", by("untested"))
+};
+var CAMERA_FOCUS = {
+  deep: entry("Deep", "everything sharp"),
+  shallow: entry("Shallow", "shallow depth of field"),
+  rack: entry("Rack", "rack focus", by("documented", "documented", "documented", "untested"))
+};
+var CAMERA_MOVES = {
+  "locked-off": entry("Locked-off", "locked-off camera", by("proven")),
+  "push-in": entry("Push in", "push-in", by("proven")),
+  "pull-out": entry("Pull out", "pull-out"),
+  truck: entry("Truck", "dolly alongside"),
+  arc: entry("Arc", "arc around the subject"),
+  orbit: entry("Orbit", "full orbit around the subject", by("untested", "documented")),
+  "crane-up": entry("Crane up", "crane up"),
+  "crane-down": entry("Crane down", "crane down"),
+  tilt: entry("Tilt", "tilt", by("documented", "documented", "documented", "untested")),
+  pan: entry("Pan", "pan", by("documented", "documented", "documented", "untested")),
+  handheld: entry("Handheld", "handheld"),
+  follow: entry("Follow", "following behind the subject"),
+  lead: entry("Lead", "leading the subject, backing away ahead of them"),
+  tracking: entry("Tracking", "tracking alongside"),
+  fpv: entry("FPV", "FPV drone", by("untested", "documented", "documented", "unreliable")),
+  "aerial-pullback": entry("Aerial pull-back", "aerial pull-back", by("untested")),
+  "slow-zoom": entry("Slow zoom", "slow optical zoom", by("untested")),
+  "crash-zoom": entry("Crash zoom", "crash zoom", by("untested", "untested", "untested", "unreliable")),
+  "dolly-zoom": entry("Dolly zoom", "dolly zoom", by("untested", "documented", "documented", "untested")),
+  "whip-pan": entry("Whip pan", "whip pan", by("documented", "documented", "documented", "unreliable")),
+  through: entry("Through", "through something in the foreground", by("documented", "documented", "documented", "untested")),
+  "speed-ramp": entry("Speed ramp", "speed ramp", by("untested", "documented", "documented", "untested")),
+  snorricam: entry("Snorricam", "body-mounted camera", by("untested")),
+  "bullet-time": entry("Bullet time", "bullet time", by("untested"))
+};
+var CAMERA_SPEEDS = {
+  still: entry("Still", "still"),
+  slow: entry("Slow", "slow"),
+  medium: entry("Medium", "steady"),
+  fast: entry("Fast", "fast", by("documented", "documented", "documented", "unreliable"))
+};
+var CAMERA_COMPOSITIONS = {
+  centred: entry("Centred", "centred"),
+  "thirds-left": entry("Left third", "on the left third"),
+  "thirds-right": entry("Right third", "on the right third"),
+  symmetrical: entry("Symmetrical", "symmetrical"),
+  "low-headroom": entry("Tight top", "tight headroom"),
+  "lead-room-left": entry("Room left", "lead room to the left"),
+  "lead-room-right": entry("Room right", "lead room to the right")
+};
+var CAMERA_CATALOG = {
+  size: CAMERA_SIZES,
+  height: CAMERA_HEIGHTS,
+  side: CAMERA_SIDES,
+  pov: CAMERA_POVS,
+  lens: CAMERA_LENSES,
+  focus: CAMERA_FOCUS,
+  move: CAMERA_MOVES,
+  speed: CAMERA_SPEEDS,
+  composition: CAMERA_COMPOSITIONS
+};
+var CAMERA_KINDS = Object.keys(CAMERA_CATALOG);
+var CAMERA_SIZE_IDS = Object.keys(CAMERA_SIZES);
+var JOIN_TYPES = ["cut", "match-cut", "whip-pan", "flash", "push-through", "dissolve", "dip", "continuous"];
+var JOINS = {
+  cut: { label: "Cut", inside: by("proven") },
+  "match-cut": { label: "Match cut", inside: by("documented", "untested", "documented", "untested") },
+  "whip-pan": { label: "Whip pan", inside: by("documented", "documented", "documented", "unreliable") },
+  flash: { label: "Flash", inside: by("documented", "untested", "documented", "untested") },
+  "push-through": { label: "Push through", inside: by("documented", "documented", "documented", "untested") },
+  // Every vendor guide: never a dissolve or a fade inside a generation (it morphs).
+  dissolve: { label: "Dissolve", inside: by("unreliable"), handles: true },
+  dip: { label: "Dip to black", inside: by("unreliable") },
+  // Inside a clip: the camera carries on without a cut into the next beat. Between clips: one take through a shared picture.
+  continuous: { label: "Continuous", inside: by("documented") }
+};
+var LIGHT_TIMES = ["dawn", "day", "golden-hour", "dusk", "blue-hour", "night", "interior"];
+var LIGHT_SIDES = ["left", "right", "front", "top", "back"];
+var LIGHT_QUALITIES = ["hard", "soft"];
+var LIGHT_TEMPERATURES = ["warm", "neutral", "cool", "mixed"];
+var LIGHT_INTENSITIES = ["dim", "medium", "bright"];
 
 // ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/music-video-llm-costs-94782b/saas/packages/video-types/src/visual-styles.ts
 var MUSIC_VIDEO_STYLE_IDS = [
@@ -1914,8 +2042,9 @@ var MUSIC_VIDEO_MODELS = {
   "seedance-2-0-fast": { ...seedance("Seedance 2.0 Fast", "seedance-2-0-fast", ["480p", "720p"]) },
   "seedance-2-0-mini": { ...seedance("Seedance 2.0 Mini", "seedance-2-0-mini", ["480p", "720p"]) },
   "seedance-2-5": { ...seedance("Seedance 2.5", "seedance-2-5", ["480p", "720p", "1080p"]) },
-  // Sand AI's MAGI-2: 1080p only (it makes no smaller size), shots of up to 15 seconds, its first and last frames as reference
-  // pictures named in the prompt. It can't lip-sync to the artist's song (it sings its own take: ten tests, 2026-12-01), so its shots
+  // Sand AI's MAGI-2: 1080p only (it makes no smaller size), clips of up to 30 seconds in one pass (its limit; 2026-12-05, so cuts
+  // between lines leave fewer joins: at 15 its clips came out 6 to 12 seconds), its first and last frames as reference pictures named
+  // in the prompt. It can't lip-sync to the artist's song (it sings its own take: ten tests, 2026-12-01), so its shots
   // are never sung on camera: it makes only the kinds that work with nobody singing, and its videos play the original song. Dance,
   // action and one-take kinds wait on a test each (owner, 2026-12-01).
   "magi-2": {
@@ -1925,7 +2054,7 @@ var MUSIC_VIDEO_MODELS = {
     defaultQuality: "1080p",
     formats: ["9:16", "16:9", "1:1"],
     shot: { references: 9, people: 3 },
-    ...withCatalog({ clip: { fps: 24, frames: 360, context: 0 }, keyframes: { start: true, end: true }, performances: ["over"], onScreen: ["artist", "cast", "none"], abilities: ["stylized"] })
+    ...withCatalog({ clip: { fps: 24, frames: 720, context: 0 }, keyframes: { start: true, end: true }, performances: ["over"], onScreen: ["artist", "cast", "none"], abilities: ["stylized"] })
   }
 };
 var MusicVideoPlanIdSchema = z10.string().regex(/^plan_[0-9a-f-]{36}$/, "A music video plan id (plan_\u2026)");
@@ -1942,15 +2071,25 @@ var KitHandleSchema = z10.string().regex(KIT_HANDLE, "Lowercase letters, digits 
 var CropRectSchema = z10.object({ x: z10.number().min(0).max(1), y: z10.number().min(0).max(1), w: z10.number().min(0.02).max(1), h: z10.number().min(0.02).max(1) }).strict().refine((c) => c.x + c.w <= 1.0001 && c.y + c.h <= 1.0001, { message: "The crop must stay inside the image" });
 var KitItemCreateSchema = z10.object({
   kind: z10.enum(KIT_KINDS),
-  name: z10.string().trim().min(1).max(60),
+  name: z10.string().trim().min(1).max(KIT_NAME_MAX),
   handle: KitHandleSchema.optional(),
-  description: z10.string().trim().max(300).optional(),
+  description: z10.string().trim().max(KIT_DESCRIPTION_MAX).optional(),
   crop: CropRectSchema.optional()
 }).strict();
+var plainLine = (text) => text.replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2066-\u2069]+/g, " ").replace(/\s+/g, " ").trim();
+var KitDescribeSchema = z10.object({
+  owner_artist_id: z10.string().min(1).max(80),
+  kind: z10.enum(KIT_KINDS),
+  name: z10.string().transform(plainLine).pipe(z10.string().min(1).max(KIT_NAME_MAX)),
+  description: z10.string().transform(plainLine).pipe(z10.string().min(KIT_DESCRIBE_MIN, `Describe it in at least ${KIT_DESCRIBE_MIN} characters`).max(KIT_DESCRIBE_MAX)),
+  shared: z10.boolean().optional(),
+  confirm: z10.boolean().optional(),
+  credits: z10.number().int().positive().optional()
+}).strict();
 var KitItemUpdateSchema = z10.object({
-  name: z10.string().trim().min(1).max(60).optional(),
+  name: z10.string().trim().min(1).max(KIT_NAME_MAX).optional(),
   handle: KitHandleSchema.optional(),
-  description: z10.string().trim().max(300).nullable().optional(),
+  description: z10.string().trim().max(KIT_DESCRIPTION_MAX).nullable().optional(),
   crop: CropRectSchema.optional(),
   /** A character only: it shows an AI-made person (looks like no real person) or a real one. */
   ai_made: z10.boolean().optional(),
@@ -2203,6 +2342,23 @@ var VideoRequestSchema = z10.discriminatedUnion("type", [LyricVideoRequestSchema
 
 // ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/music-video-llm-costs-94782b/saas/packages/api-spec/src/community.ts
 var IDEA_AREAS = ["lyric-video", "music-video", "canvas", "songs", "cover-art", "artist-page", "clips", "showcase", "everything"];
+var AREAS = {
+  "lyric-video": { label: "Lyric video", plural: "Lyric videos" },
+  "music-video": { label: "Music video", plural: "Music videos" },
+  canvas: { label: "Canvas", plural: "Canvases" },
+  songs: { label: "Songs", plural: "Songs" },
+  "cover-art": { label: "Cover art", plural: "Cover art" },
+  "artist-page": { label: "Artist page", plural: "Artist pages" },
+  clips: { label: "Clips", plural: "Clips" },
+  showcase: { label: "Showcase", plural: "Showcase" },
+  everything: { label: "Whole app", plural: "Whole app" }
+};
+var SHOWCASE_TYPE_NAMES = {
+  "lyric-video": AREAS["lyric-video"],
+  "music-video": AREAS["music-video"],
+  canvas: AREAS.canvas,
+  "motion-video": { label: "Motion video", plural: "Motion videos" }
+};
 
 // ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/music-video-llm-costs-94782b/saas/packages/api-spec/src/song-brief.ts
 var SONG_BRIEF_LIMITS = { theme: 400, tone: 80, story: 1200, setting: 300, section: 60, feeling: 240, sections: 40 };
@@ -2219,6 +2375,7 @@ var GENERATES = [
   "draw_music_video_frame",
   "draw_music_video_pictures",
   "draw_place_angles",
+  "describe_kit_piece",
   "swap_music_video_place",
   "switch_music_video_model",
   // Characters (drawn sheets), songs and the artist's voice, covers, AI clips.
@@ -2824,6 +2981,38 @@ var MusicVideoIdeasSchema = z12.looseObject({
   created_at: z12.string(),
   updated_at: z12.string()
 });
+var catalogEnum = (kind) => z12.enum(Object.keys(CAMERA_CATALOG[kind]));
+var ShotCameraSchema = z12.object({
+  size: catalogEnum("size"),
+  height: catalogEnum("height"),
+  side: catalogEnum("side"),
+  pov: catalogEnum("pov"),
+  lens: catalogEnum("lens"),
+  focus: catalogEnum("focus"),
+  move: catalogEnum("move"),
+  speed: catalogEnum("speed"),
+  composition: catalogEnum("composition"),
+  until: z12.string().nullable().describe('Where the move ends ("until her eyes fill the frame"); null for a still or handheld camera'),
+  rack: z12.object({ from: z12.string(), to: z12.string() }).nullable().describe("What the focus moves from and to, when focus is rack"),
+  line: z12.string().describe(`The storyboard's short camera line: "MCU \xB7 Low \xB7 Push in, slow \xB7 Shallow"`)
+}).describe("The camera as the director chose it from the catalog (get_options music_video.camera): size, height, side, point of view, lens, focus, move, speed and composition. New values may be added");
+var ShotJoinSchema = z12.object({
+  type: z12.enum(JOIN_TYPES),
+  on: z12.string().nullable().describe("What matches in a match cut, or what the camera pushes through"),
+  seconds: z12.number().nullable().describe("A dissolve's or dip's length"),
+  label: z12.string().describe(`The storyboard's join mark: "Cut", "Match cut (the lantern)", "Dissolve 0.6 s"`),
+  cut: z12.boolean().describe("true for a plain cut (the storyboard marks only the other joins)")
+}).describe("How the shot comes in from the one before: cut, match-cut, whip-pan, flash, push-through, dissolve, dip or continuous. New values may be added");
+var SceneLightSchema = z12.object({
+  time: z12.enum(LIGHT_TIMES),
+  source: z12.string().describe("The motivated key light: what in or just outside the scene lights the faces"),
+  key: z12.enum(LIGHT_SIDES).describe("The side the key lights the faces from, as the camera sees it"),
+  quality: z12.enum(LIGHT_QUALITIES),
+  temperature: z12.enum(LIGHT_TEMPERATURES),
+  intensity: z12.enum(LIGHT_INTENSITIES).nullable().optional().describe("How much light the scene has (dim, medium, bright); null when the plan says none. A light that turns with the story changes it, its key, its colour or its palette"),
+  palette: z12.string().describe("The scene's few colours"),
+  line: z12.string().describe(`The storyboard's light line: "Night \xB7 lantern from the left, hard \xB7 warm \xB7 amber against blue"`)
+}).describe("The light plan of the shot's scene, the same across the scene's shots; null for plans made before light plans (world.light only). New values may be added");
 var MusicVideoPlanSchema = z12.looseObject({
   id: z12.string(),
   song_id: z12.string(),
@@ -2835,7 +3024,8 @@ var MusicVideoPlanSchema = z12.looseObject({
   title: z12.string().nullable().describe("The film's name, as the director titled it"),
   concept: z12.string(),
   style: z12.string(),
-  clips: z12.number().int(),
+  clips: z12.number().int().describe("How many clips it is generated in (shots, each with the cuts inside it)"),
+  shot_count: z12.number().int().optional().describe("The shots a viewer sees: each clip's first shot and every cut inside it. Its storyboard has one row and one picture a shot"),
   character: z12.object({ id: z12.string(), name: z12.string().nullable().optional().describe("The performer's name as shots read it") }).nullable().optional().describe("The character who performs (the brief's performer, else the artist's; null when nobody performs): each outfit is drawn on it when the video is made, priced in the quote"),
   people: z12.array(z12.object({
     index: z12.number().int(),
@@ -2880,7 +3070,26 @@ var MusicVideoPlanSchema = z12.looseObject({
     on_screen: z12.enum(MUSIC_VIDEO_ON_SCREEN).describe("Who is in the shot: the artist, a cast (other people), or nobody. New values may be added"),
     framing: z12.enum(["close", "wide"]).describe("close: the artist sings it on camera, face and mouth large in frame; wide: the song plays over them (dancing, walking, the place). New values may be added"),
     cue: z12.object({ said: z12.string().nullable().describe("The words sung where it starts"), note: z12.string().describe("The direction's sentence: what changes") }).nullable().optional().describe('The moment the direction pinned a change to (on "\u2026" or at m:ss) that this shot starts on; null when none'),
-    camera: z12.object({ size: z12.enum(SHOT_SIZES), angle: z12.enum(SHOT_ANGLES), move: z12.enum(SHOT_MOVES) }).nullable().optional().describe("How the director framed its (first) shot: size (close, medium, wide), angle (front, three-quarter, side, low, high, over-shoulder, back) and move (push-in, pull-out, arc, tilt, dolly, handheld, locked-off). Null for plans made before it. New values may be added")
+    camera: z12.object({ size: z12.enum(SHOT_SIZES), angle: z12.enum(SHOT_ANGLES), move: z12.enum(SHOT_MOVES) }).nullable().optional().describe("How the director framed its (first) shot: size (close, medium, wide), angle (front, three-quarter, side, low, high, over-shoulder, back) and move (push-in, pull-out, arc, tilt, dolly, handheld, locked-off). Null for plans made before it. New values may be added"),
+    camera_choice: ShotCameraSchema.nullable().optional().describe("Its (first) shot's whole camera from the catalog; null for plans made before the catalog (2026-12-05)"),
+    join: ShotJoinSchema.nullable().optional().describe("How it comes in from the shot before; null for the first shot"),
+    cuts: z12.array(z12.object({
+      at_seconds: z12.number().describe("When this later shot starts, in seconds from the clip's start"),
+      start_seconds: z12.number().optional().describe("When this later shot starts, in the song"),
+      end_seconds: z12.number().optional().describe("When it ends, in the song: where the next one starts, or the clip's end"),
+      summary: z12.string().optional().describe("What we see in it, as its own storyboard row says it"),
+      lyrics: z12.string().optional().describe("The lead's words sung over it (empty: none)"),
+      props: z12.array(z12.number().int()).optional().describe("The props this shot shows (numbers into props, then designed_props): in frame, in a hand, or coming in during it"),
+      performance: z12.enum(MUSIC_VIDEO_PERFORMANCES).optional().describe("sings: the artist sings it on camera; plays: they play an instrument; over: the song plays over it. New values may be added"),
+      place: z12.number().int().nullable().optional().describe("The place it happens in (a number into places), or null: an imagined place"),
+      join: ShotJoinSchema,
+      camera_choice: ShotCameraSchema.nullable(),
+      light: SceneLightSchema.nullable()
+    })).optional().describe("Its later shots inside the clip (a clip the model films with cuts in it): each one a shot a viewer sees, with its own storyboard row and picture (GET /music-video-plans/{id}/frames lists it with its cut number), its time, what we see, the words sung over it, its join, camera and light"),
+    first_lyrics: z12.string().optional().describe("The words sung over its first shot: lyrics when it has no cuts, else the lead's words before its first cut"),
+    first_props: z12.array(z12.number().int()).optional().describe("The props its first shot shows (props lists those of all its shots)"),
+    first_summary: z12.string().optional().describe("What we see in its first shot alone, as its own storyboard row says it (summary says the whole clip): the summary itself when it has no cuts"),
+    light: SceneLightSchema.nullable().optional()
   })),
   outro: z12.looseObject({}).nullable().optional().describe("The release card the director designed for this video: used only when the video is ordered with outro; no outro is added otherwise. null before outros"),
   created_at: z12.string()
@@ -2936,7 +3145,7 @@ var motionEditInput = z12.object({
   plan_id: motionPlanId,
   shots: MotionEditRequestSchema.shape.shots.describe("Every shot, in order, as get_motion_video_preview gives them (score.shots) with what changed: at and until (song seconds), world (its treatment: part and params), camera (move and params), picture, overlay and overlays (effects), post (its own colour), text and into (the change to the next shot: transition and seconds). They follow each other with no gap and cover the same part of the song; each lasts at least half a second"),
   look: MotionEditRequestSchema.shape.look.describe("The video's look, as the preview gives it (score.look): palette (two to five #rrggbb colours) and post (its colour, film and movement settings)"),
-  lyrics: MotionEditRequestSchema.shape.lyrics.describe("The captions, as the preview gives them (score.lyrics): font, weight, colour, size, case, place and where: captions (over the shots, as when left out), scene (the treatments draw the words in the picture) or off. null, or left out: none, so send back what the preview gave to keep them"),
+  lyrics: MotionEditRequestSchema.shape.lyrics.describe("The captions, as the preview gives them (score.lyrics): font, weight, colour, size, case, place and where: captions (over every shot), scene (the treatments draw the words in the picture) or off; where left out: as directed (captions, and the words the neon sign and moving words treatments draw). null, or left out: none, so send back what the preview gave to keep them"),
   at: MotionEditRequestSchema.shape.at.describe("Optional: the updated_at of the plan the edit was made from (get_motion_video_plan). When the draft changed since, 409 and nothing is saved")
 });
 var motionVideoInput = z12.object({
@@ -3174,7 +3383,7 @@ var OPERATIONS = [
     group: "account",
     title: "List the options",
     summary: "Video types, lyric styles, clip moods, formats and the current credit prices",
-    description: "Everything a request can choose from (colours: the colour sets a lyric video's look.colours takes, each with its text, muted, accent, accent2 and shade), with the credit table (plans and credit_packs: the plan catalog the app shows, each plan's monthly credits, limits, features and shelf, its prices in cents and the app's highlighted one, and each pack's credits and price; reference only, nothing is bought through the API; music_video.categories: each kind, with demos, the real music videos of it Kinetune chose: one per model (model: its id) and a fallback (model null) for a model without its own; each with sound in video_url, a few silent seconds from its poster moment hover_seconds in hover_url, its poster in still_url, made_with: the model and quality it was made with, and story: its brief, the director's idea and its shots; signed for about a week; demo is the fallback alone, as before. motion_video.kinds, only where motion videos are open to you: each kind with its demo, the same way. music_video.styles: each visual style (how the video is rendered), with its one picture: image_url (512 px square WebP) and thumbnail_url (160 px); its demo and demos are deprecated (still given until 2027-05-05: use image_url). music_video.models[].guide: what each model is best for (best_for), its strengths and weaknesses, the kinds it suits, its sharpest resolution (max_quality), public benchmark scores (board, entry, score, source, url, date) and page_url, the page comparing them; music_video.categories[].recommended_model: the offered model to suggest for that kind when the person hasn't named one. music_video.models[].lip_sync: whether the model lip-syncs to the artist's own song; false: nobody sings on camera in its videos (made with no lip-sync, under the original song), it makes only the kinds with a description_without_singing, and shows them with those words. The catalog is set by Kinetune's admins and can change; a subscription keeps what it was bought with. credits.character_sheet: what drawing one character sheet costs now. credits.cover: what a round of covers costs now, counts by how many (1 to 4), and redraw, one cover redrawn with a note. credits.song: what a song made costs now: takes, one take of each model everyone is offered at its usual length (model, label, credits; each take is a different song) and at each length it offers (by_length: seconds, credits; a model that picks its own length: its usual one alone), write_lyrics (lyrics written for you) and voice (setting up the artist's voice, once); the same numbers song.models and a new song's quote give. credits.examples: what a lyric video of a song_seconds song costs now in one 9:16 format, as lyric_video, and clips: the same for the parts of a song people post (seconds: 15, 30, 60). clip_moods: Stock, the clip collections Kinetune keeps for everyone (free): each with id, name, group (kinetune or stock) and group_name, the heading people see (Feelings: moods, mostly tall; Places & textures: real footage), clips (how many are ready), tall and wide (how many of each shape) and poster_url.",
+    description: "Everything a request can choose from (colours: the colour sets a lyric video's look.colours takes, each with its text, muted, accent, accent2 and shade), with the credit table (plans and credit_packs: the plan catalog the app shows, each plan's monthly credits, limits, features and shelf, its prices in cents and the app's highlighted one, and each pack's credits and price; reference only, nothing is bought through the API; music_video.categories: each kind, with demos, the real music videos of it Kinetune chose: one per model (model: its id) and a fallback (model null) for a model without its own; each with sound in video_url, a few silent seconds from its poster moment hover_seconds in hover_url, its poster in still_url, made_with: the model and quality it was made with, and story: its brief, the director's idea and its shots; signed for about a week; demo is the fallback alone, as before. motion_video.kinds, only where motion videos are open to you: each kind with its demo, the same way. music_video.styles: each visual style (how the video is rendered), with its one picture: image_url (512 px square WebP) and thumbnail_url (160 px); its demo and demos are deprecated (still given until 2027-05-05: use image_url). music_video.models[].guide: what each model is best for (best_for), its strengths and weaknesses, the kinds it suits, its sharpest resolution (max_quality), public benchmark scores (board, entry, score, source, url, date) and page_url, the page comparing them; music_video.categories[].recommended_model: the offered model to suggest for that kind when the person hasn't named one. music_video.models[].lip_sync: whether the model lip-syncs to the artist's own song; false: nobody sings on camera in its videos (made with no lip-sync, under the original song), it makes only the kinds with a description_without_singing, and shows them with those words. The catalog is set by Kinetune's admins and can change; a subscription keeps what it was bought with. credits.character_sheet: what drawing one character sheet costs now. credits.kit_describe: what drawing one outfit, place or prop from words costs now (describe_kit_piece). credits.cover: what a round of covers costs now, counts by how many (1 to 4), and redraw, one cover redrawn with a note. credits.song: what a song made costs now: takes, one take of each model everyone is offered at its usual length (model, label, credits; each take is a different song) and at each length it offers (by_length: seconds, credits; a model that picks its own length: its usual one alone), write_lyrics (lyrics written for you) and voice (setting up the artist's voice, once); the same numbers song.models and a new song's quote give. credits.examples: what a lyric video of a song_seconds song costs now in one 9:16 format, as lyric_video, and clips: the same for the parts of a song people post (seconds: 15, 30, 60). clip_moods: Stock, the clip collections Kinetune keeps for everyone (free): each with id, name, group (kinetune or stock) and group_name, the heading people see (Feelings: moods, mostly tall; Places & textures: real footage), clips (how many are ready), tall and wide (how many of each shape) and poster_url.",
     method: "GET",
     path: "/api/v1/options",
     scopes: ["videos:read", "music:read", "library:read"],
@@ -3971,6 +4180,31 @@ var OPERATIONS = [
     cli: ["kit", "angles"],
     mcp: "draw_place_angles",
     example: { angles: ["reverse", "low", "overhead"], confirm: true, credits: 54 }
+  },
+  {
+    id: "kit.describe",
+    group: "artists",
+    title: "Describe a kit piece",
+    summary: "An outfit, place or prop drawn from your words into an artist's kit (spends credits)",
+    description: `No image needed: the piece is drawn from its name and description, as a music video's storyboard draws its pictures: a place empty of people, an outfit laid out with nobody wearing it, a prop alone on a plain backdrop. Plain text only (control characters become spaces). Without confirm: the price (credits), nothing drawn (the same price as get_options credits.kit_describe). confirm true with credits (the price shown) draws it in about half a minute and spends the credits; a different price answers 409 with the current quote. It comes back as a new piece in owner_artist_id's kit (an outfit is that artist's), named and described as sent, its handle from the name, pending until the user keeps it (kept true on the piece) or leaves it out (deleting it); a brief can mention it once kept. Charged only once drawn: a picture that fails answers 502 and costs nothing. One at a time per workspace, a limited number an hour (429). ${NEEDS_PLAN}`,
+    method: "POST",
+    path: "/api/v1/kit/describe",
+    scopes: ["videos:write"],
+    input: z12.object({
+      owner_artist_id: artistId.describe("The artist whose kit it goes in"),
+      kind: z12.enum(KIT_KINDS).describe("outfit, place or prop"),
+      name: z12.string().trim().min(1).max(KIT_NAME_MAX).describe("What it is called, e.g. Night diner"),
+      description: z12.string().trim().min(KIT_DESCRIBE_MIN).max(KIT_DESCRIBE_MAX).describe("What it looks like, in plain words: colours, materials, details. Kept as its description for the director"),
+      shared: z12.boolean().optional().describe("Offer it to every other artist\u2019s songs too (default false)"),
+      confirm: z12.boolean().optional().describe("true: draw it (spends credits); left out: only the price"),
+      credits: z12.number().int().positive().optional().describe("With confirm: the price shown, so a changed price is refused")
+    }),
+    readOnly: false,
+    destructive: false,
+    idempotent: false,
+    cli: ["kit", "describe"],
+    mcp: "describe_kit_piece",
+    example: { owner_artist_id: "artist_\u2026", kind: "place", name: "Night diner", description: "A neon-lit diner at night, red vinyl booths, rain on the windows", confirm: true, credits: 12 }
   },
   /* Songs */
   {
@@ -5239,7 +5473,7 @@ var OPERATIONS = [
     group: "videos",
     title: "Write a music video storyboard",
     summary: "The director's storyboard for a music video, the idea and every shot (spends credits)",
-    description: "Spends credits, and so does every rewrite with revise: credits is the price in the song's music video drafts (price.credits); a limited number an hour. A video made from it has no creative direction line in its quote: the storyboard was paid for. Takes a minute or more (wait false answers at once with the storyboard being written, readable shot by shot). Returns a plan: the concept, the character it keeps the artist from, and its shots (cut between the song's lines, up to about 14 seconds each) with their lyrics and how each comes in (a cut, or carrying on in a continuous take). revise rewrites it; a video is quoted and ordered with its plan_id.",
+    description: "Spends credits, and so does every rewrite with revise: credits is the price in the song's music video drafts for this brief's model and part of the song (price.credits: price.direction plus one storyboard picture a shot, price.storyboard shots \xD7 credits_each; only the pictures drawn are charged); sent without credits it answers 400 with the exact price; a limited number an hour. A video made from it has no creative direction line in its quote: the storyboard was paid for. It also draws the storyboard: every shot's opening moment, checked, shown on every model (list_music_video_frames, source storyboard) and opened on by MiniMax H3. Takes a minute or two (wait false answers at once with the storyboard being written, readable shot by shot). Returns a plan: the concept, the character it keeps the artist from, and its shots (cut between the song's lines, up to about 14 seconds each) with their lyrics and how each comes in (a cut, or carrying on in a continuous take). revise rewrites it; a video is quoted and ordered with its plan_id.",
     method: "POST",
     path: "/api/v1/music-video-plans",
     scopes: ["videos:write"],
@@ -5257,7 +5491,7 @@ var OPERATIONS = [
     group: "videos",
     title: "Read a storyboard being written",
     summary: "A storyboard the director is writing (asked for with wait false): its shots as they are written",
-    description: "status: writing, ready or failed. phase: writing, revising (rewriting it to pass the checks) or finishing. title and concept once written; shots: every shot's start_seconds, end_seconds, section and lyrics from the start, and its summary once written (null until then). Once ready, plan_id is the storyboard; once failed, error says why (nothing is charged). price.credits: what it costs, charged once ready. One whose writing was cut off reads as failed. The song's storyboards being written are also listed among its music video drafts (writing).",
+    description: "status: writing, ready or failed. phase: writing, revising (rewriting it to pass the checks), finishing or drawing (its storyboard pictures, every shot's opening moment; pictures: done and total). title and concept once written; shots: every shot's start_seconds, end_seconds, section and lyrics from the start, and its summary once written (null until then). Once ready, plan_id is the storyboard; once failed, error says why (nothing is charged). price.credits: what it costs, held while written; once ready, what was charged (the storyboard pictures not drawn come off). One whose writing was cut off reads as failed. The song's storyboards being written are also listed among its music video drafts (writing).",
     method: "GET",
     path: "/api/v1/music-video-plan-writes/{write_id}",
     scopes: ["videos:read", "videos:write"],
@@ -5502,11 +5736,17 @@ var OPERATIONS = [
     group: "videos",
     title: "List music video drafts",
     summary: "A song's storyboards not made yet, and what writing one costs",
-    description: "price.credits: what writing a storyboard costs now, and rewriting one from a note. plans: the latest draft of each storyboard of the song that no video was made from, from the last 30 days, newest first. writing: the storyboards still being written for you.",
+    description: "price.credits: what writing a storyboard costs now, and rewriting one from a note: price.direction (the director) plus one storyboard picture a shot (price.storyboard: shots, credits_each; only those drawn are charged), for model, category and the part of the song between start_seconds and end_seconds (the default model, its default kind and the whole song when left out); price.storyboard.shots counts the shots a viewer sees (the cuts inside clips too). plans: the latest draft of each storyboard of the song that no video was made from, from the last 30 days, newest first. writing: the storyboards still being written for you.",
     method: "GET",
     path: "/api/v1/music-video-plans",
     scopes: ["videos:read"],
-    input: z12.object({ song_id: songId.describe("The song") }),
+    input: z12.object({
+      song_id: songId.describe("The song"),
+      model: z12.enum(MUSIC_VIDEO_MODEL_IDS).optional().describe("The model the storyboard is for (default: the default model); it sets how many shots are priced"),
+      start_seconds: z12.number().min(0).optional().describe("With end_seconds: the part of the song it is for (default: the whole song)"),
+      end_seconds: z12.number().positive().optional().describe("With start_seconds"),
+      category: z12.enum(MUSIC_VIDEO_CATEGORY_IDS).optional().describe("The kind of video: its pace sets how many shots a viewer sees, and so how many storyboard pictures are priced (default: performance)")
+    }),
     readOnly: true,
     destructive: false,
     idempotent: true,
@@ -5605,8 +5845,8 @@ var OPERATIONS = [
     id: "music_video_plans.frames",
     group: "videos",
     title: "List a plan's opening frames",
-    summary: "The opening frames drawn for a plan's shots, and the price of one more",
-    description: "Optional, for users who want control over key shots: an opening frame is a picture of the moment a shot opens on (its people, outfit and place, in the video's format), and the video then starts that shot from it, on every model. Returns frames (shot, image_url, thumbnail_url; signed for 7 days), price.credits (what drawing one more costs) and unavailable (shots that can't have one, with the reason: a shot that carries straight on from the one before, or a real person shown with others to Seedance). A frame stays with its shot across drafts while the shot is unchanged, and is never part of the video's quote. 404 when frames aren't offered.",
+    summary: "The opening frames of a plan's shots (its storyboard pictures and those drawn by hand), and the price of one more",
+    description: "An opening frame is a picture of the moment a shot opens on (its people, outfit and place, in the video's format, drawn from the same character sheets and kit pictures). Writing the storyboard draws one for every shot it can (source storyboard), checked, shown on every model and sent only to MiniMax H3; one drawn by hand (source artist) is sent to every model, and the video starts that shot from it. With MiniMax H3 (with_video true) every shot opens on one: the frames still missing are drawn with the video, in its quote (source video); drawing them here first lets the user see and redraw them, and the quote then leaves them out. With other models drawing by hand is optional, for users who want control over key shots. Listed for every plan. Returns frames (shot, the clip; cut: null for a clip's first shot, n for the shot its nth cut starts, drawn with the storyboard and never sent to the model; image_url, thumbnail_url, signed for 7 days; source: artist, storyboard or video; sent: whether the plan's model is given it), price.credits (what drawing one more costs), with_video, can_draw (drawing by hand is offered; batch_shots is empty otherwise) and unavailable (shots that can't have one, with the reason: a shot that carries straight on from the one before, or a real person shown with others to Seedance). A frame stays with its shot across drafts while the shot is unchanged, and is never charged twice.",
     method: "GET",
     path: "/api/v1/music-video-plans/{plan_id}/frames",
     scopes: ["videos:read"],
@@ -5622,7 +5862,7 @@ var OPERATIONS = [
     group: "videos",
     title: "Show the storyboard",
     summary: "A storyboard: every shot with its picture, the cast's outfits and what drawing the rest costs",
-    description: "In one call, what the studio's Storyboard shows: the concept and every shot (its time, lyrics and what happens) with the picture it is made from so far (its opening frame, else its first place drawn, else that place's stock photo; null when none is drawn yet), the outfits on its people, pictures (undrawn keys and what drawing them costs) and frames (one frame's price and the shots a Draw all would draw). The video's price is its quote with the plan_id (test true for the chorus test). In chat apps that draw cards it draws the storyboard with the price and Make it. Read only, free.",
+    description: "In one call, what the studio's Storyboard shows: the concept and every shot (its time, lyrics, what happens, camera: its short camera line, and join: how it comes in from the shot before, null for a plain cut) with the picture it is made from so far (its opening frame or storyboard picture, else its first place drawn, else that place's stock photo; null when none is drawn yet), the outfits on its people, pictures (undrawn keys and what drawing them costs) and frames (one frame's price and the shots a Draw all would draw; null when drawing frames by hand isn't offered). The video's price is its quote with the plan_id (test true for the chorus test). In chat apps that draw cards it draws the storyboard with the price and Make it. Read only, free.",
     method: "GET",
     path: "/api/v1/music-video-plans/{plan_id}/storyboard",
     scopes: ["videos:read", "videos:write"],
@@ -5638,7 +5878,7 @@ var OPERATIONS = [
     group: "videos",
     title: "Draw an opening frame",
     summary: "Draws the picture a planned shot opens on (spends credits)",
-    description: `Spends credits, per picture (the frames' price.credits); answers the picture (image_url). Drawing a shot again replaces its frame (the earlier picture is gone) for the same price. Good for the shots that matter most (the opening, the hook); the others are made from their references as usual. credits is the price the user agreed to; another price answers 409 with the current one. Takes about a minute; nothing is charged if it fails. 400 with the reason for a shot that can't have one (the frames' unavailable). The video is then quoted and ordered with the plan_id as usual. ${NEEDS_PLAN}`,
+    description: `Spends credits, per picture (the frames' price.credits); answers the picture (image_url). Drawing a shot again replaces its frame (its storyboard picture or an earlier one, now gone) for the same price, and it is sent to every model. Good for the shots that matter most (the opening, the hook); with MiniMax H3 the others are drawn with the video (in its quote), with other models they are made from their references as usual. credits is the price the user agreed to; another price answers 409 with the current one. Takes about a minute; nothing is charged if it fails. 400 with the reason for a shot that can't have one (the frames' unavailable); 404 when drawing by hand isn't offered (can_draw false). The video is then quoted and ordered with the plan_id as usual. ${NEEDS_PLAN}`,
     method: "POST",
     path: "/api/v1/music-video-plans/{plan_id}/frames",
     scopes: ["videos:write"],
@@ -5661,7 +5901,7 @@ var OPERATIONS = [
     group: "videos",
     title: "Quote a music video",
     summary: "The exact credits for an AI music video, before anything is charged",
-    description: `Returns quote_id, credits and a breakdown; the price follows the section's length (clips of about 15 seconds). The song's artist performs it, so the artist needs their character. With a plan_id, test: true prices testing the plan first (its chorus's shots at 480p; test in the answer says which shots and seconds). Free to ask. ${QUOTE_FIRST}`,
+    description: `Returns quote_id, credits and a breakdown; the price follows the section's length (clips of about 15 seconds). The song's artist performs it, so the artist needs their character. With a plan_id, test: true prices testing the plan first (its chorus's shots at 480p; test in the answer says which shots and seconds). Every picture its shots are given is checked before filming and drawn again once if it fails: the Picture checks line (checks). With MiniMax H3 the Opening frames line (frames) counts only the frames still missing. Free to ask. ${QUOTE_FIRST}`,
     method: "POST",
     path: "/api/v1/quotes",
     scopes: ["videos:write", "videos:read"],
@@ -6209,7 +6449,7 @@ var OPERATIONS = [
     group: "videos",
     title: "List video drafts",
     summary: "Videos started in the studio and not made yet, newest first (kept 30 days)",
-    description: "The person's own drafts in this workspace: one per song and kind of video (lyric-video, canvas, music-video, motion-video), with the step it was left on and when. Starting the same kind again for a song opens its draft. They are made in the studio on web and app; to make a video here, quote and create it.",
+    description: "The person's own drafts in this workspace: one per song and kind of video (lyric-video, canvas, music-video, motion-video), with the step it was left on and when. A music-video or motion-video draft also has work: what deleting it takes with it (ideas, the person's ideas for its song; versions, the storyboard versions built from them that no video was made from). Starting the same kind again for a song opens its draft. They are made in the studio on web and app; to make a video here, quote and create it.",
     method: "GET",
     path: "/api/v1/video-drafts",
     scopes: ["videos:read", "videos:write"],
@@ -6225,7 +6465,7 @@ var OPERATIONS = [
     group: "videos",
     title: "Delete video drafts",
     summary: "Delete one draft, or every draft (of a song or a kind)",
-    description: "id: that draft. Without id, all: true deletes every one of the person's drafts in this workspace, only a song's with song_id, only a kind with type. Videos already made are never touched. Answers deleted, how many.",
+    description: "id: that draft. Without id, all: true deletes every one of the person's drafts in this workspace, only a song's with song_id, only a kind with type. Deleting a music-video or motion-video draft starts that song over: the ideas the person wrote for the song and the storyboard versions built from them are deleted too, so a new video for it starts clean. Videos already made are never touched, nor what they were made from, nor a teammate's ideas. Answers deleted (drafts), ideas and versions (how many went with them).",
     method: "DELETE",
     path: "/api/v1/video-drafts",
     scopes: ["videos:write"],
