@@ -110,7 +110,7 @@ kinetune auth logout --organization ORG_ID                       # forget one (p
 | **Song import** | `songs released` · `songs import` · `songs imports` · `songs import-audio` |
 | **AI songs** | `songs write-lyrics` · `songs quote-new` · `songs make` · `songs creation` |
 | **Lyric videos & Canvas** | `songs draft` · `quote lyric-video` · `create lyric-video` · `create canvas` · `clips browse/similar` · `clip-folders list/import` · `stock search` |
-| **Music videos** | `characters start/draw/keep` · `characters face-check start` · `kit add/describe/angles/update/delete` · `plans ideas/write-ideas/get-ideas/delete-idea` · `plan music-video` · `plans list/get/frames/draw-frame/pictures/draw-pictures/drop-angle/swap-place/versions/delete-version` · `quote music-video` · `create music-video` · `videos revision-prices/revise` |
+| **Music videos** | `characters start/draw/keep` · `characters face-check start` · `kit add/describe/angles/update/delete` · `plans ideas/write-ideas/get-ideas/delete-idea` · `plan music-video` · `plans list/get/storyboard/pictures/draw-pictures/drop-angle/swap-place/versions/delete-version` · `quote music-video` · `create music-video` · `videos revision-prices/revise` |
 | **Motion videos** | `motion list/ideas/get/score/revise-shot/edit/delete-idea/preview` · `quote motion-video` · `create motion-video` (`--plan-id`, or `--brief` to have it made in one go; `--brief '{"idea":{"plan_id":"PLAN_ID","index":2}}'` makes an idea already written) |
 | **Cover art** | `covers quote/make/get/redraw/list/use/delete` |
 | **Videos** | `videos wait/download/get/share/unshare` · `concepts list/get/delete` |
@@ -259,8 +259,8 @@ kinetune plan music-video --song-id SONG_ID --credits 12 --category story --idea
 kinetune plan music-video --song-id SONG_ID --credits 12 --category cinematic --aspect-ratio 16:9 --trim '{"start_seconds":32,"end_seconds":96}'
 kinetune plan music-video --song-id SONG_ID --credits 12 --revise '{"plan_id":"PLAN_ID","note":"night instead of day, more city lights"}'
 kinetune plans get PLAN_ID
-kinetune plans frames PLAN_ID                              # its storyboard pictures and frames drawn by hand, and the price of one
-kinetune plans draw-frame PLAN_ID --shot 1 --credits 26   # the picture shot 1 opens on (spends credits)
+kinetune plans storyboard PLAN_ID                          # every shot with the pieces it is made from (places, outfits, props)
+kinetune plans pictures PLAN_ID                            # those pieces, drawn and checked with the storyboard
 kinetune quote music-video --song-id SONG_ID --plan-id PLAN_ID
 kinetune create music-video --song-id SONG_ID --plan-id PLAN_ID --test   # the chorus's shots first, at 480p
 kinetune create music-video --song-id SONG_ID --plan-id PLAN_ID   # quotes first and asks
@@ -322,17 +322,17 @@ kinetune kit describe --owner-artist-id ARTIST_ID --kind place --name "Night din
 
 **Pin a change to a lyric or a time** in the direction: `--direction 'On "Drop it" cut to @rooftop-club. @grandma appears on "She said yes".'` (on every "…" for each time the words are sung, or at 1:05 for the song's time). A shot starts exactly there, in the first kit place the sentence names, with the characters it names appearing in it; `kinetune plans get` shows it as `shots[].cue`.
 
-**The storyboard.** Plan it first: the director's concept and its shots (cut between the song's lines) with their lyrics, how each comes in (a cut, or carrying on in a continuous take) how it is framed (`camera`: size, angle and move), and a picture of each shot's opening moment, checked, in a minute or two.
+**The storyboard.** Plan it first: the director's concept and its shots (cut between the song's lines) with their lyrics, how each comes in (a cut, or carrying on in a continuous take) how it is framed (`camera`: size, angle and move), and the pieces its shots use, drawn and checked: each place empty and its set angles, each person dressed in their outfit, each designed prop alone. Every model makes each shot from its pieces; no opening frames are drawn. It takes a minute or two.
 
-- Writing it costs credits, and so does every rewrite: `kinetune plans list --song-id SONG_ID [--model …] [--category …] [--start-seconds N --end-seconds N]` shows the price for that model, kind and part of the song (`price.credits`: the direction plus one picture a shot), sent as `--credits N` (charged once written, only the pictures drawn; nothing if it fails).
-- Rewrite it with a note until it's right, then quote and create with its plan id: the video is made from exactly that plan, with no creative direction line in its quote.
+- Writing it costs credits, and so does every rewrite: `kinetune plans list --song-id SONG_ID [--model …] [--category …] [--start-seconds N --end-seconds N]` shows the price for that model, kind and part of the song (`price.credits`: the direction plus the most its pieces cost, `price.pieces`: at most `pictures` places, angles and props at `picture_credits` each and `sheets` people in their outfits at `sheet_credits` each, every one with its picture check), sent as `--credits N` (charged once written, only the pieces drawn, one drawn for an earlier draft costing nothing; nothing if it fails).
+- Rewrite it with a note until it's right, then quote and create with its plan id: the video is made from exactly that plan, with no creative direction line in its quote, and no lines for the pieces the storyboard drew.
 - Without `--plan-id`, the director plans the video while it is made.
 - Every rewrite is a version of the same storyboard: `kinetune plans versions PLAN_ID` lists them, `kinetune plans delete-version PLAN_ID VERSION_ID` deletes one (not one a video was made from; its pictures stay).
 
 **A storyboard's pictures.** The director covers every place from the angles its shots need (`places[].angle`), draws the outfits on its people and may design the props a shot turns on (`designed_props`).
 
 - `kinetune plans pictures PLAN_ID` lists them by key (`place:3`, `outfit:1`, `person:1`, `prop:2`) with their pictures.
-- `kinetune plans draw-pictures PLAN_ID` prices drawing them now (`--confirm --credits N` draws them; otherwise they are drawn with the video, in its quote). Each drawn one waits in the artist's kit, `pending`, until kept.
+- Writing the storyboard draws them. `kinetune plans draw-pictures PLAN_ID` draws one that failed (`--pictures KEY`), or one again with `--redraw` (`--confirm --credits N` draws them; any left undrawn is drawn with the video, in its quote). Each drawn one waits in the artist's kit, `pending`, until kept.
 - `kinetune plans drop-angle PLAN_ID PLACE` leaves an angle out.
 
 **Testing first.** `--test` makes only the plan's test shots (the first chorus, about 20 seconds) at 480p, with the plan's seeds and pictures, to see the face, the look and the lip-sync before the whole video; its quote's `test` says which shots and seconds. A test has no outro and is never revised; order the whole video from the same `--plan-id` afterwards.
