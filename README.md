@@ -104,7 +104,7 @@ kinetune auth logout --organization ORG_ID                       # forget one (p
 
 | Area | Commands |
 |---|---|
-| **Account** | `auth login` · `auth status` · `auth list` · `auth logout` · `account` · `options` · `organizations list/create/update` |
+| **Account** | `auth login` · `auth status` · `auth list` · `auth logout` · `account` · `options` · `organizations list/create/update` · `referrals get/claim` |
 | **Artists** | `artists create/list/get/rename/archive` · `artists find/link` · `artists image set/remove` · `artists set-voice` |
 | **Songs** | `songs create/list/get/rename/archive` · `songs set-lyrics/clear-lyrics` · `songs edit-brief/rewrite-brief` · `songs set-cover` · `songs transcribe` · `songs download` |
 | **Song import** | `songs released` · `songs import` · `songs imports` · `songs import-audio` |

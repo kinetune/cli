@@ -1,6 +1,6 @@
 // Generated from the Kinetune API spec by the Kinetune monorepo (do not edit): the operations, request
 // building and schemas the CLI's commands are made from. Released with each CLI version.
-// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/music-video-llm-costs-94782b/saas/packages/composition/src/categories.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/referral-program/saas/packages/composition/src/categories.ts
 var CATEGORY_IDS = [
   "release",
   "fall",
@@ -25,18 +25,18 @@ var CATEGORY_IDS = [
   "dreamy"
 ];
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/music-video-llm-costs-94782b/saas/packages/composition/src/look.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/referral-program/saas/packages/composition/src/look.ts
 import { z as z4 } from "zod";
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/music-video-llm-costs-94782b/saas/packages/composition/src/clips.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/referral-program/saas/packages/composition/src/clips.ts
 import { z } from "zod";
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/music-video-llm-costs-94782b/saas/packages/composition/src/song.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/referral-program/saas/packages/composition/src/song.ts
 var SPECTRUM_BANDS = 32;
 var SECTION_TYPES = ["intro", "verse", "chorus", "drop", "bridge", "outro"];
 var FRAME_BYTES = 5 + SPECTRUM_BANDS;
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/music-video-llm-costs-94782b/saas/packages/composition/src/clips.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/referral-program/saas/packages/composition/src/clips.ts
 var CUT_DENSITIES = ["one", "fewer", "even", "more"];
 var MAX_CLIP_SOURCES = 50;
 var TRANSITIONS = {
@@ -141,7 +141,7 @@ var EditSchema = z.object({
   clips: z.array(EditClipSchema).min(1).max(6e3)
 }).strict();
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/music-video-llm-costs-94782b/saas/packages/composition/src/fonts.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/referral-program/saas/packages/composition/src/fonts.ts
 var FONTS = {
   inter: { family: "Inter", kind: "sans", weights: [300, 500, 700, 800] },
   montserrat: { family: "Montserrat", kind: "sans", weights: [500, 700, 800] },
@@ -243,7 +243,7 @@ var SCRIPT_FONT_STACK = [...new Set(SCRIPT_FONTS.map((f) => f.family)), ...Objec
 var SCRIPT_CHAR = new RegExp(`[${SCRIPT_FONTS.flatMap((f) => f.range.split(",")).map((r) => r.replace("U+", "").split("-").map((h) => `\\u{${h}}`).join("-")).join("")}]`, "gu");
 var CJK_CHAR = new RegExp([KANA, HANGUL, HAN, BOPOMOFO, CJK_MARKS].map((r) => r.source).join("|"), "gu");
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/music-video-llm-costs-94782b/saas/packages/composition/src/effects.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/referral-program/saas/packages/composition/src/effects.ts
 import { z as z2 } from "zod";
 var EFFECTS = {
   "light-leak": { name: "Light leak", group: "light" },
@@ -267,7 +267,7 @@ var EffectSchema = z2.object({ id: z2.enum(EFFECT_IDS), amount: z2.number().min(
 var EffectsSchema = z2.array(EffectSchema).max(MAX_EFFECTS).refine((list) => new Set(list.map((e) => e.id)).size === list.length, { message: "Each effect once" });
 var TAU = Math.PI * 2;
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/music-video-llm-costs-94782b/saas/packages/composition/src/visualizers/engine-ids.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/referral-program/saas/packages/composition/src/visualizers/engine-ids.ts
 var VIZZ_ENGINE_IDS = [
   "mesh-grid",
   "sphericalShader",
@@ -284,10 +284,10 @@ var VIZZ_ENGINE_IDS = [
 var LIQUID_ENGINE = "liquid";
 var VISUALIZER_ENGINE_IDS = [...VIZZ_ENGINE_IDS, LIQUID_ENGINE];
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/music-video-llm-costs-94782b/saas/packages/composition/src/lyric-styles.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/referral-program/saas/packages/composition/src/lyric-styles.ts
 import { z as z3 } from "zod";
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/music-video-llm-costs-94782b/saas/packages/composition/src/short-styles.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/referral-program/saas/packages/composition/src/short-styles.ts
 var S = (x, y, blur, opacity) => ({ x, y, blur, opacity });
 var F = (font2, weight, more = {}) => ({ font: font2, weight, ...more });
 var SHORT_SPECS = {
@@ -578,7 +578,7 @@ var MIXTAPE_FLICKER = [
   F("abril-fatface", 400)
 ];
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/music-video-llm-costs-94782b/saas/packages/composition/src/lyric-styles.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/referral-program/saas/packages/composition/src/lyric-styles.ts
 var LYRIC_STAGES = ["showcase", "kinetic"];
 var LYRIC_LAYOUTS = ["line", "stack", "word", "scatter", "typewriter", "cascade", "subtitle", "chat", "short"];
 var SHADER_REVEALS = ["burn", "ink", "smoke", "particles", "drip"];
@@ -1033,12 +1033,8 @@ var LYRIC_STYLES = {
 };
 var LYRIC_STYLE_IDS = Object.keys(LYRIC_STYLES);
 var SHORT_FAMILY = LYRIC_STYLE_IDS.filter((id3) => LYRIC_STYLES[id3].short);
-function styleParts(id3) {
-  const s = LYRIC_STYLES[id3];
-  return { style: id3, lyrics: { ...s.lyrics }, fx: { ...s.fx }, spectrum: { ...s.spectrum }, finish: { ...s.finish }, player: s.player, hero: s.hero ?? "none" };
-}
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/music-video-llm-costs-94782b/saas/packages/composition/src/look.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/referral-program/saas/packages/composition/src/look.ts
 var LOOK_VERSION = 3;
 var ASPECT_RATIOS = ["9:16", "16:9", "1:1"];
 var AspectRatioSchema = z4.enum(ASPECT_RATIOS);
@@ -1225,7 +1221,7 @@ var DisplaySchema = z4.object({
 }).strict();
 var DEFAULT_DISPLAY = { title: true, artist: true, cover: true, lyrics: true, badges: true };
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/music-video-llm-costs-94782b/saas/packages/composition/src/colours.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/referral-program/saas/packages/composition/src/colours.ts
 var COLOUR_SETS = {
   midnight: { label: "Midnight", palette: { text: "#F4F6FF", muted: "#AEB8DD", accent: "#5B8CFF", accent2: "#9B7BFF", shade: "#070B1A" } },
   ember: { label: "Ember", palette: { text: "#FFF4EC", muted: "#E3BBA4", accent: "#FF6A2B", accent2: "#FFB23F", shade: "#160805" } },
@@ -1241,50 +1237,8 @@ var COLOUR_SETS = {
 var COLOUR_SET_IDS = Object.keys(COLOUR_SETS);
 var COLOUR_CHOICES = ["style", "cover", ...COLOUR_SET_IDS];
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/music-video-llm-costs-94782b/saas/packages/composition/src/outro.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/referral-program/saas/packages/composition/src/outro.ts
 import { z as z5 } from "zod";
-
-// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/music-video-llm-costs-94782b/saas/packages/composition/src/defaults.ts
-var EXAMPLE_LOOK = {
-  version: LOOK_VERSION,
-  category: "release",
-  name: "Midnight Studio",
-  description: "Deep blue studio haze with a crisp white sleeve and bold condensed type.",
-  tags: ["bold", "night", "clean"],
-  palette: { text: "#FFFFFF", muted: "#C9D2F2", accent: "#5B8CFF", accent2: "#B06BFF", shade: "#070B1A" },
-  type: {
-    title: { font: "bebas-neue", weight: 400, uppercase: true, tracking: 0.02 },
-    artist: { font: "inter", weight: 500, uppercase: false, tracking: 0.01 },
-    headline: { font: "inter", weight: 800, uppercase: true, tracking: 0.16 },
-    lyrics: { font: "inter", weight: 800, uppercase: false, tracking: 0 }
-  },
-  layout: {
-    "9:16": { arrangement: "stack", align: "center", cover_size: 0.64, gap: 1, vertical: "center", text_order: "title-first" },
-    "16:9": { arrangement: "split", align: "start", cover_size: 0.62, gap: 1, vertical: "center", text_order: "title-first" },
-    "1:1": { arrangement: "stack", align: "center", cover_size: 0.46, gap: 0.8, vertical: "center", text_order: "title-first" }
-  },
-  cover: { frame: "white", tilt: 0, shadow: 0.7, glow: 0.3 },
-  headline: { style: "pill", default: "new-release" },
-  badges: { style: "glass" },
-  ...styleParts("showcase"),
-  background: { kind: "image", source: "generated", prompt: "A dark blue photo studio with soft haze and a single cool key light on a seamless backdrop.", blur: 2, dim: 0.3, motion: "ken-burns", direction: "right" },
-  overlay: { kind: "sparkles", density: 0.35 },
-  visualizer: {
-    blend: "screen",
-    intensity: 0.8,
-    shots: {
-      intro: { engine: "polar-curves", preset_id: "config-1784810137382-604", overrides: {}, camera: "drift", opacity: 0.6 },
-      verse: { engine: "waveform-v2", preset_id: "config-1768065577705-516", overrides: {}, camera: "drift", opacity: 0.7 },
-      chorus: { engine: "audioReactiveSphere", preset_id: "config-1741402612225-728", overrides: {}, camera: "push", opacity: 0.85 },
-      drop: { engine: "particleDance", preset_id: "config-1770146293356-684", overrides: {}, camera: "orbit", opacity: 0.9 },
-      bridge: { engine: "polar-curves", preset_id: "config-1784810137382-604", overrides: {}, camera: "roll", opacity: 0.7 },
-      outro: { engine: "waveform-v2", preset_id: "config-1768065577705-516", overrides: {}, camera: "pull", opacity: 0.6 }
-    }
-  },
-  motion: { energy: 0.6, intro: "rise" }
-};
-
-// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/music-video-llm-costs-94782b/saas/packages/composition/src/outro.ts
 var hex2 = z5.string().regex(/^#[0-9a-fA-F]{6}$/);
 var font = z5.enum(FONT_IDS);
 var OUTRO_BACKDROPS = ["scrim", "darken", "blur"];
@@ -1308,7 +1262,7 @@ var OutroDesignSchema = z5.object({
 }).strict();
 var OutroDisplaySchema = DisplaySchema.omit({ lyrics: true, headline: true, title_card: true });
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/music-video-llm-costs-94782b/saas/packages/composition/src/visualizers/choice-schema.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/referral-program/saas/packages/composition/src/visualizers/choice-schema.ts
 import { z as z6 } from "zod";
 var VISUAL_STRENGTH = { min: 0.1, max: 1, step: 0.05 };
 var VisualKeySchema = z6.string().regex(/^[A-Za-z0-9-]+\/[a-z0-9-]+$/, 'A visual key from GET /v1/options (visualizers), like "liquid/amber-aurora"');
@@ -1322,20 +1276,7 @@ var VisualChoiceSchema = z6.object({
   strength: z6.number().min(VISUAL_STRENGTH.min).max(VISUAL_STRENGTH.max).optional()
 }).strict();
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/music-video-llm-costs-94782b/saas/packages/composition/src/background-motion.ts
-var DIRECTIONS = {
-  center: [0, 0],
-  up: [0, -1],
-  down: [0, 1],
-  left: [-1, 0],
-  right: [1, 0],
-  "up-left": [-Math.SQRT1_2, -Math.SQRT1_2],
-  "up-right": [Math.SQRT1_2, -Math.SQRT1_2],
-  "down-left": [-Math.SQRT1_2, Math.SQRT1_2],
-  "down-right": [Math.SQRT1_2, Math.SQRT1_2]
-};
-
-// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/music-video-llm-costs-94782b/saas/packages/composition/src/stock.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/referral-program/saas/packages/composition/src/stock.ts
 var STOCK_PROVIDERS = {
   pexels: { name: "Pexels", url: "https://www.pexels.com", kinds: ["photo", "video"] },
   // Pixabay's API serves photos at most 1280 px: too small for a background, so only its videos are offered.
@@ -1344,12 +1285,12 @@ var STOCK_PROVIDERS = {
 var STOCK_PROVIDER_IDS = Object.keys(STOCK_PROVIDERS);
 var STOCK_ITEM_ID_PATTERN = new RegExp(`^(?:(${STOCK_PROVIDER_IDS.join("|")}):)?\\d{1,20}$`);
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/music-video-llm-costs-94782b/saas/packages/composition/src/clips-editor.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/referral-program/saas/packages/composition/src/clips-editor.ts
 var VISUAL_ENERGIES = [{ value: "all", label: "All" }, { value: "calm", label: "Calm" }, { value: "medium", label: "Medium" }, { value: "bold", label: "Bold" }];
 var CLIP_SORTS = [{ value: "best", label: "Best first" }, { value: "newest", label: "Newest" }, { value: "length", label: "Length" }];
 var CLIP_BROWSE_SHAPES = [{ value: "both", label: "Both" }, { value: "tall", label: "Tall" }, { value: "wide", label: "Wide" }];
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/music-video-llm-costs-94782b/saas/packages/composition/src/canvas-frame.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/referral-program/saas/packages/composition/src/canvas-frame.ts
 var CANVAS_SPEEDS = [0.25, ...CLIP_SPEEDS];
 var CANVAS_CROSSFADE = { min: 0.25, max: 2, default: 0.75, step: 0.05 };
 var CANVAS_CAMERAS = ["still", "push", "pull"];
@@ -1359,7 +1300,7 @@ var CANVAS_ZOOM = { min: 1, max: 3 };
 var HEX_COLOUR = /^#[0-9a-fA-F]{6}$/;
 var DEFAULT_CANVAS_FRAME = { crossfade: CANVAS_CROSSFADE.default, camera: "still", fade: false, x: 0, y: 0, zoom: 1, rotate: 0, colour: null, steady: false };
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/music-video-llm-costs-94782b/saas/packages/composition/src/canvas-settings.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/referral-program/saas/packages/composition/src/canvas-settings.ts
 import { z as z7 } from "zod";
 var CANVAS_SECONDS = { min: 3, max: 8, default: 8 };
 var CANVAS_VISUAL_KEY = /^[A-Za-z0-9-]+\/[a-z0-9-]+$/;
@@ -1380,10 +1321,10 @@ var CanvasLookSchema = z7.object({
   atmosphere: z7.enum(OVERLAYS).default("none")
 }).strict().refine((v) => v.fill !== "colour" || v.fill_colour, { message: "A colour fill needs fill_colour", path: ["fill_colour"] });
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/music-video-llm-costs-94782b/saas/packages/video-types/src/index.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/referral-program/saas/packages/video-types/src/index.ts
 import { z as z10 } from "zod";
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/music-video-llm-costs-94782b/saas/packages/video-types/src/kit.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/referral-program/saas/packages/video-types/src/kit.ts
 var KIT_KINDS = ["outfit", "place", "prop"];
 var KIT_PAGES = ["voice", "cast", ...KIT_KINDS];
 var KIT_NAME_MAX = 60;
@@ -1410,7 +1351,7 @@ var SHOT_MOVES = ["push-in", "pull-out", "arc", "tilt", "dolly", "handheld", "lo
 var CHARACTER_DESCRIPTION_MIN = 10;
 var CHARACTER_DESCRIPTION_MAX = 600;
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/music-video-llm-costs-94782b/saas/packages/video-types/src/model-guide.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/referral-program/saas/packages/video-types/src/model-guide.ts
 var AA_T2V = { board: "Artificial Analysis \xB7 Text to video with audio", source: "Artificial Analysis Video Arena", url: "https://artificialanalysis.ai/video/leaderboard/text-to-video" };
 var AA_I2V = { board: "Artificial Analysis \xB7 Image to video with audio", source: "Artificial Analysis Video Arena", url: "https://artificialanalysis.ai/video/leaderboard/image-to-video" };
 var DA_MULTI = { board: "DesignArena \xB7 Multi-image to video", source: "DesignArena", url: "https://designarena.ai/leaderboard?tab=video&section=video&board=multi-to-video" };
@@ -1489,7 +1430,7 @@ var MUSIC_VIDEO_MODEL_GUIDES = {
   }
 };
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/music-video-llm-costs-94782b/saas/packages/video-types/src/camera.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/referral-program/saas/packages/video-types/src/camera.ts
 var by = (h3, sd20 = h3, sd25 = sd20, magi = sd25) => ({ "one-take": h3, "seedance-2-0": sd20, "seedance-2-0-fast": sd20, "seedance-2-0-mini": sd20, "seedance-2-5": sd25, "magi-2": magi });
 var DOC = by("documented");
 var entry = (label, name, support = DOC) => ({ label, name, support });
@@ -1610,7 +1551,7 @@ var LIGHT_QUALITIES = ["hard", "soft"];
 var LIGHT_TEMPERATURES = ["warm", "neutral", "cool", "mixed"];
 var LIGHT_INTENSITIES = ["dim", "medium", "bright"];
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/music-video-llm-costs-94782b/saas/packages/video-types/src/visual-styles.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/referral-program/saas/packages/video-types/src/visual-styles.ts
 var MUSIC_VIDEO_STYLE_IDS = [
   "natural",
   "film",
@@ -1632,7 +1573,7 @@ var MUSIC_VIDEO_STYLE_IDS = [
   "clay"
 ];
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/music-video-llm-costs-94782b/saas/packages/video-types/src/cover-art.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/referral-program/saas/packages/video-types/src/cover-art.ts
 import { z as z8 } from "zod";
 var COVER_STYLE_IDS = ["auto", "portrait", "snapshot", "film-still", "object", "place", "painted", "illustrated", "cartoon", "anime", "collage", "3d", "graphic", "type"];
 var COVER_VIBE_IDS = ["dark", "sad", "romantic", "aggressive", "luxury", "aesthetic", "urban", "hood", "space", "surreal", "vintage"];
@@ -1687,7 +1628,7 @@ var CoverRequestSchema = z8.object({
 }).strict().refine((r) => r.style !== "type" || r.words !== "none", { message: "The Type style needs words: title, or artist and title", path: ["words"] });
 var CoverRedrawSchema = z8.object({ cover_id: z8.string().min(1), note: z8.string().trim().min(1).max(COVER_NOTE_MAX), credits: z8.number().int().positive() }).strict();
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/music-video-llm-costs-94782b/saas/packages/video-types/src/song-models.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/referral-program/saas/packages/video-types/src/song-models.ts
 import { z as z9 } from "zod";
 var SONG_MODEL_IDS = ["mureka-v9-5", "lyria-3-5", "eleven-music-v2-5", "minimax-music-3"];
 var DEFAULT_SONG_MODEL = "mureka-v9-5";
@@ -1721,7 +1662,7 @@ var SongDraftFormSchema = z9.object({
 }).strict();
 var SongWritePickSchema = z9.object({ style: z9.boolean().optional(), voice: z9.boolean().optional() }).strict();
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/music-video-llm-costs-94782b/saas/packages/video-types/src/index.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/referral-program/saas/packages/video-types/src/index.ts
 var MAX_VARIATIONS = 4;
 var variations = z10.number().int().min(1).max(MAX_VARIATIONS).default(1);
 var MIN_TRIM_SECONDS = 8;
@@ -2340,7 +2281,7 @@ var MotionVideoRequestSchema = z10.object({
 });
 var VideoRequestSchema = z10.discriminatedUnion("type", [LyricVideoRequestSchema, CanvasRequestSchema, MusicVideoRequestSchema, MotionVideoRequestSchema]);
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/music-video-llm-costs-94782b/saas/packages/api-spec/src/community.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/referral-program/saas/packages/api-spec/src/community.ts
 var IDEA_AREAS = ["lyric-video", "music-video", "canvas", "songs", "cover-art", "artist-page", "clips", "showcase", "everything"];
 var AREAS = {
   "lyric-video": { label: "Lyric video", plural: "Lyric videos" },
@@ -2360,220 +2301,13 @@ var SHOWCASE_TYPE_NAMES = {
   "motion-video": { label: "Motion video", plural: "Motion videos" }
 };
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/music-video-llm-costs-94782b/saas/packages/api-spec/src/song-brief.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/referral-program/saas/packages/api-spec/src/song-brief.ts
 var SONG_BRIEF_LIMITS = { theme: 400, tone: 80, story: 1200, setting: 300, section: 60, feeling: 240, sections: 40 };
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/music-video-llm-costs-94782b/saas/packages/api-spec/src/ai-media.ts
-var GENERATES = [
-  // Music videos: the shot list, its cast and pictures, and the video.
-  "create_music_video",
-  "plan_music_video",
-  "write_music_video_ideas",
-  "revise_music_video_shot",
-  "cast_music_video",
-  "draw_music_video_cast",
-  "draw_music_video_pictures",
-  "draw_place_angles",
-  "describe_kit_piece",
-  "swap_music_video_place",
-  "switch_music_video_model",
-  // Characters (drawn sheets), songs and the artist's voice, covers, AI clips.
-  "start_character",
-  "draw_character_sheet",
-  "make_song",
-  "set_artist_voice",
-  "make_cover",
-  "redraw_cover",
-  "generate_clips",
-  // Motion videos: their worlds are drawn pictures.
-  "write_motion_video_ideas",
-  "write_motion_video_board",
-  "draw_motion_video",
-  "write_motion_video_score",
-  "revise_motion_video_shot",
-  "create_motion_video"
-];
-var SERVES = [
-  "check_music_video_model",
-  "delete_music_video_casting",
-  "delete_music_video_look",
-  "delete_music_video_plan",
-  "delete_music_video_version",
-  "drop_music_video_angle",
-  "get_music_video_casting",
-  "get_music_video_look",
-  "get_music_video_plan",
-  "get_music_video_plan_write",
-  "list_music_video_drafts",
-  "list_music_video_frames",
-  "list_music_video_looks",
-  "list_music_video_pictures",
-  "list_music_video_versions",
-  "price_music_video_revision",
-  "quote_music_video",
-  "save_music_video_look",
-  "show_music_video_plan",
-  "list_music_video_ideas",
-  "get_music_video_ideas",
-  "delete_music_video_idea",
-  "get_face_check",
-  "start_face_check",
-  "withdraw_face_check",
-  "list_characters",
-  "get_character_request",
-  "list_character_requests",
-  "keep_character",
-  "discard_character_request",
-  "quote_new_song",
-  "get_song_creation",
-  "list_song_creations",
-  "get_song_creation_draft",
-  "save_song_creation_draft",
-  "delete_song_creation_draft",
-  "get_artist_voice",
-  "delete_artist_voice",
-  "write_song_lyrics",
-  "quote_cover",
-  "get_cover_request",
-  // The MCP card that compares the song and music video models.
-  "show_models",
-  // The kit only feeds music video briefs.
-  "list_kit",
-  "get_kit_piece",
-  "add_kit_piece",
-  "update_kit_piece",
-  "delete_kit_piece",
-  "list_motion_video_drafts",
-  "get_motion_video_plan",
-  "get_motion_video_preview",
-  "quote_motion_video",
-  "set_motion_video_shot_picture",
-  "edit_motion_video",
-  "cast_motion_video",
-  "delete_motion_video_idea",
-  "list_motion_video_versions",
-  "delete_motion_video_version"
-];
-var NEITHER = [
-  "add_artist_profile",
-  "add_song_import_audio",
-  "analyze_clips",
-  "archive_artist",
-  "archive_song",
-  "browse_clip_mood",
-  "cancel_song_import",
-  "cancel_video",
-  "check_handle",
-  "claim_artist_handle",
-  "clear_song_lyrics",
-  "confirm_all_artist_profiles",
-  "create_artist",
-  "create_canvas",
-  "create_clip_folder",
-  "create_lyric_video",
-  "create_organization",
-  "create_song",
-  "create_upload",
-  "delete_canvas_preset",
-  "delete_clip",
-  "delete_clip_folder",
-  "delete_cover",
-  "delete_video",
-  "delete_video_drafts",
-  "discover_artist_profiles",
-  "dismiss_clip_import",
-  "edit_song_brief",
-  "edit_video_draft",
-  "find_artist_in_catalog",
-  "follow_idea",
-  "get_account",
-  "get_artist",
-  "get_artist_page",
-  "get_artist_page_stats",
-  "get_clip_folder",
-  "get_clip_loop",
-  "get_clip_rebound",
-  "get_clip_steady",
-  "get_idea",
-  "get_options",
-  "get_song",
-  "get_song_analysis",
-  "get_song_draft",
-  "get_song_import",
-  "get_transcription_price",
-  "get_video",
-  "get_video_draft",
-  "import_clips",
-  "import_songs",
-  "link_artist",
-  "list_artist_profiles",
-  "list_artists",
-  "list_canvas_presets",
-  "list_clip_folders",
-  "list_clips",
-  "list_ideas",
-  "list_organizations",
-  "list_released_songs",
-  "list_song_covers",
-  "list_song_imports",
-  "list_songs",
-  "list_video_drafts",
-  "list_videos",
-  "move_clips",
-  "preview_artist_page",
-  "publish_artist_page",
-  "quote_canvas",
-  "quote_lyric_video",
-  "reanalyze_song",
-  "remove_artist_image",
-  "remove_artist_profile",
-  "remove_idea_vote",
-  "rename_artist",
-  "rename_canvas_preset",
-  "rename_clip_folder",
-  "rename_song",
-  "reorder_artist_profiles",
-  "retry_clip_import",
-  "retry_video",
-  "rewrite_song_brief",
-  "save_canvas_preset",
-  "search_stock",
-  "set_artist_image",
-  "set_song_cover",
-  "set_song_lyrics",
-  "set_song_words",
-  "share_video",
-  "similar_clips",
-  "suggest_idea",
-  "transcribe_song",
-  "unfollow_idea",
-  "unpublish_artist_page",
-  "unshare_video",
-  "update_artist_page",
-  "update_artist_profile",
-  "update_organization",
-  "use_cover",
-  "vote_for_idea"
-];
-var AI_MEDIA = Object.freeze({
-  ...Object.fromEntries(GENERATES.map((name) => [name, "generates"])),
-  ...Object.fromEntries(SERVES.map((name) => [name, "serves"])),
-  ...Object.fromEntries(NEITHER.map((name) => [name, null]))
-});
-var EDITIONS = Object.freeze({
-  full: { path: "/mcp", aiMedia: true },
-  claude: { path: "/mcp/claude", aiMedia: false }
-});
-var SCOPE_DESCRIPTIONS_WITHOUT_AI_MEDIA = Object.freeze({
-  "videos:write": "Quote, create, cancel, retry and delete lyric videos and Canvases (spends credits)",
-  "music:read": "See artists and their songs",
-  "music:write": "Add, rename and archive artists and songs, and upload songs"
-});
-
-// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/music-video-llm-costs-94782b/saas/packages/api-spec/src/index.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/referral-program/saas/packages/api-spec/src/index.ts
 import { z as z12 } from "zod";
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/music-video-llm-costs-94782b/saas/packages/api-spec/src/artist-pages.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/referral-program/saas/packages/api-spec/src/artist-pages.ts
 import { z as z11 } from "zod";
 var seg = (re) => (url) => url.pathname.match(re)?.[1] ?? null;
 var PLATFORMS = [
@@ -2782,11 +2516,11 @@ var PageDocSchema = z11.object({
 });
 var PageDocPatchSchema = z11.object(Object.fromEntries(Object.entries(PageDocSchema.shape).map(([key, schema]) => [key, (schema instanceof z11.ZodDefault ? schema.unwrap() : schema).optional()])));
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/music-video-llm-costs-94782b/saas/packages/api-spec/src/versioning.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/referral-program/saas/packages/api-spec/src/versioning.ts
 var API_VERSION = 1;
 var deprecationNote = (d) => `Deprecated since ${d.since}${d.use ? `; replaced by ${d.use}` : ""}. It stops working on ${d.sunset}.`;
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/music-video-llm-costs-94782b/saas/packages/api-spec/src/queue.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/referral-program/saas/packages/api-spec/src/queue.ts
 var minutes = (seconds) => Math.max(1, Math.round(seconds / 60));
 function queueLabel(queue) {
   if (queue.reason === "plan_limit") return queue.position && queue.position > 1 ? `#${queue.position} in line` : "Next in line";
@@ -2794,7 +2528,7 @@ function queueLabel(queue) {
   return queue.estimated_wait_seconds != null ? `Machines busy \xB7 about ${minutes(queue.estimated_wait_seconds)} min` : "Machines busy";
 }
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/music-video-llm-costs-94782b/saas/packages/api-spec/src/index.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/referral-program/saas/packages/api-spec/src/index.ts
 var SCOPES = ["videos:read", "videos:write", "music:read", "music:write", "library:read", "library:write", "organizations:read", "organizations:write"];
 var SCOPE_DESCRIPTIONS = {
   "videos:read": "See videos, quotes and your credit balance",
@@ -2826,6 +2560,30 @@ var UploadSchema = z12.looseObject({
   upload_expires_at: z12.string(),
   file_expires_at: z12.string(),
   uploads_per_day: z12.number().int()
+});
+var REFERRAL_STATUSES = ["signed_up", "held", "review", "credited", "voided"];
+var ReferralsSchema = z12.looseObject({
+  enabled: z12.boolean().describe("Whether the program runs now (false: it is paused and nothing is credited)"),
+  code: z12.string().describe("The person's invite code (a friend can type it in the app)"),
+  link: z12.string().describe("Their invite link to share"),
+  workspace: z12.object({ id: z12.string(), name: z12.string(), here: z12.boolean().describe("true: the workspace these credentials act for") }).describe("The workspace their rewards go to"),
+  terms: z12.object({
+    friend_credits: z12.number().int().describe("What a friend gets when their first plan starts"),
+    inviter_credits: z12.number().int().describe("What the person gets for each such friend, after the hold"),
+    hold_days: z12.number().int().describe("Days the person's reward waits after the friend's first payment"),
+    monthly_cap: z12.number().int().describe("Friends rewarded a month, at most")
+  }),
+  month: z12.object({ credited: z12.number().int(), held: z12.number().int(), open: z12.number().int().describe("Rewards left this month"), resets_on: z12.string().describe("When the month starts again (a UTC date)") }).describe("This UTC month"),
+  totals: z12.object({ earned_credits: z12.number().int(), held_credits: z12.number().int(), joined: z12.number().int().describe("Friends who signed up") }),
+  friends: z12.array(z12.object({
+    id: z12.string(),
+    name: z12.string().describe("First name and last initial"),
+    initials: z12.string(),
+    joined_at: z12.string(),
+    plan: z12.string().nullable(),
+    status: z12.enum(REFERRAL_STATUSES).describe("signed_up: no plan yet; held: their plan started and the reward waits out the hold; review: past the month's cap, Kinetune checks it; credited: the reward is in; voided: not counted (refunded, or not a new customer)"),
+    days_left: z12.number().int().nullable().describe("Days left in the hold (held only)")
+  })).describe("Newest first, up to 100")
 });
 var SongBriefSchema = z12.looseObject({
   status: z12.enum(["writing", "ready"]).describe("writing: being written (the fields are null until ready)"),
@@ -3344,7 +3102,7 @@ var OPERATIONS = [
     group: "account",
     title: "Get the account",
     summary: "Who you are signed in as, the organization (workspace) and its credit balance",
-    description: "Returns the organization the credentials act for (the workspace, as the app calls it; type artist holds one artist, label a roster, creator projects), how they authenticate and their scopes, the credit balance (available, monthly, top-ups) and its plan, if any: active says whether it lets the workspace create (without an active plan, creating answers 402 plan_required), storage (used_bytes against limit_bytes: an upload or new video that does not fit answers 402 storage_full, and deleting videos or archiving songs frees space at once), limits.clip_sources (how many clip sources, library moods and your folders together, one clips video may draw from on this plan; more answers 402 plan_required), where it is billed, when the period ends, and a downgrade or interval switch waiting for the renewal as scheduled_change. Without a plan, free_song says where the person stands on the Free plan (signed in as them, never with an API key, where it is null, as it is with a plan): songs_per_month new songs, videos_per_month lyric videos and canvases_per_month Canvases a month, starting again at resets_at (UTC months). state is this month's free song: available (a new song can use it now), unverified (they confirm their email first), used (its song_id and title) or taken (it went to another workspace or account). video and canvas, once the workspace has a free song: each kind's made and left this month, available while left is above 0. A free video is a lyric video of one of the workspace's free songs in one aspect ratio, of at most video_max_seconds of it (a trim: a part of a longer song), or a Canvas of it from clips, the cover or a visualizer (not a generated picture), quoted and created as usual: it holds no credits; anything else answers 402 plan_required. Monthly credits reset every month; top-ups never expire. On the organization, " + IMAGE_FALLBACK,
+    description: "Returns the organization the credentials act for (the workspace, as the app calls it; type artist holds one artist, label a roster, creator projects), how they authenticate and their scopes, the credit balance (available, monthly, top-ups) and its plan, if any: active says whether it lets the workspace create (without an active plan, creating answers 402 plan_required), storage (used_bytes against limit_bytes: an upload or new video that does not fit answers 402 storage_full, and deleting videos or archiving songs frees space at once), limits.clip_sources (how many clip sources, library moods and your folders together, one clips video may draw from on this plan; more answers 402 plan_required), where it is billed, when the period ends, and a downgrade or interval switch waiting for the renewal as scheduled_change. Without a plan, free_song says where the person stands on the Free plan (signed in as them, never with an API key, where it is null, as it is with a plan): songs_per_month new songs, videos_per_month lyric videos and canvases_per_month Canvases a month, starting again at resets_at (UTC months). state is this month's free song: available (a new song can use it now), unverified (they confirm their email first), used (its song_id and title) or taken (it went to another workspace or account). video and canvas, once the workspace has a free song: each kind's made and left this month, available while left is above 0. A free video is a lyric video of one of the workspace's free songs in one aspect ratio, of at most video_max_seconds of it (a trim: a part of a longer song), or a Canvas of it from clips, the cover or a visualizer (not a generated picture), quoted and created as usual: it holds no credits; anything else answers 402 plan_required. Monthly credits reset every month; top-ups never expire. referral is the person's invite to share, code and link (get_referrals says what a friend and they get), or null while the program is paused. On the organization, " + IMAGE_FALLBACK,
     method: "GET",
     path: "/api/v1/account",
     scopes: ["videos:read", "music:read", "library:read"],
@@ -3448,6 +3206,41 @@ var OPERATIONS = [
     cli: ["organizations", "update"],
     mcp: "update_organization",
     example: { type: "label" }
+  },
+  {
+    id: "referrals.get",
+    group: "account",
+    title: "Get your invite link",
+    summary: "Your invite link, what you and a friend get, and the friends who joined",
+    description: "The signed-in person's invite link to share (link; code is the same invite, which a friend can type in the app) and the program's terms as they stand now: a friend who signs up through it gets terms.friend_credits credits when their first plan starts, and the person gets terms.inviter_credits once that payment has stayed terms.hold_days days without a refund, for up to terms.monthly_cap friends a month (month: this UTC month's credited, held and open). Credits only, never cash. Give the amounts from this answer, never from memory: Kinetune can change them. workspace is where the person's rewards go. friends lists who joined (first name and last initial, never an email) and where each stands. enabled false: the program is paused and nothing is credited. With an API key, the person who created the key.",
+    method: "GET",
+    path: "/api/v1/referrals",
+    scopes: ["videos:read", "music:read", "library:read"],
+    input: z12.object({}),
+    readOnly: true,
+    destructive: false,
+    idempotent: true,
+    cli: ["referrals", "get"],
+    mcp: "get_referrals",
+    output: { name: "Referrals", schema: ReferralsSchema }
+  },
+  {
+    id: "referrals.claim",
+    group: "account",
+    title: "Use a friend's invite code",
+    summary: "Join through a friend's invite code, within 30 days of signing up and before any plan",
+    description: "Records that the signed-in person was invited by the owner of code (the invite code, or the whole link, a friend gave them). Only within 30 days of signing up and before they, or a workspace they own, ever paid for a plan. Answers {ok: true}; otherwise 409 with code: unknown_code (no such invite), self (their own), already_referred (they already joined through someone), too_late (more than 30 days after signing up), already_paid (they already had a plan) or disabled (the program is paused). Nothing is credited now: the credits come when their first plan starts (get_referrals terms). Only with a code the person gives you, on their word.",
+    method: "POST",
+    path: "/api/v1/referrals/claim",
+    scopes: ["videos:write", "music:write", "organizations:write"],
+    input: z12.object({ code: z12.string().trim().min(3).max(200).describe("The invite code, or the whole invite link") }),
+    readOnly: false,
+    destructive: false,
+    idempotent: true,
+    cli: ["referrals", "claim"],
+    mcp: "claim_referral_code",
+    output: { name: "ReferralClaim", schema: z12.object({ ok: z12.literal(true) }) },
+    example: { code: "ninavale" }
   },
   /* Artists */
   {

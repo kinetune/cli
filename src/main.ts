@@ -211,7 +211,8 @@ export function program(){
     ' concepts':'Music video concepts: a delivered music video\'s direction, kept to reuse on any song',' quote':'Exact credits for a lyric video, Canvas or music video, before anything is charged',' create':'Create a lyric video, Canvas or music video (quotes first and asks unless --yes)',' videos':'Videos: status, wait, download, cancel',
     ' plan':'Plan a music video: the director\'s concept and shots, for the credits plans list shows',' plans':'Music video plans made earlier, and ideas to write one from (each paid step for the credits it shows)',' motion':'Motion videos: ideas one at a time (up to three), the Storyboard of the one picked (its shots, a picture swapped free), drawn, then its preview and free edits by hand; each paid step for the credits it shows',
     ' kit':'The artist kit: outfits, places and props a music video brief mentions by @handle',' casting':'Who else is in a music video: the director proposes people, each drawn as a character sheet after your yes',
-    ' covers':'Cover art: Kinetune makes covers for a song (quote first), every cover kept; use, redraw or delete one'};
+    ' covers':'Cover art: Kinetune makes covers for a song (quote first), every cover kept; use, redraw or delete one',
+    ' referrals':'Invite friends: your invite link, what you and a friend get, and a friend\'s code to use'};
   const groups=new Map<string,Command>();
   const group=(names:readonly string[])=>{
     let parent=root;let key='';
