@@ -25,7 +25,9 @@
 Every command prints JSON when piped, so the CLI fits scripts, CI and local AI agents (Claude Code, Codex, Cursor) as well as people. Every paid command quotes the exact credits first and waits for your yes.
 
 > [!TIP]
-> **New:** a song with no vocals makes a **Visualizer** (its cover and motion, no lyrics). Lyric videos take **Colours** apart from their lyric style (`--look '{"colours":"cover"}'`). A video can leave out its clips or its song (`--display '{"clips":false}'`, `'{"song":false}'`). And when the analysis missed a song's vocals, `kinetune songs transcribe SONG_ID --vocals` finds the words.
+> **New in 6.2.0:** Free plan videos carry a small Kinetune mark (`marked`); with a plan, `kinetune videos unmark VIDEO_ID` removes it, free.
+>
+> **Also new:** a song with no vocals makes a **Visualizer** (its cover and motion, no lyrics). Lyric videos take **Colours** apart from their lyric style (`--look '{"colours":"cover"}'`). A video can leave out its clips or its song (`--display '{"clips":false}'`, `'{"song":false}'`). And when the analysis missed a song's vocals, `kinetune songs transcribe SONG_ID --vocals` finds the words.
 
 ## What you can make
 
@@ -77,6 +79,7 @@ kinetune auth status                         # the workspace, its plan and credi
 ```
 
 - **Workspace and plan.** A new account sets up its workspace in the browser first: an artist's (one artist) or a label's (a roster), and a plan. Uploading and making videos need an active plan; without one they answer `plan_required`.
+- **Free plan videos** carry a small Kinetune mark (`marked` on the video and each output). Any plan removes it: `kinetune videos unmark VIDEO_ID` makes it again without the mark, free, once per video.
 - **Storage.** Each plan has storage (`kinetune account` shows `storage`). An upload or video that wouldn't fit answers `storage_full`: delete videos or archive songs you no longer need, or move up a plan.
 - **CI.** Set `KINETUNE_API_KEY` instead; it wins over the stored sign-in.
 - **Where credentials live.** `~/.config/kinetune/config.json` (mode 600). `KINETUNE_CONFIG_DIR` keeps them in another folder, a separate set of sign-ins.
@@ -113,7 +116,7 @@ kinetune auth logout --organization ORG_ID                       # forget one (p
 | **Music videos** | `characters start/draw/keep` · `characters face-check start` · `kit add/describe/angles/update/delete` · `plans ideas/write-ideas/get-ideas/delete-idea` · `plan music-video` · `plans list/get/storyboard/pictures/draw-pictures/drop-angle/swap-place/versions/delete-version` · `quote music-video` · `create music-video` · `videos revision-prices/revise` |
 | **Motion videos** | `motion list/ideas/get/score/revise-shot/edit/delete-idea/preview` · `quote motion-video` · `create motion-video` (`--plan-id`, or `--brief` to have it made in one go; `--brief '{"idea":{"plan_id":"PLAN_ID","index":2}}'` makes an idea already written) |
 | **Cover art** | `covers quote/make/get/redraw/list/use/delete` |
-| **Videos** | `videos wait/download/get/share/unshare` · `concepts list/get/delete` |
+| **Videos** | `videos wait/download/get/share/unshare/unmark` · `concepts list/get/delete` |
 | **Artist pages** | `artists page check/claim/update/preview/publish/unpublish/stats` · `artists profiles list/add/update/order/remove/discover` |
 | **Community** | `ideas list/vote/unvote/follow/unfollow/suggest` |
 | **For agents** | `schema <command>` · `openapi` |

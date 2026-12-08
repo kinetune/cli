@@ -189,14 +189,19 @@ function addOperation(parent:Command,op:Operation){
 }
 
 const TERMINAL=new Set(['completed','drafted','failed','cancelled']);
+/** A Free plan video carries the Kinetune mark: say so, and how a plan removes it (stdout's JSON stays as the API sent it). */
+function markNote(videoId:string,video:{marked?:boolean;can_unmark?:boolean;unmarking?:boolean}){
+  if(!video.marked)return;
+  say(video.unmarking?'With the Kinetune mark: removing it now (wait for it again).':video.can_unmark?`With the Kinetune mark. Remove it free: kinetune videos unmark ${videoId}`:'With the Kinetune mark (a Free plan video). Any plan removes it.');
+}
 async function waitFor(videoId:string,timeoutSeconds:number){
   const op=operation('videos.get');const deadline=Date.now()+timeoutSeconds*1000;let last='';
   for(;;){
-    const video=await call(op,{video_id:videoId}) as {status:string;stage?:string;progress?:number;queue?:VideoQueue|null};
+    const video=await call(op,{video_id:videoId}) as {status:string;stage?:string;progress?:number;queue?:VideoQueue|null;marked?:boolean;can_unmark?:boolean;unmarking?:boolean};
     const detail=video.queue?` · ${queueLabel(video.queue)}`:video.progress!==undefined?` · ${video.progress}%`:'';
     const line=`${video.status}${video.stage&&video.stage!==video.status?` · ${video.stage}`:''}${detail}`;
     if(line!==last){say(line);last=line;}
-    if(TERMINAL.has(video.status))return video;
+    if(TERMINAL.has(video.status)){if(video.status==='completed')markNote(videoId,video);return video;}
     if(Date.now()>deadline)throw new UsageError(`Still ${video.status} after ${timeoutSeconds} s; run \`kinetune videos wait ${videoId}\` again.`);
     await new Promise(r=>setTimeout(r,5000));
   }
@@ -208,7 +213,7 @@ export function program(){
       // auth login's --organization picks the workspace to sign in to, not a stored one.
       workspace=action.parent?.name()==='auth'&&action.name()==='login'?undefined:action.opts().organization as string|undefined;});
   const GROUP_DESCRIPTIONS:Record<string,string>={' uploads':'A signed upload URL for a file (for tools that pass URLs; the CLI sends files itself)',' artists':'Artists, their image, their page and their profiles',' artists profiles':'The artist\'s links on other services: list, add, order, change, remove, find again',' artists page':'The artist page at kinetune.com/@handle: address, draft, preview, publish, stats',' songs':'Songs: upload, list, analysis',
-    ' concepts':'Music video concepts: a delivered music video\'s direction, kept to reuse on any song',' quote':'Exact credits for a lyric video, Canvas or music video, before anything is charged',' create':'Create a lyric video, Canvas or music video (quotes first and asks unless --yes)',' videos':'Videos: status, wait, download, cancel',
+    ' concepts':'Music video concepts: a delivered music video\'s direction, kept to reuse on any song',' quote':'Exact credits for a lyric video, Canvas or music video, before anything is charged',' create':'Create a lyric video, Canvas or music video (quotes first and asks unless --yes)',' videos':'Videos: status, wait, download, cancel, remove the Free plan mark',
     ' plan':'Plan a music video: the director\'s concept and shots, for the credits plans list shows',' plans':'Music video plans made earlier, and ideas to write one from (each paid step for the credits it shows)',' motion':'Motion videos: ideas one at a time (up to three), the Storyboard of the one picked (its shots, a picture swapped free), drawn, then its preview and free edits by hand; each paid step for the credits it shows',
     ' kit':'The artist kit: outfits, places and props a music video brief mentions by @handle',' casting':'Who else is in a music video: the director proposes people, each drawn as a character sheet after your yes',
     ' covers':'Cover art: Kinetune makes covers for a song (quote first), every cover kept; use, redraw or delete one',
@@ -267,7 +272,7 @@ export function program(){
   videos.command('download').argument('<video_id>').description('Download a completed video’s files (one per format)').addOption(WORKSPACE_OPTION())
     .option('--out <dir>','Directory to save into','.').option('--format <ratio>','Only this format, e.g. 9:16').option('--web','The 720p web copies instead of the masters')
     .action(async(videoId:string,options)=>{
-      const video=await call(operation('videos.get'),{video_id:videoId}) as {status:string;outputs?:{aspect_ratio?:string;download_url?:string;web_url?:string;url?:string}[]};
+      const video=await call(operation('videos.get'),{video_id:videoId}) as {status:string;marked?:boolean;can_unmark?:boolean;unmarking?:boolean;outputs?:{aspect_ratio?:string;download_url?:string;web_url?:string;url?:string;marked?:boolean}[]};
       if(video.status!=='completed')throw new UsageError(`The video is ${video.status}; wait for it first (kinetune videos wait ${videoId}).`);
       await mkdir(options.out,{recursive:true});const saved:string[]=[];
       for(const output of video.outputs??[]){
@@ -275,8 +280,9 @@ export function program(){
         const url=options.web?output.web_url:output.download_url??output.url;if(!url)continue;
         const file=path.join(options.out,`${videoId}-${(output.aspect_ratio??'video').replace(':','x')}${options.web?'-web':''}.mp4`);
         const response=await fetch(url);if(!response.ok)throw new Error(`Download failed (HTTP ${response.status})`);
-        await writeFile(file,Buffer.from(await response.arrayBuffer()));saved.push(file);say(`Saved ${file}`);
+        await writeFile(file,Buffer.from(await response.arrayBuffer()));saved.push(file);say(`Saved ${file}${output.marked?' (with the Kinetune mark)':''}`);
       }
+      markNote(videoId,video);
       print({files:saved});
     });
 
@@ -318,6 +324,7 @@ export async function main(argv=process.argv){
       if(forceJson||!process.stdout.isTTY)process.stdout.write(JSON.stringify({status:error.status,...(typeof data==='object'&&data?data:{error:String(data)})},null,2)+'\n');
       say(`Error (HTTP ${error.status}): ${data?.error??'request failed'}${data?.details?`\n${JSON.stringify(data.details)}`:''}`);
       if(error.status===401)say('Sign in again with `kinetune auth login` (or check KINETUNE_API_KEY).');
+      if(error.status===402&&(data as {code?:string})?.code==='plan_required')say('This needs a plan: choose one in the app (kinetune.com/pricing), then run it again.');
       process.exitCode=error.status===401||error.status===403?3:1;
     }else if(error instanceof SignInExpired){say(error.message);process.exitCode=3;
     }else if(error instanceof UsageError){say(error.message);process.exitCode=2;}
