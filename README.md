@@ -384,9 +384,11 @@ kinetune covers quote --count 2                    # credits for 2 covers, and r
 kinetune covers make --song-id SONG_ID --count 2 --credits 190 \
   --style painted --vibes sad --vibes space --artist never \
   --idea "A motel pool at night" --words title       # words are lettered in, spelled exactly as the song
+kinetune covers make --song-id SONG_ID --count 2 --credits 190 \
+  --artist always --outfit KIT_ID                    # the artist in one of their kept outfits (from covers list)
 kinetune covers get REQUEST_ID                     # each cover as it is drawn
 kinetune covers redraw REQUEST_ID --cover-id COVER_ID --note "Warmer, the moon bigger" --credits 40
-kinetune covers list SONG_ID                       # the one in use marked, and what more cost
+kinetune covers list SONG_ID                       # the one in use marked, what more cost, the artist's kept outfits
 kinetune covers use SONG_ID COVER_ID
 kinetune covers delete SONG_ID COVER_ID            # for good
 ```
@@ -397,6 +399,7 @@ kinetune covers delete SONG_ID COVER_ID            # for good
 | `--vibes` | Up to two: `dark`, `sad`, `romantic`, `aggressive`, `luxury`, `aesthetic`, `urban`, `hood`, `space`, `surreal`, `vintage` |
 | `--artist` | `auto`, `always` (needs their character) or `never`. With the artist, a song about two people may also show the other person, always an invented one. |
 | `--words` | `none`, `title` or `artist_title` (the `type` style needs words) |
+| `--outfit` | With `--artist always`: a kept outfit's id (`kit_…`, from `covers list` `outfits`) the artist wears on every cover. Left out, the director designs a new look for the song: clothes, accessories, hair and make-up. |
 
 Every cover a song has had, made or uploaded, stays on it until you delete it. The song keeps its cover until you pick another; videos already made keep theirs.
 

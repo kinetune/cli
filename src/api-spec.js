@@ -1,6 +1,6 @@
 // Generated from the Kinetune API spec by the Kinetune monorepo (do not edit): the operations, request
 // building and schemas the CLI's commands are made from. Released with each CLI version.
-// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/free-plan-mark/saas/packages/composition/src/categories.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune-release-outfit/saas/packages/composition/src/categories.ts
 var CATEGORY_IDS = [
   "release",
   "fall",
@@ -25,18 +25,18 @@ var CATEGORY_IDS = [
   "dreamy"
 ];
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/free-plan-mark/saas/packages/composition/src/look.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune-release-outfit/saas/packages/composition/src/look.ts
 import { z as z4 } from "zod";
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/free-plan-mark/saas/packages/composition/src/clips.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune-release-outfit/saas/packages/composition/src/clips.ts
 import { z } from "zod";
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/free-plan-mark/saas/packages/composition/src/song.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune-release-outfit/saas/packages/composition/src/song.ts
 var SPECTRUM_BANDS = 32;
 var SECTION_TYPES = ["intro", "verse", "chorus", "drop", "bridge", "outro"];
 var FRAME_BYTES = 5 + SPECTRUM_BANDS;
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/free-plan-mark/saas/packages/composition/src/clips.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune-release-outfit/saas/packages/composition/src/clips.ts
 var CUT_DENSITIES = ["one", "fewer", "even", "more"];
 var MAX_CLIP_SOURCES = 50;
 var TRANSITIONS = {
@@ -141,7 +141,7 @@ var EditSchema = z.object({
   clips: z.array(EditClipSchema).min(1).max(6e3)
 }).strict();
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/free-plan-mark/saas/packages/composition/src/fonts.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune-release-outfit/saas/packages/composition/src/fonts.ts
 var FONTS = {
   inter: { family: "Inter", kind: "sans", weights: [300, 500, 700, 800] },
   montserrat: { family: "Montserrat", kind: "sans", weights: [500, 700, 800] },
@@ -243,7 +243,7 @@ var SCRIPT_FONT_STACK = [...new Set(SCRIPT_FONTS.map((f) => f.family)), ...Objec
 var SCRIPT_CHAR = new RegExp(`[${SCRIPT_FONTS.flatMap((f) => f.range.split(",")).map((r) => r.replace("U+", "").split("-").map((h) => `\\u{${h}}`).join("-")).join("")}]`, "gu");
 var CJK_CHAR = new RegExp([KANA, HANGUL, HAN, BOPOMOFO, CJK_MARKS].map((r) => r.source).join("|"), "gu");
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/free-plan-mark/saas/packages/composition/src/effects.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune-release-outfit/saas/packages/composition/src/effects.ts
 import { z as z2 } from "zod";
 var EFFECTS = {
   "light-leak": { name: "Light leak", group: "light" },
@@ -267,7 +267,7 @@ var EffectSchema = z2.object({ id: z2.enum(EFFECT_IDS), amount: z2.number().min(
 var EffectsSchema = z2.array(EffectSchema).max(MAX_EFFECTS).refine((list) => new Set(list.map((e) => e.id)).size === list.length, { message: "Each effect once" });
 var TAU = Math.PI * 2;
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/free-plan-mark/saas/packages/composition/src/visualizers/engine-ids.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune-release-outfit/saas/packages/composition/src/visualizers/engine-ids.ts
 var VIZZ_ENGINE_IDS = [
   "mesh-grid",
   "sphericalShader",
@@ -284,10 +284,10 @@ var VIZZ_ENGINE_IDS = [
 var LIQUID_ENGINE = "liquid";
 var VISUALIZER_ENGINE_IDS = [...VIZZ_ENGINE_IDS, LIQUID_ENGINE];
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/free-plan-mark/saas/packages/composition/src/lyric-styles.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune-release-outfit/saas/packages/composition/src/lyric-styles.ts
 import { z as z3 } from "zod";
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/free-plan-mark/saas/packages/composition/src/short-styles.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune-release-outfit/saas/packages/composition/src/short-styles.ts
 var S = (x, y, blur, opacity) => ({ x, y, blur, opacity });
 var F = (font2, weight, more = {}) => ({ font: font2, weight, ...more });
 var SHORT_SPECS = {
@@ -578,7 +578,7 @@ var MIXTAPE_FLICKER = [
   F("abril-fatface", 400)
 ];
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/free-plan-mark/saas/packages/composition/src/lyric-styles.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune-release-outfit/saas/packages/composition/src/lyric-styles.ts
 var LYRIC_STAGES = ["showcase", "kinetic"];
 var LYRIC_LAYOUTS = ["line", "stack", "word", "scatter", "typewriter", "cascade", "subtitle", "chat", "short"];
 var SHADER_REVEALS = ["burn", "ink", "smoke", "particles", "drip"];
@@ -1034,7 +1034,7 @@ var LYRIC_STYLES = {
 var LYRIC_STYLE_IDS = Object.keys(LYRIC_STYLES);
 var SHORT_FAMILY = LYRIC_STYLE_IDS.filter((id3) => LYRIC_STYLES[id3].short);
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/free-plan-mark/saas/packages/composition/src/look.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune-release-outfit/saas/packages/composition/src/look.ts
 var LOOK_VERSION = 3;
 var ASPECT_RATIOS = ["9:16", "16:9", "1:1"];
 var AspectRatioSchema = z4.enum(ASPECT_RATIOS);
@@ -1221,7 +1221,7 @@ var DisplaySchema = z4.object({
 }).strict();
 var DEFAULT_DISPLAY = { title: true, artist: true, cover: true, lyrics: true, badges: true };
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/free-plan-mark/saas/packages/composition/src/colours.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune-release-outfit/saas/packages/composition/src/colours.ts
 var COLOUR_SETS = {
   midnight: { label: "Midnight", palette: { text: "#F4F6FF", muted: "#AEB8DD", accent: "#5B8CFF", accent2: "#9B7BFF", shade: "#070B1A" } },
   ember: { label: "Ember", palette: { text: "#FFF4EC", muted: "#E3BBA4", accent: "#FF6A2B", accent2: "#FFB23F", shade: "#160805" } },
@@ -1237,7 +1237,7 @@ var COLOUR_SETS = {
 var COLOUR_SET_IDS = Object.keys(COLOUR_SETS);
 var COLOUR_CHOICES = ["style", "cover", ...COLOUR_SET_IDS];
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/free-plan-mark/saas/packages/composition/src/outro.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune-release-outfit/saas/packages/composition/src/outro.ts
 import { z as z5 } from "zod";
 var hex2 = z5.string().regex(/^#[0-9a-fA-F]{6}$/);
 var font = z5.enum(FONT_IDS);
@@ -1262,7 +1262,7 @@ var OutroDesignSchema = z5.object({
 }).strict();
 var OutroDisplaySchema = DisplaySchema.omit({ lyrics: true, headline: true, title_card: true });
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/free-plan-mark/saas/packages/composition/src/visualizers/choice-schema.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune-release-outfit/saas/packages/composition/src/visualizers/choice-schema.ts
 import { z as z6 } from "zod";
 var VISUAL_STRENGTH = { min: 0.1, max: 1, step: 0.05 };
 var VisualKeySchema = z6.string().regex(/^[A-Za-z0-9-]+\/[a-z0-9-]+$/, 'A visual key from GET /v1/options (visualizers), like "liquid/amber-aurora"');
@@ -1276,7 +1276,7 @@ var VisualChoiceSchema = z6.object({
   strength: z6.number().min(VISUAL_STRENGTH.min).max(VISUAL_STRENGTH.max).optional()
 }).strict();
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/free-plan-mark/saas/packages/composition/src/stock.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune-release-outfit/saas/packages/composition/src/stock.ts
 var STOCK_PROVIDERS = {
   pexels: { name: "Pexels", url: "https://www.pexels.com", kinds: ["photo", "video"] },
   // Pixabay's API serves photos at most 1280 px: too small for a background, so only its videos are offered.
@@ -1285,12 +1285,12 @@ var STOCK_PROVIDERS = {
 var STOCK_PROVIDER_IDS = Object.keys(STOCK_PROVIDERS);
 var STOCK_ITEM_ID_PATTERN = new RegExp(`^(?:(${STOCK_PROVIDER_IDS.join("|")}):)?\\d{1,20}$`);
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/free-plan-mark/saas/packages/composition/src/clips-editor.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune-release-outfit/saas/packages/composition/src/clips-editor.ts
 var VISUAL_ENERGIES = [{ value: "all", label: "All" }, { value: "calm", label: "Calm" }, { value: "medium", label: "Medium" }, { value: "bold", label: "Bold" }];
 var CLIP_SORTS = [{ value: "best", label: "Best first" }, { value: "newest", label: "Newest" }, { value: "length", label: "Length" }];
 var CLIP_BROWSE_SHAPES = [{ value: "both", label: "Both" }, { value: "tall", label: "Tall" }, { value: "wide", label: "Wide" }];
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/free-plan-mark/saas/packages/composition/src/canvas-frame.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune-release-outfit/saas/packages/composition/src/canvas-frame.ts
 var CANVAS_SPEEDS = [0.25, ...CLIP_SPEEDS];
 var CANVAS_CROSSFADE = { min: 0.25, max: 2, default: 0.75, step: 0.05 };
 var CANVAS_CAMERAS = ["still", "push", "pull"];
@@ -1300,7 +1300,7 @@ var CANVAS_ZOOM = { min: 1, max: 3 };
 var HEX_COLOUR = /^#[0-9a-fA-F]{6}$/;
 var DEFAULT_CANVAS_FRAME = { crossfade: CANVAS_CROSSFADE.default, camera: "still", fade: false, x: 0, y: 0, zoom: 1, rotate: 0, colour: null, steady: false };
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/free-plan-mark/saas/packages/composition/src/canvas-settings.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune-release-outfit/saas/packages/composition/src/canvas-settings.ts
 import { z as z7 } from "zod";
 var CANVAS_SECONDS = { min: 3, max: 8, default: 8 };
 var CANVAS_VISUAL_KEY = /^[A-Za-z0-9-]+\/[a-z0-9-]+$/;
@@ -1321,10 +1321,10 @@ var CanvasLookSchema = z7.object({
   atmosphere: z7.enum(OVERLAYS).default("none")
 }).strict().refine((v) => v.fill !== "colour" || v.fill_colour, { message: "A colour fill needs fill_colour", path: ["fill_colour"] });
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/free-plan-mark/saas/packages/video-types/src/index.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune-release-outfit/saas/packages/video-types/src/index.ts
 import { z as z10 } from "zod";
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/free-plan-mark/saas/packages/video-types/src/kit.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune-release-outfit/saas/packages/video-types/src/kit.ts
 var KIT_KINDS = ["outfit", "place", "prop"];
 var KIT_PAGES = ["voice", "cast", ...KIT_KINDS];
 var KIT_NAME_MAX = 60;
@@ -1351,7 +1351,7 @@ var SHOT_MOVES = ["push-in", "pull-out", "arc", "tilt", "dolly", "handheld", "lo
 var CHARACTER_DESCRIPTION_MIN = 10;
 var CHARACTER_DESCRIPTION_MAX = 600;
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/free-plan-mark/saas/packages/video-types/src/model-guide.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune-release-outfit/saas/packages/video-types/src/model-guide.ts
 var AA_T2V = { board: "Artificial Analysis \xB7 Text to video with audio", source: "Artificial Analysis Video Arena", url: "https://artificialanalysis.ai/video/leaderboard/text-to-video" };
 var AA_I2V = { board: "Artificial Analysis \xB7 Image to video with audio", source: "Artificial Analysis Video Arena", url: "https://artificialanalysis.ai/video/leaderboard/image-to-video" };
 var DA_MULTI = { board: "DesignArena \xB7 Multi-image to video", source: "DesignArena", url: "https://designarena.ai/leaderboard?tab=video&section=video&board=multi-to-video" };
@@ -1430,7 +1430,7 @@ var MUSIC_VIDEO_MODEL_GUIDES = {
   }
 };
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/free-plan-mark/saas/packages/video-types/src/camera.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune-release-outfit/saas/packages/video-types/src/camera.ts
 var by = (h3, sd20 = h3, sd25 = sd20, magi = sd25) => ({ "one-take": h3, "seedance-2-0": sd20, "seedance-2-0-fast": sd20, "seedance-2-0-mini": sd20, "seedance-2-5": sd25, "magi-2": magi });
 var DOC = by("documented");
 var entry = (label, name, support = DOC) => ({ label, name, support });
@@ -1551,7 +1551,7 @@ var LIGHT_QUALITIES = ["hard", "soft"];
 var LIGHT_TEMPERATURES = ["warm", "neutral", "cool", "mixed"];
 var LIGHT_INTENSITIES = ["dim", "medium", "bright"];
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/free-plan-mark/saas/packages/video-types/src/visual-styles.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune-release-outfit/saas/packages/video-types/src/visual-styles.ts
 var MUSIC_VIDEO_STYLE_IDS = [
   "natural",
   "film",
@@ -1573,7 +1573,7 @@ var MUSIC_VIDEO_STYLE_IDS = [
   "clay"
 ];
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/free-plan-mark/saas/packages/video-types/src/cover-art.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune-release-outfit/saas/packages/video-types/src/cover-art.ts
 import { z as z8 } from "zod";
 var COVER_STYLE_IDS = ["auto", "portrait", "snapshot", "film-still", "object", "place", "painted", "illustrated", "cartoon", "anime", "collage", "3d", "graphic", "type"];
 var COVER_VIBE_IDS = ["dark", "sad", "romantic", "aggressive", "luxury", "aesthetic", "urban", "hood", "space", "surreal", "vintage"];
@@ -1622,13 +1622,16 @@ var CoverRequestSchema = z8.object({
   artist: z8.enum(COVER_ARTIST_MODES).default("auto"),
   idea: z8.string().trim().max(COVER_IDEA_MAX).optional(),
   words: z8.enum(COVER_WORDS).default("none"),
-  /** Overrides the artist's look for this round (it becomes theirs when a cover from it is used). */
+  /** A kept outfit from the artist's kit (kit_…, GET /songs/{id}/covers: outfits) that the artist wears on every cover of the round.
+   *  Only with artist 'always'. Left out, the director designs a new look for the song (clothes, accessories, hair and make-up). */
+  outfit: z8.string().regex(/^kit_[0-9a-f-]{36}$/, "A kit outfit id (kit_\u2026)").optional(),
+  /** Overrides the artist's lettering for this round (it becomes theirs when a cover from it is used). */
   look: CoverLookSchema.optional(),
   credits: z8.number().int().positive()
-}).strict().refine((r) => r.style !== "type" || r.words !== "none", { message: "The Type style needs words: title, or artist and title", path: ["words"] });
+}).strict().refine((r) => r.style !== "type" || r.words !== "none", { message: "The Type style needs words: title, or artist and title", path: ["words"] }).refine((r) => !r.outfit || r.artist === "always", { message: 'An outfit dresses the artist: choose artist "always" with it', path: ["outfit"] });
 var CoverRedrawSchema = z8.object({ cover_id: z8.string().min(1), note: z8.string().trim().min(1).max(COVER_NOTE_MAX), credits: z8.number().int().positive() }).strict();
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/free-plan-mark/saas/packages/video-types/src/song-models.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune-release-outfit/saas/packages/video-types/src/song-models.ts
 import { z as z9 } from "zod";
 var SONG_MODEL_IDS = ["mureka-v9-5", "lyria-3-5", "eleven-music-v2-5", "minimax-music-3"];
 var DEFAULT_SONG_MODEL = "mureka-v9-5";
@@ -1662,7 +1665,7 @@ var SongDraftFormSchema = z9.object({
 }).strict();
 var SongWritePickSchema = z9.object({ style: z9.boolean().optional(), voice: z9.boolean().optional() }).strict();
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/free-plan-mark/saas/packages/video-types/src/index.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune-release-outfit/saas/packages/video-types/src/index.ts
 var MAX_VARIATIONS = 4;
 var variations = z10.number().int().min(1).max(MAX_VARIATIONS).default(1);
 var MIN_TRIM_SECONDS = 8;
@@ -2281,7 +2284,7 @@ var MotionVideoRequestSchema = z10.object({
 });
 var VideoRequestSchema = z10.discriminatedUnion("type", [LyricVideoRequestSchema, CanvasRequestSchema, MusicVideoRequestSchema, MotionVideoRequestSchema]);
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/free-plan-mark/saas/packages/api-spec/src/community.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune-release-outfit/saas/packages/api-spec/src/community.ts
 var IDEA_AREAS = ["lyric-video", "music-video", "canvas", "songs", "cover-art", "artist-page", "clips", "showcase", "everything"];
 var AREAS = {
   "lyric-video": { label: "Lyric video", plural: "Lyric videos" },
@@ -2301,13 +2304,13 @@ var SHOWCASE_TYPE_NAMES = {
   "motion-video": { label: "Motion video", plural: "Motion videos" }
 };
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/free-plan-mark/saas/packages/api-spec/src/song-brief.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune-release-outfit/saas/packages/api-spec/src/song-brief.ts
 var SONG_BRIEF_LIMITS = { theme: 400, tone: 80, story: 1200, setting: 300, section: 60, feeling: 240, sections: 40 };
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/free-plan-mark/saas/packages/api-spec/src/index.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune-release-outfit/saas/packages/api-spec/src/index.ts
 import { z as z12 } from "zod";
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/free-plan-mark/saas/packages/api-spec/src/artist-pages.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune-release-outfit/saas/packages/api-spec/src/artist-pages.ts
 import { z as z11 } from "zod";
 var seg = (re) => (url) => url.pathname.match(re)?.[1] ?? null;
 var PLATFORMS = [
@@ -2516,11 +2519,11 @@ var PageDocSchema = z11.object({
 });
 var PageDocPatchSchema = z11.object(Object.fromEntries(Object.entries(PageDocSchema.shape).map(([key, schema]) => [key, (schema instanceof z11.ZodDefault ? schema.unwrap() : schema).optional()])));
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/free-plan-mark/saas/packages/api-spec/src/versioning.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune-release-outfit/saas/packages/api-spec/src/versioning.ts
 var API_VERSION = 1;
 var deprecationNote = (d) => `Deprecated since ${d.since}${d.use ? `; replaced by ${d.use}` : ""}. It stops working on ${d.sunset}.`;
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/free-plan-mark/saas/packages/api-spec/src/queue.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune-release-outfit/saas/packages/api-spec/src/queue.ts
 var minutes = (seconds) => Math.max(1, Math.round(seconds / 60));
 function queueLabel(queue) {
   if (queue.reason === "plan_limit") return queue.position && queue.position > 1 ? `#${queue.position} in line` : "Next in line";
@@ -2528,7 +2531,7 @@ function queueLabel(queue) {
   return queue.estimated_wait_seconds != null ? `Machines busy \xB7 about ${minutes(queue.estimated_wait_seconds)} min` : "Machines busy";
 }
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/free-plan-mark/saas/packages/api-spec/src/index.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune-release-outfit/saas/packages/api-spec/src/index.ts
 var SCOPES = ["videos:read", "videos:write", "music:read", "music:write", "library:read", "library:write", "organizations:read", "organizations:write"];
 var SCOPE_DESCRIPTIONS = {
   "videos:read": "See videos, quotes and your credit balance",
@@ -2800,13 +2803,14 @@ var MusicVideoPlanSchema = z12.looseObject({
     kit: z12.object({ id: z12.string(), name: z12.string(), handle: z12.string() }).nullable(),
     photo: z12.object({ stock_id: z12.string(), thumbnail_url: z12.string(), credit: z12.record(z12.string(), z12.unknown()).nullable() }).nullable(),
     drawn: z12.boolean().optional().describe("A place drawn as a picture (no kit piece or photo): a place the director wrote, or an angle. Its picture is among the plan's pictures once drawn"),
+    relit: z12.boolean().optional().describe("A stock photo whose light doesn't fit the light the place is filmed in (an overcast day for a dusk scene): it is relit to that light, the place kept exactly, before filming. The relit picture is the place's picture (key place:index among the plan's pictures, drawn from the photo at a picture's price, like its angles, which are drawn from it); photo and its credit stay the original's. Stock places only"),
     angle: z12.object({
       of: z12.number().int().describe("The place it is an angle of (places[].index)"),
       from: z12.number().int().nullable().describe("The angle beside it that it is drawn from too, or null"),
       kind: z12.enum(KIT_ANGLES).nullable().describe("The kind of angle. New values may be added"),
       camera: z12.string().describe("Where the camera stands, in the director's words")
     }).nullable().optional().describe("An angle of another place: the same set from another camera position, which shots cut to for coverage; null for a place")
-  })).describe("The places it is set in: kit pieces (kit), stock photos the director found (photo), places drawn as pictures (drawn), and the angles of each (angle). Empty: every place is imagined (plans made before drawn places)"),
+  })).describe("The places it is set in: kit pieces (kit), stock photos the director found (photo; relit when its light doesn't fit the scene's), places drawn as pictures (drawn), and the angles of each (angle). Empty: every place is imagined (plans made before drawn places)"),
   outfits: z12.array(z12.object({ index: z12.number().int(), kit: z12.object({ id: z12.string(), name: z12.string(), handle: z12.string() }), description: z12.string() })).describe("The kit outfits it uses"),
   props: z12.array(z12.object({ index: z12.number().int(), kit: z12.object({ id: z12.string(), name: z12.string(), handle: z12.string() }), description: z12.string() })).describe("The kit props it uses"),
   designed_props: z12.array(z12.object({ index: z12.number().int().describe("Numbered after the kit props"), name: z12.string(), description: z12.string() })).optional().describe("The props the director designed (no kit piece), numbered after props: each drawn from its words as a picture of the object alone (among the plan's pictures)"),
@@ -4447,7 +4451,7 @@ var OPERATIONS = [
     group: "songs",
     title: "List a song\u2019s covers",
     summary: "Every cover the song has had, made or uploaded, the one in use marked, and what making more costs",
-    description: "Newest first; each cover is kept until deleted. in_use is the cover the song uses; any other can be put back in use. A made cover (source made, ai_made true) has the idea it came from (title, pitch, style, director_pick). download_url saves its full size (full_size px square: 3000 for a made cover). rounds: covers being made now, and the newest round if it failed. can.plan: making covers needs a paid plan; can.ready: the song is analysed; can.artist: the artist can be on a cover (they have a character). price.counts: the credits for 1 to 4 covers; price.redraw: redrawing one with a note. artist_look: the colours and typeface the artist's covers keep, once their first made cover is used.",
+    description: "Newest first; each cover is kept until deleted. in_use is the cover the song uses; any other can be put back in use. A made cover (source made, ai_made true) has the idea it came from (title, pitch, style, director_pick). download_url saves its full size (full_size px square: 3000 for a made cover). rounds: covers being made now, and the newest round if it failed. can.plan: making covers needs a paid plan; can.ready: the song is analysed; can.artist: the artist can be on a cover (they have a character). price.counts: the credits for 1 to 4 covers; price.redraw: redrawing one with a note. artist_look: the typeface and lettering colours the words on the artist's covers are set in, once their first made cover is used. outfits: the artist's kept kit outfits (id, name, description, thumbnail_url; worn true when one of their covers in use already wears it), to pass as outfit with artist always.",
     method: "GET",
     path: "/api/v1/songs/{song_id}/covers",
     scopes: ["music:read", "videos:read"],
@@ -4479,7 +4483,7 @@ var OPERATIONS = [
     group: "songs",
     title: "Make covers",
     summary: "Kinetune\u2019s cover art director makes 1 to 4 covers for a song, each a different idea",
-    description: `The director reads the song (its meaning, never a lyric drawn literally), the user's choices and the artist's character, and the image model draws each cover; each is checked (no letters in the picture, reads as a thumbnail) and kept on the song as it is drawn, in about a minute. Spends credits: only covers that pass are charged; the song keeps its cover until the user picks one. style: how it is made (auto: the director picks); vibes: up to ${COVER_VIBES_MAX} moods (dark, sad, hood, luxury\u2026); artist: auto (the director decides), always (needs their character), never; when the song is about two people (a love song, a duet) the director may show the other person beside the artist, partly or fully, always an invented person, never a real likeness (never with artist never); idea: the user's own words; words: none, title, or artist_title, lettered into the cover in the artist's typeface and read back letter by letter, always spelled as the song (the type style needs words); look: overrides the artist's colours and typeface. credits must match the covers quote for this count. Needs a paid plan (402 plan_required) and an analysed song (409 song_not_ready); one round per song at a time (409 covers_in_progress).`,
+    description: `The director reads the song (its meaning, never a lyric drawn literally), the user's choices and the artist's character, and the image model draws each cover; each is checked (no letters in the picture, reads as a thumbnail) and kept on the song as it is drawn, in about a minute. Spends credits: only covers that pass are charged; the song keeps its cover until the user picks one. style: how it is made (auto: the director picks); vibes: up to ${COVER_VIBES_MAX} moods (dark, sad, hood, luxury\u2026); artist: auto (the director decides), always (needs their character), never; when the song is about two people (a love song, a duet) the director may show the other person beside the artist, partly or fully, always an invented person, never a real likeness (never with artist never); idea: the user's own words; words: none, title, or artist_title, lettered into the cover in the artist's typeface and read back letter by letter, always spelled as the song (the type style needs words); outfit (with artist always): a kept outfit of the artist's from list_song_covers outfits, worn on every cover; left out, the director designs a new look for the song; look: overrides the artist's lettering (typeface and the colours of the words), never the picture's colours. credits must match the covers quote for this count. Needs a paid plan (402 plan_required) and an analysed song (409 song_not_ready); one round per song at a time (409 covers_in_progress).`,
     method: "POST",
     path: "/api/v1/cover-requests",
     scopes: ["music:write", "videos:write"],
@@ -4491,7 +4495,8 @@ var OPERATIONS = [
       artist: z12.enum(COVER_ARTIST_MODES).optional().describe("Who is on it: auto (the director decides), always (the artist), never (no one). With the artist, a song about two people may also show the other person, always invented"),
       idea: z12.string().trim().max(COVER_IDEA_MAX).optional().describe("The user's idea, in their words"),
       words: z12.enum(COVER_WORDS).optional().describe("Words on the cover, spelled exactly as the song: none (default), title, artist_title"),
-      look: CoverLookSchema.optional().describe("The artist's colours (hex) and typeface for this round"),
+      outfit: z12.string().regex(/^kit_[0-9a-f-]{36}$/).optional().describe("With artist always: a kept outfit of the artist's (an id from list_song_covers outfits) they wear on every cover. Leave it out and the director designs a new look for the song: clothes, accessories, hair and make-up, never one from their other covers"),
+      look: CoverLookSchema.optional().describe("The artist's lettering for this round: the typeface and the colours (hex) the words are set in. It never sets the picture's colours: the outfit, background and palette come from the song"),
       credits: z12.number().int().positive().describe("The credits quoted for this count")
     }),
     readOnly: false,
@@ -4543,7 +4548,7 @@ var OPERATIONS = [
     group: "songs",
     title: "Use a cover",
     summary: "Puts one of the song\u2019s covers in use",
-    description: "Everything made from now on uses it; videos already made keep theirs. A made cover's colours and typeface become the artist's look for their next covers. Refused (409 song_busy) while a video of the song is being made. No plan needed.",
+    description: "Everything made from now on uses it; videos already made keep theirs. A made cover's lettering (typeface and lettering colours) becomes the artist's look for their next covers; the outfit, background and palette stay this song's. Refused (409 song_busy) while a video of the song is being made. No plan needed.",
     method: "POST",
     path: "/api/v1/songs/{song_id}/covers/{cover_id}/use",
     scopes: ["music:write", "videos:write"],
@@ -5304,7 +5309,7 @@ var OPERATIONS = [
     group: "videos",
     title: "Change a place's photo",
     summary: "Another stock photo for one of a plan's places",
-    description: "Returns the next draft: the same storyboard, set in this photo (no director call, free). The places still belong together when the photo shows the same kind of place, with no people, in the look its other places share (world.look).",
+    description: "Returns the next draft: the same storyboard, set in this photo (no director call, free; nothing is drawn). The places still belong together when the photo shows the same kind of place, with no people, in the look its other places share (world.look). A photo whose description doesn't name a light that fits the light the place is filmed in is relit to it (places[].relit): its relit picture is one of the new draft's pictures, priced and drawn like its angles (list_music_video_pictures and draw_music_video_pictures, or with the video, in its quote).",
     method: "PATCH",
     path: "/api/v1/music-video-plans/{plan_id}/places/{place}",
     scopes: ["videos:write"],
@@ -5390,7 +5395,7 @@ var OPERATIONS = [
     group: "videos",
     title: "List a storyboard's pictures",
     summary: "Every picture a storyboard draws (places, angles, outfits on its people, designed props), with each once drawn",
-    description: "What a storyboard's shots are made from that is drawn, each one picture: its places drawn from words and the angles of its places (kind place or angle: place, places[].index; angle), the outfits drawn on its people (kind outfit: the performer in outfits[].index, null for world.wardrobe; kind person: people[].index), and the props the director designed (kind prop: props[].index, those with designed true). key names each (place:3, outfit:1, outfit:world, person:1, prop:2); credits what drawing it costs now; image_url and thumbnail_url once drawn (signed for 7 days; null until then); kit_item_id the piece it waits as in the artist's kit. undrawn: the keys not drawn yet; credits: what drawing them all costs. Writing the storyboard draws and checks them (as many as its price's pieces), so once it is saved they are normally all drawn; any still undrawn (one that failed, or past that at most) is drawn while the video is made, in its quote. One drawn is reused by the video, a later version, a revision and another model while what it shows is unchanged. Every drawn picture also waits in the song artist's kit (pending) until the user keeps it (kept true on the piece) or leaves it out (deleting it).",
+    description: "What a storyboard's shots are made from that is drawn, each one picture: its places drawn from words, its stock photos relit to the light their place is filmed in (places[].relit) and the angles of its places (kind place or angle: place, places[].index; angle), the outfits drawn on its people (kind outfit: the performer in outfits[].index, null for world.wardrobe; kind person: people[].index), and the props the director designed (kind prop: props[].index, those with designed true). key names each (place:3, outfit:1, outfit:world, person:1, prop:2); credits what drawing it costs now; image_url and thumbnail_url once drawn (signed for 7 days; null until then); kit_item_id the piece it waits as in the artist's kit. undrawn: the keys not drawn yet; credits: what drawing them all costs. Writing the storyboard draws and checks them (as many as its price's pieces), so once it is saved they are normally all drawn; any still undrawn (one that failed, or past that at most) is drawn while the video is made, in its quote. One drawn is reused by the video, a later version, a revision and another model while what it shows is unchanged. Every drawn picture also waits in the song artist's kit (pending) until the user keeps it (kept true on the piece) or leaves it out (deleting it).",
     method: "GET",
     path: "/api/v1/music-video-plans/{plan_id}/pictures",
     scopes: ["videos:read"],
@@ -6240,7 +6245,7 @@ var OPERATIONS = [
     group: "videos",
     title: "List video drafts",
     summary: "Videos started in the studio and not made yet, newest first (kept 30 days)",
-    description: "The person's own drafts in this workspace: one per song and kind of video (lyric-video, canvas, music-video, motion-video), with the step it was left on and when. A music-video or motion-video draft also has work: what deleting it takes with it (ideas, the person's ideas for its song; versions, the storyboard versions built from them that no video was made from). Starting the same kind again for a song opens its draft. They are made in the studio on web and app; to make a video here, quote and create it.",
+    description: "The person's own drafts in this workspace: one per song and kind of video (lyric-video, canvas, music-video, motion-video), with the step it was left on and when. A music-video or motion-video draft also has work: what deleting it takes with it (ideas, the person's ideas for its song; versions, the storyboard versions built from them that no video was made from). Starting the same kind again for a song opens its draft. storyboards: the music video storyboards written outside the studio (plan_music_video) that no draft is on, newest first, each its plan_id, song_id, title (the song's), draft and updated_at: the latest draft of each storyboard of the person (or of an API key) no video was made from, kept 30 days; the studio opens each on its Storyboard step. They are made in the studio on web and app; to make a video here, quote and create it.",
     method: "GET",
     path: "/api/v1/video-drafts",
     scopes: ["videos:read", "videos:write"],
