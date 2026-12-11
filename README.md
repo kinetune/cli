@@ -25,9 +25,9 @@
 Every command prints JSON when piped, so the CLI fits scripts, CI and local AI agents (Claude Code, Codex, Cursor) as well as people. Every paid command quotes the exact credits first and waits for your yes.
 
 > [!TIP]
-> **New in 6.2.0:** Free plan videos carry a small Kinetune mark (`marked`); with a plan, `kinetune videos unmark VIDEO_ID` removes it, free.
+> **New in 6.4.0:** `kinetune clips generate --folder-id FOLDER_ID` makes AI clips into the folder you choose (left out: your AI folder).
 >
-> **Also new:** a song with no vocals makes a **Visualizer** (its cover and motion, no lyrics). Lyric videos take **Colours** apart from their lyric style (`--look '{"colours":"cover"}'`). A video can leave out its clips or its song (`--display '{"clips":false}'`, `'{"song":false}'`). And when the analysis missed a song's vocals, `kinetune songs transcribe SONG_ID --vocals` finds the words.
+> **Also new:** Free plan videos carry a small Kinetune mark (`marked`); with a plan, `kinetune videos unmark VIDEO_ID` removes it, free. a song with no vocals makes a **Visualizer** (its cover and motion, no lyrics). Lyric videos take **Colours** apart from their lyric style (`--look '{"colours":"cover"}'`). A video can leave out its clips or its song (`--display '{"clips":false}'`, `'{"song":false}'`). And when the analysis missed a song's vocals, `kinetune songs transcribe SONG_ID --vocals` finds the words.
 
 ## What you can make
 
@@ -78,7 +78,7 @@ kinetune auth login --api-key kt_live_KEY    # or store a workspace API key
 kinetune auth status                         # the workspace, its plan and credits
 ```
 
-- **Workspace and plan.** A new account sets up its workspace in the browser first: an artist's (one artist) or a label's (a roster), and a plan. Uploading and making videos need an active plan; without one they answer `plan_required`.
+- **Workspace and plan.** A new account sets up its workspace in the browser first: an artist's (one artist) or a label's (a roster), and a plan. Uploading and making videos need an active plan; without one they answer `plan_required`. A label or creator workspace holds as many artists (projects) as its plan does (`kinetune account`: `limits.artists`): `artists create` past that answers `plan_required` too, naming the plan that holds more.
 - **Free plan videos** carry a small Kinetune mark (`marked` on the video and each output). Any plan removes it: `kinetune videos unmark VIDEO_ID` makes it again without the mark, free, once per video.
 - **Storage.** Each plan has storage (`kinetune account` shows `storage`). An upload or video that wouldn't fit answers `storage_full`: delete videos or archive songs you no longer need, or move up a plan.
 - **CI.** Set `KINETUNE_API_KEY` instead; it wins over the stored sign-in.

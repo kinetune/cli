@@ -324,7 +324,7 @@ export async function main(argv=process.argv){
       if(forceJson||!process.stdout.isTTY)process.stdout.write(JSON.stringify({status:error.status,...(typeof data==='object'&&data?data:{error:String(data)})},null,2)+'\n');
       say(`Error (HTTP ${error.status}): ${data?.error??'request failed'}${data?.details?`\n${JSON.stringify(data.details)}`:''}`);
       if(error.status===401)say('Sign in again with `kinetune auth login` (or check KINETUNE_API_KEY).');
-      if(error.status===402&&(data as {code?:string})?.code==='plan_required')say('This needs a plan: choose one in the app (kinetune.com/pricing), then run it again.');
+      if(error.status===402&&(data as {code?:string})?.code==='plan_required')say('This needs a plan, or a bigger one (one more artist than the plan holds): choose it in the app (Settings → Billing, or kinetune.com/pricing), then run it again.');
       process.exitCode=error.status===401||error.status===403?3:1;
     }else if(error instanceof SignInExpired){say(error.message);process.exitCode=3;
     }else if(error instanceof UsageError){say(error.message);process.exitCode=2;}
