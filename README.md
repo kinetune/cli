@@ -25,7 +25,9 @@
 Every command prints JSON when piped, so the CLI fits scripts, CI and local AI agents (Claude Code, Codex, Cursor) as well as people. Every paid command quotes the exact credits first and waits for your yes.
 
 > [!TIP]
-> **New in 6.4.0:** `kinetune clips generate --folder-id FOLDER_ID` makes AI clips into the folder you choose (left out: your AI folder).
+> **New in 6.5.0:** edit a delivered music video by hand, free: `kinetune videos get-edit` and `videos edit`, then `--edit` on its quote and order makes the new version. Lyric videos can hold the picture still (`--display '{"motion":false}'`), and show a headline only when you pick one. Motion videos can end on a release card (`outro` in the brief).
+>
+> **6.4.0:** `kinetune clips generate --folder-id FOLDER_ID` makes AI clips into the folder you choose (left out: your AI folder).
 >
 > **Also new:** Free plan videos carry a small Kinetune mark (`marked`); with a plan, `kinetune videos unmark VIDEO_ID` removes it, free. a song with no vocals makes a **Visualizer** (its cover and motion, no lyrics). Lyric videos take **Colours** apart from their lyric style (`--look '{"colours":"cover"}'`). A video can leave out its clips or its song (`--display '{"clips":false}'`, `'{"song":false}'`). And when the analysis missed a song's vocals, `kinetune songs transcribe SONG_ID --vocals` finds the words.
 
@@ -113,7 +115,7 @@ kinetune auth logout --organization ORG_ID                       # forget one (p
 | **Song import** | `songs released` · `songs import` · `songs imports` · `songs import-audio` |
 | **AI songs** | `songs write-lyrics` · `songs quote-new` · `songs make` · `songs creation` |
 | **Lyric videos & Canvas** | `songs draft` · `quote lyric-video` · `create lyric-video` · `create canvas` · `clips browse/similar` · `clip-folders list/import` · `stock search` |
-| **Music videos** | `characters start/draw/keep` · `characters face-check start` · `kit add/describe/angles/update/delete` · `plans ideas/write-ideas/get-ideas/delete-idea` · `plan music-video` · `plans list/get/storyboard/pictures/draw-pictures/drop-angle/swap-place/versions/delete-version` · `quote music-video` · `create music-video` · `videos revision-prices/revise` |
+| **Music videos** | `characters start/draw/keep` · `characters face-check start` · `kit add/describe/angles/update/delete` · `plans ideas/write-ideas/get-ideas/delete-idea` · `plan music-video` · `plans list/get/storyboard/pictures/draw-pictures/drop-angle/swap-place/versions/delete-version` · `quote music-video` · `create music-video` · `videos revision-prices/revise` · `videos get-edit/edit` |
 | **Motion videos** | `motion list/ideas/get/score/revise-shot/edit/delete-idea/preview` · `quote motion-video` · `create motion-video` (`--plan-id`, or `--brief` to have it made in one go; `--brief '{"idea":{"plan_id":"PLAN_ID","index":2}}'` makes an idea already written) |
 | **Cover art** | `covers quote/make/get/redraw/list/use/delete` |
 | **Videos** | `videos wait/download/get/share/unshare/unmark` · `concepts list/get/delete` |
@@ -157,7 +159,7 @@ A lyric video is made from its song: leave `--look` out and it gets the song's d
 | `"background":{"kind":"clips",…}` | Short clips cut on the beat, from Stock collections and your own folders. |
 | `{"kind":"visualizer"}` | A visualizer instead of clips. |
 
-`--display '{"clips":false}'` leaves the clips out (the video's ground in its colours, with its visual if it has one), and `--display '{"song":false}'` leaves the song out (a silent video). A song with no vocals makes a **Visualizer**: its cover and motion, no lyrics.
+`--display '{"clips":false}'` leaves the clips out (the video's ground in its colours, with its visual if it has one), and `--display '{"song":false}'` leaves the song out (a silent video). `--display '{"motion":false}'` holds the picture still (no pulse, punch-in, shake or camera move). No headline shows unless you pick one: `--display '{"headline":"new-release"}'` (or `out-now`, `coming-soon`, `listen-now`). A song with no vocals makes a **Visualizer**: its cover and motion, no lyrics.
 
 <details>
 <summary><b>Finding clips</b></summary>
@@ -356,6 +358,13 @@ kinetune videos revise VIDEO_ID --shots '[{"shot":3,"note":"closer on her face"}
 kinetune quote music-video --song-id SONG_ID --plan-id PLAN_ID --quality 768p
 ```
 
+- **Edit it, free.** While `editable_until` is ahead, everything but filming a shot again: which take each cut plays, a cover over any cut (with a picture nobody sings in), a part taken out of a shot nobody sings in (`plays`: the rest slows down to fill its time, at most by 30%), framing, filters, effects, transitions, the length and the release card. Take `edit` from the answer, change it and send it back whole; the song and the lip-sync never move. Making it is a new version, and the first one of a video is free.
+
+  ```bash
+  kinetune videos get-edit VIDEO_ID
+  kinetune videos edit VIDEO_ID --input edit.json           # {"edit": {…}}
+  kinetune quote music-video --song-id SONG_ID --edit '{"video_id":"VIDEO_ID"}'
+  ```
 - **The director's notes.** `videos get` also shows `music_video.review`: each shot that needs a fix or could be better, with the moment, what's wrong in one line and a revision `note` ready to pass to `videos revise` (an empty list: every shot passed).
 - **Lip sync.** `music_video.lip_sync` lists the shots whose lips were lined up with the lead vocal, free. Nothing is made again on its own.
 
