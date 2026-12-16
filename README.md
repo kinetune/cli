@@ -25,7 +25,9 @@
 Every command prints JSON when piped, so the CLI fits scripts, CI and local AI agents (Claude Code, Codex, Cursor) as well as people. Every paid command quotes the exact credits first and waits for your yes.
 
 > [!TIP]
-> **New in 6.5.0:** edit a delivered music video by hand, free: `kinetune videos get-edit` and `videos edit`, then `--edit` on its quote and order makes the new version. Lyric videos can hold the picture still (`--display '{"motion":false}'`), and show a headline only when you pick one. Motion videos can end on a release card (`outro` in the brief).
+> **New in 6.6.0:** `kinetune artists link ARTIST_ID --catalog-artist-id … --catalog-confirmed --rename-to-catalog-name` connects a profile under another name and renames the artist to it (left out: a different name is refused).
+>
+> **6.5.0:** edit a delivered music video by hand, free: `kinetune videos get-edit` and `videos edit`, then `--edit` on its quote and order makes the new version. Lyric videos can hold the picture still (`--display '{"motion":false}'`), and show a headline only when you pick one. Motion videos can end on a release card (`outro` in the brief).
 >
 > **6.4.0:** `kinetune clips generate --folder-id FOLDER_ID` makes AI clips into the folder you choose (left out: your AI folder).
 >
@@ -226,7 +228,8 @@ Link the artist to their released songs once, then import them by id: Kinetune f
 
 ```bash
 kinetune artists find --q "Nova Lane"                       # the catalog profiles that match, with their covers
-kinetune artists link ARTIST_ID --catalog-artist-id 6803333408
+kinetune artists link ARTIST_ID --catalog-artist-id 6803333408 --catalog-confirmed
+                                                            # another name? add --rename-to-catalog-name to rename the artist to it
 kinetune songs released ARTIST_ID                           # newest first; song_id when it's already in Kinetune
 kinetune songs import --artist-id ARTIST_ID --track-ids 6817595861 --track-ids 6816549264
 kinetune songs imports                                      # queued, fetching, done (song_id) or failed (why)
