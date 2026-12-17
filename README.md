@@ -25,6 +25,8 @@
 Every command prints JSON when piped, so the CLI fits scripts, CI and local AI agents (Claude Code, Codex, Cursor) as well as people. Every paid command quotes the exact credits first and waits for your yes.
 
 > [!TIP]
+> **New in 6.7.0:** `kinetune videos merge --video-ids ID,ID` joins two or more delivered music videos of one song as one project to edit (`kinetune videos get-edit PROJECT_ID`, `videos edit`), then made like any edited video.
+>
 > **New in 6.6.0:** `kinetune artists link ARTIST_ID --catalog-artist-id … --catalog-confirmed --rename-to-catalog-name` connects a profile under another name and renames the artist to it (left out: a different name is refused).
 >
 > **6.5.0:** edit a delivered music video by hand, free: `kinetune videos get-edit` and `videos edit`, then `--edit` on its quote and order makes the new version. Lyric videos can hold the picture still (`--display '{"motion":false}'`), and show a headline only when you pick one. Motion videos can end on a release card (`outro` in the brief).
@@ -270,7 +272,7 @@ kinetune plans get PLAN_ID
 kinetune plans storyboard PLAN_ID                          # every shot with the pieces it is made from (places, outfits, props)
 kinetune plans pictures PLAN_ID                            # those pieces, drawn and checked with the storyboard
 kinetune quote music-video --song-id SONG_ID --plan-id PLAN_ID
-kinetune create music-video --song-id SONG_ID --plan-id PLAN_ID --test   # the chorus's shots first, at 480p
+kinetune create music-video --song-id SONG_ID --plan-id PLAN_ID --test   # the chorus's shots first, at the model's lowest quality
 kinetune create music-video --song-id SONG_ID --plan-id PLAN_ID   # quotes first and asks
 kinetune videos wait VIDEO_ID --timeout 10800
 ```
@@ -280,7 +282,7 @@ kinetune videos wait VIDEO_ID --timeout 10800
 | **1. Character** | Make the artist's character from photos, a finished sheet or a few words (`kinetune characters start`). |
 | **2. Ideas** | Optional: one to three ideas to pick from (title, logline, look, who), each priced; the storyboard is then written from the one picked. |
 | **3. Plan** | The director's concept and its shots, in about a minute. Writing it costs credits, and so does every rewrite. |
-| **4. Test** | `--test` makes the first chorus (about 20 seconds) at 480p, to see the face, the look and the lip-sync. |
+| **4. Test** | `--test` makes the first chorus (about 20 seconds) at the model's lowest quality (480p for most), to see the face, the look and the lip-sync. |
 | **5. Make** | Quote and create with the plan id: the video is made from exactly that plan. |
 | **6. Revise** | After delivery, change it shot by shot. Only the shots made again are charged. |
 
@@ -343,7 +345,7 @@ kinetune kit describe --owner-artist-id ARTIST_ID --kind place --name "Night din
 - Writing the storyboard draws them. `kinetune plans draw-pictures PLAN_ID` draws one that failed (`--pictures KEY`), or one again with `--redraw` (`--confirm --credits N` draws them; any left undrawn is drawn with the video, in its quote). Each drawn one waits in the artist's kit, `pending`, until kept.
 - `kinetune plans drop-angle PLAN_ID PLACE` leaves an angle out.
 
-**Testing first.** `--test` makes only the plan's test shots (the first chorus, about 20 seconds) at 480p, with the plan's seeds and pictures, to see the face, the look and the lip-sync before the whole video; its quote's `test` says which shots and seconds. A test has no outro and is never revised; order the whole video from the same `--plan-id` afterwards.
+**Testing first.** `--test` makes only the plan's test shots (the first chorus, about 20 seconds) at the model's lowest quality (480p for most), with the plan's seeds and pictures, to see the face, the look and the lip-sync before the whole video; its quote's `test` says which shots and seconds. A test has no outro and is never revised; order the whole video from the same `--plan-id` afterwards.
 
 </details>
 
