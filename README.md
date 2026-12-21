@@ -25,7 +25,9 @@
 Every command prints JSON when piped, so the CLI fits scripts, CI and local AI agents (Claude Code, Codex, Cursor) as well as people. Every paid command quotes the exact credits first and waits for your yes.
 
 > [!TIP]
-> **New in 6.7.0:** `kinetune videos merge --video-ids ID,ID` joins two or more delivered music videos of one song as one project to edit (`kinetune videos get-edit PROJECT_ID`, `videos edit`), then made like any edited video.
+> **New in 6.8.0:** extend a delivered music video into the rest of its song: `--extends VIDEO_ID --side after` (or `before`) on `plans write-ideas`, `plan music-video`, `quote music-video` and `create music-video`. Its look, people, model and format are kept; join the parts with `videos merge`.
+>
+> **6.7.0:** `kinetune videos merge --video-ids ID,ID` joins two or more delivered music videos of one song as one project to edit (`kinetune videos get-edit PROJECT_ID`, `videos edit`), then made like any edited video.
 >
 > **New in 6.6.0:** `kinetune artists link ARTIST_ID --catalog-artist-id … --catalog-confirmed --rename-to-catalog-name` connects a profile under another name and renames the artist to it (left out: a different name is refused).
 >
@@ -267,6 +269,7 @@ kinetune plans ideas --song-id SONG_ID                     # the song's ideas, a
 kinetune plans write-ideas --song-id SONG_ID --category story --count 2 --credits 5   # ideas to pick from (spends credits)
 kinetune plan music-video --song-id SONG_ID --credits 12 --category story --idea '{"ideas_id":"IDEAS_ID","index":1}'
 kinetune plan music-video --song-id SONG_ID --credits 12 --category cinematic --aspect-ratio 16:9 --trim '{"start_seconds":32,"end_seconds":96}'
+kinetune plan music-video --song-id SONG_ID --credits 12 --extends VIDEO_ID --side after --trim '{"start_seconds":96,"end_seconds":150}'   # the next part of a delivered one
 kinetune plan music-video --song-id SONG_ID --credits 12 --revise '{"plan_id":"PLAN_ID","note":"night instead of day, more city lights"}'
 kinetune plans get PLAN_ID
 kinetune plans storyboard PLAN_ID                          # every shot with the pieces it is made from (places, outfits, props)
@@ -363,15 +366,14 @@ kinetune videos revise VIDEO_ID --shots '[{"shot":3,"note":"closer on her face"}
 kinetune quote music-video --song-id SONG_ID --plan-id PLAN_ID --quality 768p
 ```
 
-- **Edit it, free.** While `editable_until` is ahead, everything but filming a shot again: which take each cut plays, a cover over any cut (with a picture nobody sings in), a part taken out of a shot nobody sings in (`plays`: the rest slows down to fill its time, at most by 30%), framing, filters, effects, transitions, the length and the release card. Take `edit` from the answer, change it and send it back whole; the song and the lip-sync never move. Making it is a new version, and the first one of a video is free.
+- **Edit it, free.** While `editable_until` is ahead, everything but filming a shot again: which take each cut plays, a cover over any cut (with a picture nobody sings in), a part taken out of a shot nobody sings in (`plays`: the rest slows down to fill its time, at most by 30%), framing, filters, effects, transitions, the length and the release card. Take `edit` from the answer, change it and send it back whole; the song and the lip-sync never move. Making it is a new version, and costs its render, by length and quality.
 
   ```bash
   kinetune videos get-edit VIDEO_ID
   kinetune videos edit VIDEO_ID --input edit.json           # {"edit": {…}}
   kinetune quote music-video --song-id SONG_ID --edit '{"video_id":"VIDEO_ID"}'
   ```
-- **The director's notes.** `videos get` also shows `music_video.review`: each shot that needs a fix or could be better, with the moment, what's wrong in one line and a revision `note` ready to pass to `videos revise` (an empty list: every shot passed).
-- **Lip sync.** `music_video.lip_sync` lists the shots whose lips were lined up with the lead vocal, free. Nothing is made again on its own.
+- **The director's notes.** `videos get` also shows `music_video.review`: each shot that needs a fix or could be better, with the moment, what's wrong in one line and a revision `note` ready to pass to `videos revise` (an empty list: every shot passed). Nothing is made again on its own.
 
 </details>
 

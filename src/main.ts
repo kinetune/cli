@@ -106,6 +106,17 @@ export function nullableFlag(value:string,numeric:boolean):string|number|typeof 
 /** --organization on every command that calls the API: act for another workspace signed in to (kinetune auth list). */
 const WORKSPACE_OPTION=()=>new Option('--organization <id>','Act for this workspace (its id or name), one you signed in to with `kinetune auth login --organization`; default: the last signed in (or KINETUNE_ORGANIZATION)');
 
+/** --extends VIDEO_ID with --side, as the API takes it; JSON is sent as it is. */
+function extendsFlag(video:string|undefined,side:string|undefined,given:unknown){
+  if(video===undefined){
+    if(side===undefined)return undefined;
+    if(given&&typeof given==='object')return {...given,side};
+    throw new UsageError('--side goes with --extends VIDEO_ID');
+  }
+  if(!video.trim().startsWith('{'))return {video_id:video,...(side?{side}:{})};
+  try{return {...JSON.parse(video),...(side?{side}:{})};}catch{throw new UsageError('--extends must be a video id, or JSON');}
+}
+
 // Options from the input schema: path fields are positional arguments, scalars are --flags, lists
 // repeat, and objects take JSON. Files (songs, photos for a character, images) take local paths or URLs.
 function addOperation(parent:Command,op:Operation){
@@ -117,12 +128,18 @@ function addOperation(parent:Command,op:Operation){
     if(positional.includes(name))continue;
     const file=fileFields.get(name);
     if(file){cmd.addOption(new Option(`--${kebab(file.field)} <${file.multiple?'files...':'file'}>`,`${file.description}: local path${file.multiple?'s':''} or https URL${file.multiple?'s':''}`));continue;}
-    const {schema:p,nullable}=unwrapNullable(prop as any);
+    const {schema:wrapped,nullable}=unwrapNullable(prop as any);
+    // Several plain strings (an enum beside a deprecated value, like category's oner) are one string flag: it lists the current values.
+    const strings=(wrapped.anyOf??wrapped.oneOf) as any[]|undefined;
+    const p=strings?.every(s=>s.type==='string'&&(s.enum||s.const!==undefined))
+      ?{...wrapped,anyOf:undefined,oneOf:undefined,type:'string',enum:strings.filter(s=>!s.deprecated).flatMap(s=>s.enum??[s.const])}:wrapped;
     const type=p.type??(p.anyOf||p.oneOf?'json':p.const!==undefined?'const':'string');
     const desc=[p.description??(prop as any).description,p.enum?`one of: ${p.enum.join(', ')}`:'',nullable?'null clears it':'',p.default!==undefined?`default ${JSON.stringify(p.default)}`:''].filter(Boolean).join('; ');
     // A field that may be null takes its plain value like any other (--description "text", the same flag on add and update), null to clear it.
     if(nullable&&type!=='object'&&type!=='array'&&type!=='json'&&type!=='boolean'){
       cmd.addOption(new Option(`--${kebab(name)} <value>`,desc).argParser(v=>nullableFlag(v,type==='number'||type==='integer')));continue;}
+    // The video a music video goes on from: its id alone, and the side beside it (--extends VIDEO_ID --side before); the whole object as JSON too.
+    if(name==='extends'){cmd.addOption(new Option('--extends <video_id>',desc));cmd.addOption(new Option('--side <side>','With --extends: the part after that video, or before it; default after').choices(['after','before']));continue;}
     if(type==='boolean'||(p.const===true)){cmd.addOption(new Option(`--${kebab(name)}`,desc||name));
       // A boolean the API defaults by itself (left out: its choice) can also be sent false (--kit-only / --no-kit-only).
       if(type==='boolean'&&p.default===undefined)cmd.addOption(new Option(`--no-${kebab(name)}`,`Send ${name} false`));}
@@ -161,7 +178,7 @@ function addOperation(parent:Command,op:Operation){
         if(local.length)files.push({field:file.field,paths:local});
         continue;
       }
-      const value=options[camel(name)];
+      const value=name==='extends'?extendsFlag(options.extends as string|undefined,options.side as string|undefined,input.extends):options[camel(name)];
       if(value!==undefined)input[name]=value===CLEARED?null:value;
     }
     if(files.length)for(const f of op.files??[])delete input[f.urlField];
