@@ -1,6 +1,6 @@
 // Generated from the Kinetune API spec by the Kinetune monorepo (do not edit): the operations, request
 // building and schemas the CLI's commands are made from. Released with each CLI version.
-// ../../../../../../../../Users/prismosoft/Sites/kinetune-extend/saas/packages/composition/src/categories.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/voice-consent-step/saas/packages/composition/src/categories.ts
 var CATEGORY_IDS = [
   "release",
   "fall",
@@ -25,18 +25,18 @@ var CATEGORY_IDS = [
   "dreamy"
 ];
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune-extend/saas/packages/composition/src/look.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/voice-consent-step/saas/packages/composition/src/look.ts
 import { z as z4 } from "zod";
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune-extend/saas/packages/composition/src/clips.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/voice-consent-step/saas/packages/composition/src/clips.ts
 import { z } from "zod";
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune-extend/saas/packages/composition/src/song.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/voice-consent-step/saas/packages/composition/src/song.ts
 var SPECTRUM_BANDS = 32;
 var SECTION_TYPES = ["intro", "verse", "chorus", "drop", "bridge", "outro"];
 var FRAME_BYTES = 5 + SPECTRUM_BANDS;
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune-extend/saas/packages/composition/src/clips.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/voice-consent-step/saas/packages/composition/src/clips.ts
 var CUT_DENSITIES = ["one", "fewer", "even", "more"];
 var MAX_CLIP_SOURCES = 50;
 var TRANSITIONS = {
@@ -141,7 +141,7 @@ var EditSchema = z.object({
   clips: z.array(EditClipSchema).min(1).max(6e3)
 }).strict();
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune-extend/saas/packages/composition/src/fonts.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/voice-consent-step/saas/packages/composition/src/fonts.ts
 var FONTS = {
   inter: { family: "Inter", kind: "sans", weights: [300, 500, 700, 800] },
   montserrat: { family: "Montserrat", kind: "sans", weights: [500, 700, 800] },
@@ -243,7 +243,7 @@ var SCRIPT_FONT_STACK = [...new Set(SCRIPT_FONTS.map((f) => f.family)), ...Objec
 var SCRIPT_CHAR = new RegExp(`[${SCRIPT_FONTS.flatMap((f) => f.range.split(",")).map((r) => r.replace("U+", "").split("-").map((h) => `\\u{${h}}`).join("-")).join("")}]`, "gu");
 var CJK_CHAR = new RegExp([KANA, HANGUL, HAN, BOPOMOFO, CJK_MARKS].map((r) => r.source).join("|"), "gu");
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune-extend/saas/packages/composition/src/effects.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/voice-consent-step/saas/packages/composition/src/effects.ts
 import { z as z2 } from "zod";
 var EFFECTS = {
   "light-leak": { name: "Light leak", group: "light" },
@@ -267,7 +267,7 @@ var EffectSchema = z2.object({ id: z2.enum(EFFECT_IDS), amount: z2.number().min(
 var EffectsSchema = z2.array(EffectSchema).max(MAX_EFFECTS).refine((list) => new Set(list.map((e) => e.id)).size === list.length, { message: "Each effect once" });
 var TAU = Math.PI * 2;
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune-extend/saas/packages/composition/src/visualizers/engine-ids.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/voice-consent-step/saas/packages/composition/src/visualizers/engine-ids.ts
 var VIZZ_ENGINE_IDS = [
   "mesh-grid",
   "sphericalShader",
@@ -284,10 +284,10 @@ var VIZZ_ENGINE_IDS = [
 var LIQUID_ENGINE = "liquid";
 var VISUALIZER_ENGINE_IDS = [...VIZZ_ENGINE_IDS, LIQUID_ENGINE];
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune-extend/saas/packages/composition/src/lyric-styles.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/voice-consent-step/saas/packages/composition/src/lyric-styles.ts
 import { z as z3 } from "zod";
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune-extend/saas/packages/composition/src/short-styles.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/voice-consent-step/saas/packages/composition/src/short-styles.ts
 var S = (x, y, blur, opacity) => ({ x, y, blur, opacity });
 var F = (font2, weight, more = {}) => ({ font: font2, weight, ...more });
 var SHORT_SPECS = {
@@ -578,7 +578,7 @@ var MIXTAPE_FLICKER = [
   F("abril-fatface", 400)
 ];
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune-extend/saas/packages/composition/src/lyric-styles.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/voice-consent-step/saas/packages/composition/src/lyric-styles.ts
 var LYRIC_STAGES = ["showcase", "kinetic"];
 var LYRIC_LAYOUTS = ["line", "stack", "word", "scatter", "typewriter", "cascade", "subtitle", "chat", "short"];
 var SHADER_REVEALS = ["burn", "ink", "smoke", "particles", "drip"];
@@ -1034,7 +1034,7 @@ var LYRIC_STYLES = {
 var LYRIC_STYLE_IDS = Object.keys(LYRIC_STYLES);
 var SHORT_FAMILY = LYRIC_STYLE_IDS.filter((id3) => LYRIC_STYLES[id3].short);
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune-extend/saas/packages/composition/src/look.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/voice-consent-step/saas/packages/composition/src/look.ts
 var LOOK_VERSION = 3;
 var ASPECT_RATIOS = ["9:16", "16:9", "1:1"];
 var AspectRatioSchema = z4.enum(ASPECT_RATIOS);
@@ -1223,7 +1223,7 @@ var DisplaySchema = z4.object({
 }).strict();
 var DEFAULT_DISPLAY = { title: true, artist: true, cover: true, lyrics: true, badges: true };
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune-extend/saas/packages/composition/src/colours.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/voice-consent-step/saas/packages/composition/src/colours.ts
 var COLOUR_SETS = {
   midnight: { label: "Midnight", palette: { text: "#F4F6FF", muted: "#AEB8DD", accent: "#5B8CFF", accent2: "#9B7BFF", shade: "#070B1A" } },
   ember: { label: "Ember", palette: { text: "#FFF4EC", muted: "#E3BBA4", accent: "#FF6A2B", accent2: "#FFB23F", shade: "#160805" } },
@@ -1239,7 +1239,7 @@ var COLOUR_SETS = {
 var COLOUR_SET_IDS = Object.keys(COLOUR_SETS);
 var COLOUR_CHOICES = ["style", "cover", ...COLOUR_SET_IDS];
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune-extend/saas/packages/composition/src/outro.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/voice-consent-step/saas/packages/composition/src/outro.ts
 import { z as z5 } from "zod";
 var hex2 = z5.string().regex(/^#[0-9a-fA-F]{6}$/);
 var font = z5.enum(FONT_IDS);
@@ -1267,7 +1267,7 @@ var DEFAULT_OUTRO_CARD = { display: { title: true, artist: true, cover: true, ba
 var ReleaseCardSchema = z5.object({ display: OutroDisplaySchema, kind: z5.enum(["director", "release-card"]).default("director") }).strict();
 var STUDIO_OUTRO = { display: DEFAULT_OUTRO_CARD.display };
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune-extend/saas/packages/composition/src/film/edit.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/voice-consent-step/saas/packages/composition/src/film/edit.ts
 import { z as z6 } from "zod";
 var FILM_ZOOM_MAX = 1.8;
 var FILM_FPS = 24;
@@ -1316,7 +1316,7 @@ var FilmEditSchema = z6.object({
 var NO_FILM_LOOK = { grade: "clean", grade_amount: GRADE_AMOUNT.default, effects: [] };
 var FRAME = 1 / FILM_FPS;
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune-extend/saas/packages/composition/src/visualizers/choice-schema.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/voice-consent-step/saas/packages/composition/src/visualizers/choice-schema.ts
 import { z as z7 } from "zod";
 var VISUAL_STRENGTH = { min: 0.1, max: 1, step: 0.05 };
 var VisualKeySchema = z7.string().regex(/^[A-Za-z0-9-]+\/[a-z0-9-]+$/, 'A visual key from GET /v1/options (visualizers), like "liquid/amber-aurora"');
@@ -1330,7 +1330,7 @@ var VisualChoiceSchema = z7.object({
   strength: z7.number().min(VISUAL_STRENGTH.min).max(VISUAL_STRENGTH.max).optional()
 }).strict();
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune-extend/saas/packages/composition/src/stock.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/voice-consent-step/saas/packages/composition/src/stock.ts
 var STOCK_PROVIDERS = {
   pexels: { name: "Pexels", url: "https://www.pexels.com", kinds: ["photo", "video"] },
   // Pixabay's API serves photos at most 1280 px: too small for a background, so only its videos are offered.
@@ -1339,12 +1339,12 @@ var STOCK_PROVIDERS = {
 var STOCK_PROVIDER_IDS = Object.keys(STOCK_PROVIDERS);
 var STOCK_ITEM_ID_PATTERN = new RegExp(`^(?:(${STOCK_PROVIDER_IDS.join("|")}):)?\\d{1,20}$`);
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune-extend/saas/packages/composition/src/clips-editor.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/voice-consent-step/saas/packages/composition/src/clips-editor.ts
 var VISUAL_ENERGIES = [{ value: "all", label: "All" }, { value: "calm", label: "Calm" }, { value: "medium", label: "Medium" }, { value: "bold", label: "Bold" }];
 var CLIP_SORTS = [{ value: "best", label: "Best first" }, { value: "newest", label: "Newest" }, { value: "length", label: "Length" }];
 var CLIP_BROWSE_SHAPES = [{ value: "both", label: "Both" }, { value: "tall", label: "Tall" }, { value: "wide", label: "Wide" }];
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune-extend/saas/packages/composition/src/canvas-frame.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/voice-consent-step/saas/packages/composition/src/canvas-frame.ts
 var CANVAS_SPEEDS = [0.25, ...CLIP_SPEEDS];
 var CANVAS_CROSSFADE = { min: 0.25, max: 2, default: 0.75, step: 0.05 };
 var CANVAS_CAMERAS = ["still", "push", "pull"];
@@ -1354,7 +1354,7 @@ var CANVAS_ZOOM = { min: 1, max: 3 };
 var HEX_COLOUR = /^#[0-9a-fA-F]{6}$/;
 var DEFAULT_CANVAS_FRAME = { crossfade: CANVAS_CROSSFADE.default, camera: "still", fade: false, x: 0, y: 0, zoom: 1, rotate: 0, colour: null, steady: false };
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune-extend/saas/packages/composition/src/canvas-settings.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/voice-consent-step/saas/packages/composition/src/canvas-settings.ts
 import { z as z8 } from "zod";
 var CANVAS_SECONDS = { min: 3, max: 8, default: 8 };
 var CANVAS_VISUAL_KEY = /^[A-Za-z0-9-]+\/[a-z0-9-]+$/;
@@ -1375,10 +1375,10 @@ var CanvasLookSchema = z8.object({
   atmosphere: z8.enum(OVERLAYS).default("none")
 }).strict().refine((v) => v.fill !== "colour" || v.fill_colour, { message: "A colour fill needs fill_colour", path: ["fill_colour"] });
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune-extend/saas/packages/video-types/src/index.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/voice-consent-step/saas/packages/video-types/src/index.ts
 import { z as z11 } from "zod";
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune-extend/saas/packages/video-types/src/kit.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/voice-consent-step/saas/packages/video-types/src/kit.ts
 var KIT_KINDS = ["outfit", "place", "prop"];
 var KIT_PAGES = ["voice", "cast", ...KIT_KINDS];
 var KIT_NAME_MAX = 60;
@@ -1405,7 +1405,7 @@ var SHOT_MOVES = ["push-in", "pull-out", "arc", "tilt", "dolly", "handheld", "lo
 var CHARACTER_DESCRIPTION_MIN = 10;
 var CHARACTER_DESCRIPTION_MAX = 600;
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune-extend/saas/packages/video-types/src/model-guide.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/voice-consent-step/saas/packages/video-types/src/model-guide.ts
 var AA_T2V = { board: "Artificial Analysis \xB7 Text to video with audio", source: "Artificial Analysis Video Arena", url: "https://artificialanalysis.ai/video/leaderboard/text-to-video" };
 var AA_I2V = { board: "Artificial Analysis \xB7 Image to video with audio", source: "Artificial Analysis Video Arena", url: "https://artificialanalysis.ai/video/leaderboard/image-to-video" };
 var DA_MULTI = { board: "DesignArena \xB7 Multi-image to video", source: "DesignArena", url: "https://designarena.ai/leaderboard?tab=video&section=video&board=multi-to-video" };
@@ -1496,7 +1496,7 @@ var MUSIC_VIDEO_MODEL_GUIDES = {
   }
 };
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune-extend/saas/packages/video-types/src/camera.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/voice-consent-step/saas/packages/video-types/src/camera.ts
 var by = (h3, sd20 = h3, sd25 = sd20, magi = sd25, muse = magi) => ({ "one-take": h3, "seedance-2-0": sd20, "seedance-2-0-fast": sd20, "seedance-2-0-mini": sd20, "seedance-2-5": sd25, "magi-2": magi, "muse-video-2": muse });
 var DOC = by("documented");
 var entry = (label, name, support = DOC) => ({ label, name, support });
@@ -1617,7 +1617,7 @@ var LIGHT_QUALITIES = ["hard", "soft"];
 var LIGHT_TEMPERATURES = ["warm", "neutral", "cool", "mixed"];
 var LIGHT_INTENSITIES = ["dim", "medium", "bright"];
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune-extend/saas/packages/video-types/src/visual-styles.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/voice-consent-step/saas/packages/video-types/src/visual-styles.ts
 var MUSIC_VIDEO_STYLE_IDS = [
   "natural",
   "film",
@@ -1639,7 +1639,7 @@ var MUSIC_VIDEO_STYLE_IDS = [
   "clay"
 ];
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune-extend/saas/packages/video-types/src/cover-art.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/voice-consent-step/saas/packages/video-types/src/cover-art.ts
 import { z as z9 } from "zod";
 var COVER_STYLE_IDS = ["auto", "portrait", "snapshot", "film-still", "object", "place", "painted", "illustrated", "cartoon", "anime", "collage", "3d", "graphic", "type"];
 var COVER_VIBE_IDS = ["dark", "sad", "romantic", "aggressive", "luxury", "aesthetic", "urban", "hood", "space", "surreal", "vintage"];
@@ -1697,7 +1697,7 @@ var CoverRequestSchema = z9.object({
 }).strict().refine((r) => r.style !== "type" || r.words !== "none", { message: "The Type style needs words: title, or artist and title", path: ["words"] }).refine((r) => !r.outfit || r.artist === "always", { message: 'An outfit dresses the artist: choose artist "always" with it', path: ["outfit"] });
 var CoverRedrawSchema = z9.object({ cover_id: z9.string().min(1), note: z9.string().trim().min(1).max(COVER_NOTE_MAX), credits: z9.number().int().positive() }).strict();
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune-extend/saas/packages/video-types/src/song-models.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/voice-consent-step/saas/packages/video-types/src/song-models.ts
 import { z as z10 } from "zod";
 var SONG_MODEL_IDS = ["mureka-v9-5", "lyria-3-5", "eleven-music-v2-5", "minimax-music-3"];
 var DEFAULT_SONG_MODEL = "mureka-v9-5";
@@ -1731,7 +1731,7 @@ var SongDraftFormSchema = z10.object({
 }).strict();
 var SongWritePickSchema = z10.object({ style: z10.boolean().optional(), voice: z10.boolean().optional() }).strict();
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune-extend/saas/packages/video-types/src/index.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/voice-consent-step/saas/packages/video-types/src/index.ts
 var MAX_VARIATIONS = 4;
 var variations = z11.number().int().min(1).max(MAX_VARIATIONS).default(1);
 var MIN_TRIM_SECONDS = 8;
@@ -2334,6 +2334,7 @@ function motionCastIssues(value, ctx, at) {
 }
 var MotionVideoScoreRequestSchema = z11.object({
   idea: z11.number().int().min(1).max(MOTION_VIDEO_IDEAS),
+  aspect_ratio: AspectRatioSchema.optional(),
   credits: z11.number().int().min(0).max(1e5).optional(),
   wait: z11.boolean().optional()
 }).strict();
@@ -2349,6 +2350,8 @@ var MOTION_BOARD_NOTE_MAX = 1e3;
 var MotionVideoBoardRequestSchema = MotionVideoScoreRequestSchema.extend({ note: z11.string().trim().min(1).max(MOTION_BOARD_NOTE_MAX).optional() }).strict();
 var MotionCastingRequestSchema = z11.object({ idea: z11.number().int().min(1).max(MOTION_VIDEO_IDEAS) }).strict();
 var MotionVideoDrawRequestSchema = z11.object({
+  /** The format its pictures are drawn in, when it changed since the ideas were written. */
+  aspect_ratio: AspectRatioSchema.optional(),
   credits: z11.number().int().min(0).max(1e5).optional(),
   wait: z11.boolean().optional()
 }).strict();
@@ -2394,7 +2397,7 @@ var MotionVideoRequestSchema = z11.object({
 });
 var VideoRequestSchema = z11.discriminatedUnion("type", [LyricVideoRequestSchema, CanvasRequestSchema, MusicVideoRequestSchema, MotionVideoRequestSchema]);
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune-extend/saas/packages/api-spec/src/community.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/voice-consent-step/saas/packages/api-spec/src/community.ts
 var IDEA_AREAS = ["lyric-video", "music-video", "canvas", "songs", "cover-art", "artist-page", "clips", "showcase", "everything"];
 var AREAS = {
   "lyric-video": { label: "Lyric video", plural: "Lyric videos" },
@@ -2414,13 +2417,13 @@ var SHOWCASE_TYPE_NAMES = {
   "motion-video": { label: "Motion video", plural: "Motion videos" }
 };
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune-extend/saas/packages/api-spec/src/song-brief.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/voice-consent-step/saas/packages/api-spec/src/song-brief.ts
 var SONG_BRIEF_LIMITS = { theme: 400, tone: 80, story: 1200, setting: 300, section: 60, feeling: 240, sections: 40 };
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune-extend/saas/packages/api-spec/src/index.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/voice-consent-step/saas/packages/api-spec/src/index.ts
 import { z as z13 } from "zod";
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune-extend/saas/packages/api-spec/src/artist-pages.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/voice-consent-step/saas/packages/api-spec/src/artist-pages.ts
 import { z as z12 } from "zod";
 var seg = (re) => (url) => url.pathname.match(re)?.[1] ?? null;
 var PLATFORMS = [
@@ -2629,11 +2632,11 @@ var PageDocSchema = z12.object({
 });
 var PageDocPatchSchema = z12.object(Object.fromEntries(Object.entries(PageDocSchema.shape).map(([key, schema]) => [key, (schema instanceof z12.ZodDefault ? schema.unwrap() : schema).optional()])));
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune-extend/saas/packages/api-spec/src/versioning.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/voice-consent-step/saas/packages/api-spec/src/versioning.ts
 var API_VERSION = 1;
 var deprecationNote = (d) => `Deprecated since ${d.since}${d.use ? `; replaced by ${d.use}` : ""}. It stops working on ${d.sunset}.`;
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune-extend/saas/packages/api-spec/src/queue.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/voice-consent-step/saas/packages/api-spec/src/queue.ts
 var minutes = (seconds) => Math.max(1, Math.round(seconds / 60));
 function queueLabel(queue) {
   if (queue.reason === "plan_limit") return queue.position && queue.position > 1 ? `#${queue.position} in line` : "Next in line";
@@ -2641,7 +2644,7 @@ function queueLabel(queue) {
   return queue.estimated_wait_seconds != null ? `Machines busy \xB7 about ${minutes(queue.estimated_wait_seconds)} min` : "Machines busy";
 }
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune-extend/saas/packages/api-spec/src/index.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/voice-consent-step/saas/packages/api-spec/src/index.ts
 var SCOPES = ["videos:read", "videos:write", "music:read", "music:write", "library:read", "library:write", "organizations:read", "organizations:write"];
 var SCOPE_DESCRIPTIONS = {
   "videos:read": "See videos, quotes and your credit balance",
@@ -2770,7 +2773,7 @@ var LIPSYNC = '"auto" (default: the director has the artist sing the important l
 var KIT_ONLY = "Only what the kit's pictures show: no place, prop, person or lighting change beyond them (every shot in one of the kit's places, lit as in its picture; only the props and the people the brief names). Omitted: on when the brief mentions a kit piece by @handle (an outfit, a place or a prop), off otherwise; false lets the director add to the kit";
 var CAST_MODE = `Who else may be on screen besides the performer and people: "director" (default when left out: the director may cast up to 3 more, each drawn as a character sheet only from an agreed casting) or "exact" (only who was picked; the song's other people are carried by the scene, an empty chair or a coat left out, never shown). Nobody appears on screen without a character sheet; with nobody cast, crowds and dancers are faceless. A cast-story video with "exact" needs people`;
 var CASTING_ID = `Ordered without a plan: a casting agreed in full. Its people still proposed are drawn inside the order (the quote's "New cast" line, at the character sheet price each; only those drawn are charged), kept in the song artist's kit as AI-made and added to people. Not with plan_id or cast_mode exact`;
-var IDEA_REF = `Optional: one of the song's music video ideas to build it on ({"ideas_id":"mvideas_\u2026","index":1}, from list_music_video_ideas or write_music_video_ideas): the director writes its storyboard from that idea (its title, story, look and who is in it) under the person's direction. A deleted idea answers 400 (a rewrite of a storyboard written from it keeps it)`;
+var IDEA_REF = `Optional: one of the song's music video ideas to build it on ({"ideas_id":"mvideas_\u2026","index":1}, from list_music_video_ideas or write_music_video_ideas): the director writes its storyboard from that idea (its title, story, look and who is in it) under the person's direction. What a new brief leaves out is then what the idea was written for (its kind, style, format, section, direction, people), not the defaults; one that sends model, category and aspect_ratio is taken as sent. A deleted idea answers 400 (a rewrite of a storyboard written from it keeps it)`;
 var musicVideoInput = z13.object({
   ...musicShape,
   song_id: songId.describe("The song; its artist performs the video and needs their character, unless performer names another character"),
@@ -2990,6 +2993,7 @@ var motionScoreInput = z13.object({
   plan_id: motionPlanId,
   idea: MotionVideoScoreRequestSchema.shape.idea.describe(`Which of the plan's ideas (1\u2013${MOTION_VIDEO_IDEAS}, ideas[].index)`),
   credits: MotionVideoScoreRequestSchema.shape.credits.describe("The price the user agreed to: that idea's score_credits (get_motion_video_plan). Left out, 400 with the price; a different price answers 409 with the current one; without enough credits, 402. It is the most it can cost: held while it is written, then charged what its AI calls really cost (at most this; charged_credits says), nothing when it fails"),
+  aspect_ratio: MotionVideoScoreRequestSchema.shape.aspect_ratio.describe("The format the video will be made in, when it isn't the plan's: its pictures are drawn in that shape. Left out, the plan's"),
   wait: MotionVideoScoreRequestSchema.shape.wait.describe("true (default): answer with the score once written (a few minutes: every shot, then the pictures its world needs). false: answer at once (202) with the plan being written; read it with get_motion_video_plan until status is ready or failed (follow its id: a plan already scored writes a new draft)")
 });
 var motionShotInput = z13.object({
@@ -3005,11 +3009,13 @@ var motionBoardInput = z13.object({
   idea: MotionVideoBoardRequestSchema.shape.idea.describe(`Which of the plan's ideas (1\u2013${MOTION_VIDEO_IDEAS}, ideas[].index)`),
   credits: MotionVideoBoardRequestSchema.shape.credits.describe("The price the user agreed to: that idea's board_credits (get_motion_video_plan, list_motion_video_drafts ideas). Left out, 400 with the price; a different price answers 409 with the current one; without enough credits, 402. It is the most it can cost: held while it is written, then charged what its AI calls really cost (at most this; charged_credits says), nothing when it fails"),
   note: MotionVideoBoardRequestSchema.shape.note.describe(`Optional: the whole Storyboard written again with this change, in the person's words ("more variety in the chorus"), on a new draft of the plan (follow its id), at the same price`),
+  aspect_ratio: MotionVideoBoardRequestSchema.shape.aspect_ratio.describe("The format the video will be made in, when it isn't the plan's: its pictures are drawn in that shape. Left out, the plan's"),
   wait: MotionVideoBoardRequestSchema.shape.wait.describe("true (default): answer with the Storyboard once written (a minute or two). false: answer at once (202) with the plan being written; read it with get_motion_video_plan until status is ready or failed (follow its id: a plan with a score already writes a new draft)")
 });
 var motionDrawInput = z13.object({
   plan_id: motionPlanId,
   credits: MotionVideoDrawRequestSchema.shape.credits.describe("The price the user agreed to: the plan's draw_credits (get_motion_video_plan). Left out, 400 with the price; a different price answers 409 with the current one; without enough credits, 402. It is the most it can cost: held while it is drawn, then charged what its AI calls really cost (at most this; charged_credits says), nothing when it fails (the Storyboard stays to draw again)"),
+  aspect_ratio: MotionVideoDrawRequestSchema.shape.aspect_ratio.describe("The format the video will be made in, when it isn't the plan's: its pictures are drawn in that shape. Left out, the plan's"),
   wait: MotionVideoDrawRequestSchema.shape.wait.describe("true (default): answer with the draft once drawn (a few minutes: its pictures, then the director's looks). false: answer at once (202) with the plan being drawn; read it with get_motion_video_plan until status is ready or failed")
 });
 var motionShotPictureInput = z13.object({
@@ -4519,7 +4525,7 @@ var OPERATIONS = [
     group: "artists",
     title: "Get an artist\u2019s voice",
     summary: "The artist\u2019s Voice for songs Kinetune makes, the style their songs suggest, and what setting one up costs",
-    description: 'voice: null when none (many artists never need one: instrumentals, one-off songs). status: preparing, ready (songs can be sung in it with voice.use "artist" on a model with voice-clone) or failed. phrase: what a real singer says aloud when setting up their voice. credits: by source.',
+    description: 'voice: null when none (many artists never need one: instrumentals, one-off songs). status: preparing, ready (songs can be sung in it with voice.use "artist" on a model with voice-clone) or failed. phrase: what a real singer reads aloud when setting up their voice: a new sentence for each setup, used once and only until phrase_expires_at, so ask for it just before recording. credits: by source.',
     method: "GET",
     path: "/api/v1/artists/{artist_id}/voice",
     scopes: ["music:read"],
@@ -4535,7 +4541,7 @@ var OPERATIONS = [
     group: "artists",
     title: "Set up an artist\u2019s voice",
     summary: "Keeps 15-30 seconds of the artist\u2019s voice so songs Kinetune makes can be sung in it",
-    description: "source: song (song_id: one of their analysed songs; the lead vocal is separated and the best 25 seconds kept), take (song_id: a made take whose voice they like, for an AI artist) or upload (upload_url: 15 to 30 seconds of the voice alone). ai_made: the user's answer, an AI-made voice (true) or a real person's (false). A real voice needs consent: confirmed true, the user's word that it is their own voice or they have the singer's written permission, and phrase_url, the singer saying the voice's phrase. It replaces the voice they had once ready. Spends credits: the voice's credits for this source, the price shown. Needs a plan.",
+    description: "source: song (song_id: one of their analysed songs; the lead vocal is separated and the best 25 seconds kept), take (song_id: a made take whose voice they like, for an AI artist) or upload (upload_url: 15 to 30 seconds of the voice alone). ai_made: the user's answer, an AI-made voice (true) or a real person's (false). A real voice needs consent: confirmed true, the user's word that it is their own voice or they have the singer's written permission, and phrase_url, a new recording of the singer reading the phrase get_artist_voice gives now. Its words are checked before anything is charged: a recording that doesn't pass answers why and costs nothing (phrase_silent, phrase_mismatch, phrase_expired: get a new phrase and record again; phrase_limit; phrase_check_unavailable, a 503: send it again in a moment). The recording is kept as proof of the consent, even when the voice is forgotten. It replaces the voice they had once ready. Spends credits: the voice's credits for this source, the price shown. Needs a plan.",
     method: "POST",
     path: "/api/v1/artists/{artist_id}/voice",
     scopes: ["music:write"],
@@ -4547,7 +4553,7 @@ var OPERATIONS = [
       ai_made: z13.boolean().describe("true: an AI-made voice; false: a real person\u2019s (needs consent)"),
       consent: z13.object({
         confirmed: z13.boolean().describe("The user says it is their own voice or they have the singer\u2019s written permission"),
-        phrase_url: z13.string().url().optional().describe("The singer saying the voice\u2019s phrase (an upload\u2019s file_url)")
+        phrase_url: z13.string().url().optional().describe("A recording of the singer reading the current phrase (an upload\u2019s file_url)")
       }).optional().describe("A real voice\u2019s consent"),
       credits: z13.number().int().min(0).describe("The voice\u2019s credits for this source")
     }),
@@ -4562,7 +4568,7 @@ var OPERATIONS = [
     group: "artists",
     title: "Forget an artist\u2019s voice",
     summary: "Deletes the artist\u2019s Voice; songs already made keep their sound",
-    description: "The sample and the spoken phrase are deleted and every provider\u2019s copy dropped.",
+    description: "Its audio is deleted and every provider\u2019s copy dropped. The consent given for a real person\u2019s voice (who, when, the recorded phrase) is kept as proof.",
     method: "DELETE",
     path: "/api/v1/artists/{artist_id}/voice",
     scopes: ["music:write"],
