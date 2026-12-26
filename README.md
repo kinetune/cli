@@ -25,6 +25,8 @@
 Every command prints JSON when piped, so the CLI fits scripts, CI and local AI agents (Claude Code, Codex, Cursor) as well as people. Every paid command quotes the exact credits first and waits for your yes.
 
 > [!TIP]
+> **New in 7.1.0:** make a music video like one you love: `kinetune references study --url LINK`, then `--reference '{"id":"mvref_…"}'` on its ideas, storyboard, quote and video. `--fast-cuts` swaps places on the song's beat.
+>
 > **7.0.0:** `kinetune videos cancel` is gone: once ordered, a video is made to its end. One that can't be made fails by itself and gives its credits back. Every step that asks the AI has its price: `casting propose` (`casting quote`), `characters start` (`credits.character_read` in `kinetune options`), `songs rewrite-brief` (`brief.rewrite_credits` in `songs get`) and `videos revise` (`rewrite_credits` in `videos revision-prices`) take `--credits N`; without it, they say the price and stop.
 >
 > **New in 6.8.0:** extend a delivered music video into the rest of its song: `--extends VIDEO_ID --side after` (or `before`) on `plans write-ideas`, `plan music-video`, `quote music-video` and `create music-video`. Its look, people, model and format are kept; join the parts with `videos merge`.

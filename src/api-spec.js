@@ -1,6 +1,6 @@
 // Generated from the Kinetune API spec by the Kinetune monorepo (do not edit): the operations, request
 // building and schemas the CLI's commands are made from. Released with each CLI version.
-// ../../../../../../../../Users/prismosoft/Sites/kinetune-release/saas/packages/api-spec/src/shot-changes.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune-opening-day/saas/packages/api-spec/src/shot-changes.ts
 var MAX_SHOT_CHANGES = 12;
 var SHOT_NOTE_MAX = 1e3;
 var two = (n) => String(n).padStart(2, "0");
@@ -35,7 +35,7 @@ var SHOT_CHANGE_WORDS = {
   orOne: "To change only a shot or a few, press it and say what should change."
 };
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune-release/saas/packages/composition/src/categories.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune-opening-day/saas/packages/composition/src/categories.ts
 var CATEGORY_IDS = [
   "release",
   "fall",
@@ -60,18 +60,18 @@ var CATEGORY_IDS = [
   "dreamy"
 ];
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune-release/saas/packages/composition/src/look.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune-opening-day/saas/packages/composition/src/look.ts
 import { z as z4 } from "zod";
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune-release/saas/packages/composition/src/clips.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune-opening-day/saas/packages/composition/src/clips.ts
 import { z } from "zod";
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune-release/saas/packages/composition/src/song.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune-opening-day/saas/packages/composition/src/song.ts
 var SPECTRUM_BANDS = 32;
 var SECTION_TYPES = ["intro", "verse", "chorus", "drop", "bridge", "outro"];
 var FRAME_BYTES = 5 + SPECTRUM_BANDS;
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune-release/saas/packages/composition/src/clips.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune-opening-day/saas/packages/composition/src/clips.ts
 var CUT_DENSITIES = ["one", "fewer", "even", "more"];
 var MAX_CLIP_SOURCES = 50;
 var TRANSITIONS = {
@@ -176,7 +176,7 @@ var EditSchema = z.object({
   clips: z.array(EditClipSchema).min(1).max(6e3)
 }).strict();
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune-release/saas/packages/composition/src/fonts.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune-opening-day/saas/packages/composition/src/fonts.ts
 var FONTS = {
   inter: { family: "Inter", kind: "sans", weights: [300, 500, 700, 800] },
   montserrat: { family: "Montserrat", kind: "sans", weights: [500, 700, 800] },
@@ -278,7 +278,7 @@ var SCRIPT_FONT_STACK = [...new Set(SCRIPT_FONTS.map((f) => f.family)), ...Objec
 var SCRIPT_CHAR = new RegExp(`[${SCRIPT_FONTS.flatMap((f) => f.range.split(",")).map((r) => r.replace("U+", "").split("-").map((h) => `\\u{${h}}`).join("-")).join("")}]`, "gu");
 var CJK_CHAR = new RegExp([KANA, HANGUL, HAN, BOPOMOFO, CJK_MARKS].map((r) => r.source).join("|"), "gu");
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune-release/saas/packages/composition/src/effects.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune-opening-day/saas/packages/composition/src/effects.ts
 import { z as z2 } from "zod";
 var EFFECTS = {
   "light-leak": { name: "Light leak", group: "light" },
@@ -302,7 +302,7 @@ var EffectSchema = z2.object({ id: z2.enum(EFFECT_IDS), amount: z2.number().min(
 var EffectsSchema = z2.array(EffectSchema).max(MAX_EFFECTS).refine((list2) => new Set(list2.map((e) => e.id)).size === list2.length, { message: "Each effect once" });
 var TAU = Math.PI * 2;
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune-release/saas/packages/composition/src/visualizers/engine-ids.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune-opening-day/saas/packages/composition/src/visualizers/engine-ids.ts
 var VIZZ_ENGINE_IDS = [
   "mesh-grid",
   "sphericalShader",
@@ -319,10 +319,10 @@ var VIZZ_ENGINE_IDS = [
 var LIQUID_ENGINE = "liquid";
 var VISUALIZER_ENGINE_IDS = [...VIZZ_ENGINE_IDS, LIQUID_ENGINE];
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune-release/saas/packages/composition/src/lyric-styles.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune-opening-day/saas/packages/composition/src/lyric-styles.ts
 import { z as z3 } from "zod";
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune-release/saas/packages/composition/src/short-styles.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune-opening-day/saas/packages/composition/src/short-styles.ts
 var S = (x, y, blur, opacity) => ({ x, y, blur, opacity });
 var F = (font2, weight, more = {}) => ({ font: font2, weight, ...more });
 var SHORT_SPECS = {
@@ -613,7 +613,7 @@ var MIXTAPE_FLICKER = [
   F("abril-fatface", 400)
 ];
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune-release/saas/packages/composition/src/lyric-styles.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune-opening-day/saas/packages/composition/src/lyric-styles.ts
 var LYRIC_STAGES = ["showcase", "kinetic"];
 var LYRIC_LAYOUTS = ["line", "stack", "word", "scatter", "typewriter", "cascade", "subtitle", "chat", "short"];
 var SHADER_REVEALS = ["burn", "ink", "smoke", "particles", "drip"];
@@ -1069,7 +1069,7 @@ var LYRIC_STYLES = {
 var LYRIC_STYLE_IDS = Object.keys(LYRIC_STYLES);
 var SHORT_FAMILY = LYRIC_STYLE_IDS.filter((id3) => LYRIC_STYLES[id3].short);
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune-release/saas/packages/composition/src/look.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune-opening-day/saas/packages/composition/src/look.ts
 var LOOK_VERSION = 3;
 var ASPECT_RATIOS = ["9:16", "16:9", "1:1"];
 var AspectRatioSchema = z4.enum(ASPECT_RATIOS);
@@ -1258,7 +1258,7 @@ var DisplaySchema = z4.object({
 }).strict();
 var DEFAULT_DISPLAY = { title: true, artist: true, cover: true, lyrics: true, badges: true };
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune-release/saas/packages/composition/src/colours.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune-opening-day/saas/packages/composition/src/colours.ts
 var COLOUR_SETS = {
   midnight: { label: "Midnight", palette: { text: "#F4F6FF", muted: "#AEB8DD", accent: "#5B8CFF", accent2: "#9B7BFF", shade: "#070B1A" } },
   ember: { label: "Ember", palette: { text: "#FFF4EC", muted: "#E3BBA4", accent: "#FF6A2B", accent2: "#FFB23F", shade: "#160805" } },
@@ -1274,7 +1274,7 @@ var COLOUR_SETS = {
 var COLOUR_SET_IDS = Object.keys(COLOUR_SETS);
 var COLOUR_CHOICES = ["style", "cover", ...COLOUR_SET_IDS];
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune-release/saas/packages/composition/src/outro.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune-opening-day/saas/packages/composition/src/outro.ts
 import { z as z5 } from "zod";
 var hex2 = z5.string().regex(/^#[0-9a-fA-F]{6}$/);
 var font = z5.enum(FONT_IDS);
@@ -1302,7 +1302,7 @@ var DEFAULT_OUTRO_CARD = { display: { title: true, artist: true, cover: true, ba
 var ReleaseCardSchema = z5.object({ display: OutroDisplaySchema, kind: z5.enum(["director", "release-card"]).default("director") }).strict();
 var STUDIO_OUTRO = { display: DEFAULT_OUTRO_CARD.display };
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune-release/saas/packages/composition/src/film/edit.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune-opening-day/saas/packages/composition/src/film/edit.ts
 import { z as z6 } from "zod";
 var FILM_ZOOM_MAX = 1.8;
 var FILM_FPS = 24;
@@ -1351,7 +1351,7 @@ var FilmEditSchema = z6.object({
 var NO_FILM_LOOK = { grade: "clean", grade_amount: GRADE_AMOUNT.default, effects: [] };
 var FRAME = 1 / FILM_FPS;
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune-release/saas/packages/composition/src/visualizers/choice-schema.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune-opening-day/saas/packages/composition/src/visualizers/choice-schema.ts
 import { z as z7 } from "zod";
 var VISUAL_STRENGTH = { min: 0.1, max: 1, step: 0.05 };
 var VisualKeySchema = z7.string().regex(/^[A-Za-z0-9-]+\/[a-z0-9-]+$/, 'A visual key from GET /v1/options (visualizers), like "liquid/amber-aurora"');
@@ -1365,7 +1365,7 @@ var VisualChoiceSchema = z7.object({
   strength: z7.number().min(VISUAL_STRENGTH.min).max(VISUAL_STRENGTH.max).optional()
 }).strict();
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune-release/saas/packages/composition/src/stock.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune-opening-day/saas/packages/composition/src/stock.ts
 var STOCK_PROVIDERS = {
   pexels: { name: "Pexels", url: "https://www.pexels.com", kinds: ["photo", "video"] },
   // Pixabay's API serves photos at most 1280 px: too small for a background, so only its videos are offered.
@@ -1374,12 +1374,12 @@ var STOCK_PROVIDERS = {
 var STOCK_PROVIDER_IDS = Object.keys(STOCK_PROVIDERS);
 var STOCK_ITEM_ID_PATTERN = new RegExp(`^(?:(${STOCK_PROVIDER_IDS.join("|")}):)?\\d{1,20}$`);
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune-release/saas/packages/composition/src/clips-editor.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune-opening-day/saas/packages/composition/src/clips-editor.ts
 var VISUAL_ENERGIES = [{ value: "all", label: "All" }, { value: "calm", label: "Calm" }, { value: "medium", label: "Medium" }, { value: "bold", label: "Bold" }];
 var CLIP_SORTS = [{ value: "best", label: "Best first" }, { value: "newest", label: "Newest" }, { value: "length", label: "Length" }];
 var CLIP_BROWSE_SHAPES = [{ value: "both", label: "Both" }, { value: "tall", label: "Tall" }, { value: "wide", label: "Wide" }];
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune-release/saas/packages/composition/src/canvas-frame.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune-opening-day/saas/packages/composition/src/canvas-frame.ts
 var CANVAS_SPEEDS = [0.25, ...CLIP_SPEEDS];
 var CANVAS_CROSSFADE = { min: 0.25, max: 2, default: 0.75, step: 0.05 };
 var CANVAS_CAMERAS = ["still", "push", "pull"];
@@ -1389,7 +1389,7 @@ var CANVAS_ZOOM = { min: 1, max: 3 };
 var HEX_COLOUR = /^#[0-9a-fA-F]{6}$/;
 var DEFAULT_CANVAS_FRAME = { crossfade: CANVAS_CROSSFADE.default, camera: "still", fade: false, x: 0, y: 0, zoom: 1, rotate: 0, colour: null, steady: false };
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune-release/saas/packages/composition/src/canvas-settings.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune-opening-day/saas/packages/composition/src/canvas-settings.ts
 import { z as z8 } from "zod";
 var CANVAS_SECONDS = { min: 3, max: 8, default: 8 };
 var CANVAS_VISUAL_KEY = /^[A-Za-z0-9-]+\/[a-z0-9-]+$/;
@@ -1410,10 +1410,10 @@ var CanvasLookSchema = z8.object({
   atmosphere: z8.enum(OVERLAYS).default("none")
 }).strict().refine((v) => v.fill !== "colour" || v.fill_colour, { message: "A colour fill needs fill_colour", path: ["fill_colour"] });
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune-release/saas/packages/video-types/src/index.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune-opening-day/saas/packages/video-types/src/index.ts
 import { z as z12 } from "zod";
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune-release/saas/packages/video-types/src/kit.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune-opening-day/saas/packages/video-types/src/kit.ts
 var KIT_KINDS = ["outfit", "place", "prop"];
 var KIT_PAGES = ["voice", "cast", ...KIT_KINDS];
 var KIT_NAME_MAX = 60;
@@ -1440,7 +1440,7 @@ var SHOT_MOVES = ["push-in", "pull-out", "arc", "tilt", "dolly", "handheld", "lo
 var CHARACTER_DESCRIPTION_MIN = 10;
 var CHARACTER_DESCRIPTION_MAX = 600;
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune-release/saas/packages/video-types/src/model-guide.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune-opening-day/saas/packages/video-types/src/model-guide.ts
 var AA_T2V = { board: "Artificial Analysis \xB7 Text to video with audio", source: "Artificial Analysis Video Arena", url: "https://artificialanalysis.ai/video/leaderboard/text-to-video" };
 var AA_I2V = { board: "Artificial Analysis \xB7 Image to video with audio", source: "Artificial Analysis Video Arena", url: "https://artificialanalysis.ai/video/leaderboard/image-to-video" };
 var DA_MULTI = { board: "DesignArena \xB7 Multi-image to video", source: "DesignArena", url: "https://designarena.ai/leaderboard?tab=video&section=video&board=multi-to-video" };
@@ -1532,7 +1532,7 @@ var MUSIC_VIDEO_MODEL_GUIDES = {
   }
 };
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune-release/saas/packages/video-types/src/video-reference.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune-opening-day/saas/packages/video-types/src/video-reference.ts
 import { z as z9 } from "zod";
 var VIDEO_REFERENCE_PARTS = ["camera", "journey", "light", "places", "clothes"];
 var VIDEO_REFERENCE_DISTANCES = ["closest", "new-story", "same-feeling"];
@@ -1552,7 +1552,7 @@ var VideoReferenceRequestSchema = z9.object({
   wait: z9.boolean().optional()
 }).strict();
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune-release/saas/packages/video-types/src/camera.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune-opening-day/saas/packages/video-types/src/camera.ts
 var by = (h3, sd20 = h3, sd25 = sd20, magi = sd25, muse = magi) => ({ "one-take": h3, "seedance-2-0": sd20, "seedance-2-0-fast": sd20, "seedance-2-0-mini": sd20, "seedance-2-5": sd25, "magi-2": magi, "muse-video-2": muse });
 var DOC = by("documented");
 var entry = (label, name, support = DOC) => ({ label, name, support });
@@ -1673,7 +1673,7 @@ var LIGHT_QUALITIES = ["hard", "soft"];
 var LIGHT_TEMPERATURES = ["warm", "neutral", "cool", "mixed"];
 var LIGHT_INTENSITIES = ["dim", "medium", "bright"];
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune-release/saas/packages/video-types/src/visual-styles.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune-opening-day/saas/packages/video-types/src/visual-styles.ts
 var MUSIC_VIDEO_STYLE_IDS = [
   "natural",
   "film",
@@ -1702,7 +1702,7 @@ var MUSIC_VIDEO_STYLE_IDS = [
 var STAFF_VISUAL_STYLE_IDS = ["felt", "collage", "epic-fantasy", "miniature", "3d-animation"];
 var PUBLIC_VISUAL_STYLE_IDS = MUSIC_VIDEO_STYLE_IDS.filter((id3) => !STAFF_VISUAL_STYLE_IDS.includes(id3));
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune-release/saas/packages/video-types/src/cover-art.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune-opening-day/saas/packages/video-types/src/cover-art.ts
 import { z as z10 } from "zod";
 var COVER_STYLE_IDS = ["auto", "portrait", "snapshot", "film-still", "object", "place", "painted", "illustrated", "cartoon", "anime", "collage", "3d", "graphic", "type"];
 var COVER_VIBE_IDS = ["dark", "sad", "romantic", "aggressive", "luxury", "aesthetic", "urban", "hood", "space", "surreal", "vintage"];
@@ -1760,7 +1760,7 @@ var CoverRequestSchema = z10.object({
 }).strict().refine((r) => r.style !== "type" || r.words !== "none", { message: "The Type style needs words: title, or artist and title", path: ["words"] }).refine((r) => !r.outfit || r.artist === "always", { message: 'An outfit dresses the artist: choose artist "always" with it', path: ["outfit"] });
 var CoverRedrawSchema = z10.object({ cover_id: z10.string().min(1), note: z10.string().trim().min(1).max(COVER_NOTE_MAX), credits: z10.number().int().positive() }).strict();
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune-release/saas/packages/video-types/src/song-models.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune-opening-day/saas/packages/video-types/src/song-models.ts
 import { z as z11 } from "zod";
 var SONG_MODEL_IDS = ["mureka-v9-5", "lyria-3-5", "eleven-music-v2-5", "minimax-music-3"];
 var DEFAULT_SONG_MODEL = "mureka-v9-5";
@@ -1794,7 +1794,7 @@ var SongDraftFormSchema = z11.object({
 }).strict();
 var SongWritePickSchema = z11.object({ style: z11.boolean().optional(), voice: z11.boolean().optional() }).strict();
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune-release/saas/packages/video-types/src/index.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune-opening-day/saas/packages/video-types/src/index.ts
 var MAX_VARIATIONS = 4;
 var variations = z12.number().int().min(1).max(MAX_VARIATIONS).default(1);
 var MIN_TRIM_SECONDS = 8;
@@ -2482,7 +2482,7 @@ var MotionVideoRequestSchema = z12.object({
 });
 var VideoRequestSchema = z12.discriminatedUnion("type", [LyricVideoRequestSchema, CanvasRequestSchema, MusicVideoRequestSchema, MotionVideoRequestSchema]);
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune-release/saas/packages/api-spec/src/community.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune-opening-day/saas/packages/api-spec/src/community.ts
 var IDEA_AREAS = ["lyric-video", "music-video", "canvas", "songs", "cover-art", "artist-page", "clips", "showcase", "everything"];
 var AREAS = {
   "lyric-video": { label: "Lyric video", plural: "Lyric videos" },
@@ -2502,13 +2502,13 @@ var SHOWCASE_TYPE_NAMES = {
   "motion-video": { label: "Motion video", plural: "Motion videos" }
 };
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune-release/saas/packages/api-spec/src/song-brief.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune-opening-day/saas/packages/api-spec/src/song-brief.ts
 var SONG_BRIEF_LIMITS = { theme: 400, tone: 80, story: 1200, setting: 300, section: 60, feeling: 240, sections: 40 };
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune-release/saas/packages/api-spec/src/index.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune-opening-day/saas/packages/api-spec/src/index.ts
 import { z as z14 } from "zod";
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune-release/saas/packages/api-spec/src/artist-pages.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune-opening-day/saas/packages/api-spec/src/artist-pages.ts
 import { z as z13 } from "zod";
 var seg = (re) => (url) => url.pathname.match(re)?.[1] ?? null;
 var PLATFORMS = [
@@ -2717,11 +2717,11 @@ var PageDocSchema = z13.object({
 });
 var PageDocPatchSchema = z13.object(Object.fromEntries(Object.entries(PageDocSchema.shape).map(([key, schema]) => [key, (schema instanceof z13.ZodDefault ? schema.unwrap() : schema).optional()])));
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune-release/saas/packages/api-spec/src/versioning.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune-opening-day/saas/packages/api-spec/src/versioning.ts
 var API_VERSION = 1;
 var deprecationNote = (d) => `Deprecated since ${d.since}${d.use ? `; replaced by ${d.use}` : ""}. It stops working on ${d.sunset}.`;
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune-release/saas/packages/api-spec/src/queue.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune-opening-day/saas/packages/api-spec/src/queue.ts
 var minutes = (seconds) => Math.max(1, Math.round(seconds / 60));
 function queueLabel(queue) {
   if (queue.reason === "plan_limit") return queue.position && queue.position > 1 ? `#${queue.position} in line` : "Next in line";
@@ -2729,7 +2729,7 @@ function queueLabel(queue) {
   return queue.estimated_wait_seconds != null ? `Machines busy \xB7 about ${minutes(queue.estimated_wait_seconds)} min` : "Machines busy";
 }
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune-release/saas/packages/api-spec/src/index.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune-opening-day/saas/packages/api-spec/src/index.ts
 var SCOPES = ["videos:read", "videos:write", "music:read", "music:write", "library:read", "library:write", "organizations:read", "organizations:write"];
 var SCOPE_DESCRIPTIONS = {
   "videos:read": "See videos, quotes and your credit balance",
@@ -2741,7 +2741,6 @@ var SCOPE_DESCRIPTIONS = {
   "organizations:read": "See the workspaces you belong to",
   "organizations:write": "Create workspaces you own, and rename or switch the type of one you own or run"
 };
-var staffOnly = (field) => field.meta({ ...field.meta(), staffOnly: true });
 var ARTIST_LINK_KINDS = ["apple_music", "spotify", "youtube", "instagram", "tiktok", "website"];
 var id2 = (what) => z14.string().min(1).max(120).describe(`The ${what} id`);
 var songId = id2("song");
@@ -2862,7 +2861,7 @@ var LIPSYNC = '"auto" (default: the director has the artist sing the important l
 var KIT_ONLY = "Only what the kit's pictures show: no place, prop, person or lighting change beyond them (every shot in one of the kit's places, lit as in its picture; only the props and the people the brief names). Omitted: on when the brief mentions a kit piece by @handle (an outfit, a place or a prop), off otherwise; false lets the director add to the kit";
 var CAST_MODE = `Who else may be on screen besides the performer and people: "director" (default when left out: the director may cast up to 3 more, each drawn as a character sheet only from an agreed casting) or "exact" (only who was picked; the song's other people are carried by the scene, an empty chair or a coat left out, never shown). Nobody appears on screen without a character sheet; with nobody cast, crowds and dancers are faceless. A cast-story video with "exact" needs people`;
 var CASTING_ID = `Ordered without a plan: a casting agreed in full. Its people still proposed are drawn inside the order (the quote's "New cast" line, at the character sheet price each; only those drawn are charged), kept in the song artist's kit as AI-made and added to people. Not with plan_id or cast_mode exact`;
-var REFERENCE = `Optional: a studied YouTube video to follow ({"id":"mvref_\u2026"}, from study_reference_video or list_reference_videos): the new video resembles it (its types of places, outfits, light, colours, angles, pace and movement) with this song's own artist, people and story. parts: what it keeps (camera, journey, light, places, clothes; default all). distance: closest (default), new-story or same-feeling. pace: whose energy leads the cutting speed and movement where they differ (get_reference_video song_against): the song (default) or video. What the person asks for always wins over it. Not with extends or look_id`;
+var REFERENCE = `Optional: a studied video to follow ({"id":"mvref_\u2026"}, from study_reference_video or list_reference_videos): the new video resembles it (its types of places, outfits, light, colours, angles, pace and movement) with this song's own artist, people and story. parts: what it keeps (camera, journey, light, places, clothes; default all). distance: closest (default), new-story or same-feeling. pace: whose energy leads the cutting speed and movement where they differ (get_reference_video song_against): the song (default) or video. What the person asks for always wins over it. Not with extends or look_id`;
 var FAST_CUTS = "true: fast cuts on the beat. In the video's fastest part one move is filmed once in each of 2 to 4 places with the same framing, and the edit swaps the places on the song's beat; the quote counts the extra takes before anything is made. Left out: only when the video it follows cuts that fast. Not in a continuous take. Sung on screen, only on a model that keeps the real song";
 var IDEA_REF = `Optional: one of the song's music video ideas to build it on ({"ideas_id":"mvideas_\u2026","index":1}, from list_music_video_ideas or write_music_video_ideas): the director writes its storyboard from that idea (its title, story, look and who is in it) under the person's direction. What a new brief leaves out is then what the idea was written for (its kind, style, format, section, direction, people), not the defaults; one that sends model, category and aspect_ratio is taken as sent. A deleted idea answers 400 (a rewrite of a storyboard written from it keeps it)`;
 var musicVideoInput = z14.object({
@@ -2891,8 +2890,8 @@ var musicVideoInput = z14.object({
   quality: musicShape.quality.describe("The resolution it is made at: one of the qualities the options list for the model (left out, the model's default_quality: 768p for MiniMax H3 Max, 720p for Seedance; a sharper one is the same video for more credits); not part of the plan, so a plan is made in any quality. The options list each model's qualities with about how long each takes; credits.music_video.models has a minute by model and quality"),
   variations: musicShape.variations.describe("1\u20134 different music videos"),
   outro: musicShape.outro.describe(`Optional: end on a release card after the last shot, the song playing on under it (the delivered video is up to 5 seconds longer; the director designs it for the video, or kind "release-card": the artist's lyric style's colours and type, the card their lyric videos end on). display: title, artist, cover, badges (true/false) and optional cover_scale, text_scale, artist_scale, spacing_scale. Free with the video`),
-  reference: staffOnly(musicShape.reference.describe(REFERENCE)),
-  fast_cuts: staffOnly(musicShape.fast_cuts.describe(FAST_CUTS)),
+  reference: musicShape.reference.describe(REFERENCE),
+  fast_cuts: musicShape.fast_cuts.describe(FAST_CUTS),
   refinish: musicShape.refinish.describe("Finish a delivered music video again with another outro, or none (with song_id, refinish.video_id and outro or none; one variation): no shot is made again (its kept shots are joined again under the song), only setup and delivery are charged. Needs the video's revisable_until ahead"),
   edit: musicShape.edit.describe("Make the video edited with edit_music_video (with song_id and edit.video_id, any of its versions; one variation, nothing else): a new version from the saved edit, or from edit.cut when sent (the same shape as edit). No shot is made again and the song never moves. Each edited version costs its render, by length and quality; quote it like any video. The release card is in the edit, so leave outro out. Needs the video's editable_until ahead"),
   test: musicShape.test.describe("With plan_id: test the plan before the whole video. Only its test shots are made (the first chorus, else the sung section with the most lead words; whole shots, about 20 seconds at most), at the model's lowest quality (480p for most, 720p for Muse Video 2) whatever quality is sent, with the plan's seeds and pictures, for a fraction of the price. The quote and the video say which shots and seconds (test). It is an ordinary video marked as a test: no outro, one variation, never revised. The whole video is then ordered from the same plan_id without test")
@@ -2916,8 +2915,8 @@ var musicVideoPlanInput = z14.object({
   cast: musicShape.cast.describe(CAST_DESCRIPTION),
   cast_mode: musicShape.cast_mode.describe(CAST_MODE),
   idea: musicShape.idea.describe(IDEA_REF),
-  reference: staffOnly(musicShape.reference.describe(REFERENCE)),
-  fast_cuts: staffOnly(musicShape.fast_cuts.describe(FAST_CUTS)),
+  reference: musicShape.reference.describe(REFERENCE),
+  fast_cuts: musicShape.fast_cuts.describe(FAST_CUTS),
   credits: z14.number().int().min(0).max(1e5).describe("The price agreed to: price.credits of the song's music video drafts (a rewrite costs the same). A different price answers 409 with the current one (price); without enough credits, 402. Held while it is written, charged once it is saved, nothing when it fails"),
   revise: MusicVideoPlanRequestSchema.shape.revise.describe(`Rewrite an earlier plan of this song: {"plan_id":"plan_\u2026","note":"what to change"} (the next draft). It keeps that plan's brief (model, format, style, direction, people, section\u2026): song_id and revise alone are enough, or with only the brief fields that change`),
   wait: MusicVideoPlanRequestSchema.shape.wait.describe("true (default): answer with the storyboard once written (a minute or more). false: answer at once (202) with the storyboard being written (id, status writing); it shows its shots as they are written, until status is ready (plan_id) or failed (error). Asking again for the same brief while it is written returns the same one")
@@ -5848,6 +5847,99 @@ var OPERATIONS = [
     mcp: "list_music_video_drafts"
   },
   {
+    id: "music_video_references.check",
+    group: "videos",
+    title: "Check a video to follow",
+    summary: "Whether a YouTube video, or the person's own video file, can be studied, and the exact credits",
+    description: "video: its title, channel, length and how much of it is watched (studied_seconds: the first minutes of a long one; note says so). price.credits: what studying it costs, by length. reference: this workspace's study of it when it has one already (nothing more to pay: use it as it is). Their own file goes up first (create_upload, MP4, MOV or WebM), then file_url and a title here. A video that can't be studied (private, unlisted, live, blocked by age or region, too long) answers 400 with why. Free.",
+    method: "GET",
+    path: "/api/v1/music-video-references/check",
+    scopes: ["videos:read", "videos:write"],
+    input: z14.object({
+      url: VideoReferenceRequestSchema.shape.url.describe("The YouTube link"),
+      file_url: VideoReferenceRequestSchema.shape.file_url.describe("Or their own video file (create_upload's file_url)"),
+      title: VideoReferenceRequestSchema.shape.title.describe("What to call their file")
+    }),
+    readOnly: true,
+    destructive: false,
+    idempotent: true,
+    cli: ["references", "check"],
+    mcp: "check_reference_video",
+    example: { url: "https://www.youtube.com/watch?v=\u2026" }
+  },
+  {
+    id: "music_video_references.create",
+    group: "videos",
+    title: "Study a video to follow",
+    summary: "An AI watches a music video to make one like it (spends credits)",
+    description: `For "make a video like this, with my artist and my song". Check it first (check_reference_video), tell the user the price, and send it as credits only after their go. The study is how the video is made and how it looks: its signature, how it is filmed and cut, how it builds, its light, every place, outfit, object and key framing in enough detail to draw close ones. Then pass its id as reference to write_music_video_ideas, plan_music_video or quote_music_video. A workspace pays once per video and uses it on any song. study.suggests names the kind, style and way to meet the shots that suit it: use them for what the user hasn't chosen. Held while it is studied (a minute or two), charged once it is saved, nothing when it fails. Their own file is deleted once studied; a few stills of its places, outfits, objects and framings, with every face cropped out or covered, stay with the study until it is deleted (delete_reference_video). A YouTube video is never downloaded. Never say a file is theirs for them (rights_confirmed): ask.`,
+    method: "POST",
+    path: "/api/v1/music-video-references",
+    scopes: ["videos:write"],
+    input: z14.object({
+      url: VideoReferenceRequestSchema.shape.url.describe("The YouTube link"),
+      file_url: VideoReferenceRequestSchema.shape.file_url.describe("Or their own video file (create_upload's file_url)"),
+      title: VideoReferenceRequestSchema.shape.title.describe("What to call their file"),
+      rights_confirmed: VideoReferenceRequestSchema.shape.rights_confirmed.describe("Needed with file_url: true only once the user said the video is theirs or that they have the rights to it"),
+      credits: VideoReferenceRequestSchema.shape.credits.describe("The price the user agreed to (check_reference_video price.credits). A different price answers 409 with the current one; without enough credits, 402"),
+      wait: VideoReferenceRequestSchema.shape.wait.describe("true (default): answer with the study once done. false: answer at once (202, status writing); read it with get_reference_video until it is ready or failed")
+    }),
+    readOnly: false,
+    destructive: true,
+    idempotent: true,
+    cli: ["references", "study"],
+    mcp: "study_reference_video",
+    example: { url: "https://www.youtube.com/watch?v=\u2026", credits: 46 }
+  },
+  {
+    id: "music_video_references.get",
+    group: "videos",
+    title: "Read a studied video",
+    summary: "A video this workspace studied, or is studying",
+    description: "status: writing, ready or failed (error says why; nothing was charged). study: signature (what makes the video itself), moments (seconds of the video that show it), phases (how it builds: what happens, its share of the video, how fast it cuts), parts (camera, journey, light, places, clothes) and suggests. renew true: studied before studies saw this much; study_reference_video again makes it anew, free. With song_id, song_against: calmer or stronger when that song's energy isn't the video's (null: alike); the song then leads the pace unless reference.pace is video: say so in a line.",
+    method: "GET",
+    path: "/api/v1/music-video-references/{reference_id}",
+    scopes: ["videos:read", "videos:write"],
+    input: z14.object({ reference_id: VideoReferenceIdSchema.describe("The studied video (mvref_\u2026)"), song_id: z14.string().min(1).optional().describe("The song the video is for: adds song_against") }),
+    readOnly: true,
+    destructive: false,
+    idempotent: true,
+    cli: ["references", "get"],
+    mcp: "get_reference_video"
+  },
+  {
+    id: "music_video_references.delete",
+    group: "videos",
+    title: "Delete the study of their own video",
+    summary: "Deletes a study of the person's own video file, with the stills kept of it",
+    description: "Only a study made from a file (video.source file). Storyboards already written from it stay. A YouTube video answers 409: nothing but how it is made is kept, so just stop following it. Ask first.",
+    method: "DELETE",
+    path: "/api/v1/music-video-references/{reference_id}",
+    scopes: ["videos:write"],
+    input: z14.object({ reference_id: VideoReferenceIdSchema.describe("The studied video (mvref_\u2026)") }),
+    readOnly: false,
+    destructive: true,
+    idempotent: true,
+    cli: ["references", "delete"],
+    mcp: "delete_reference_video"
+  },
+  {
+    id: "music_video_references.list",
+    group: "videos",
+    title: "List studied videos",
+    summary: "The videos this workspace studied, free to use again on any song",
+    description: "Newest first.",
+    method: "GET",
+    path: "/api/v1/music-video-references",
+    scopes: ["videos:read", "videos:write"],
+    input: z14.object({}),
+    readOnly: true,
+    destructive: false,
+    idempotent: true,
+    cli: ["references", "list"],
+    mcp: "list_reference_videos"
+  },
+  {
     id: "music_video_ideas.list",
     group: "videos",
     title: "List music video ideas",
@@ -6789,99 +6881,6 @@ var STAFF_OPERATIONS = [
     idempotent: true,
     cli: ["videos", "cancel"],
     mcp: "cancel_video"
-  },
-  {
-    id: "music_video_references.check",
-    group: "videos",
-    title: "Check a video to follow",
-    summary: "Whether a YouTube video, or the person's own video file, can be studied, and the exact credits",
-    description: "video: its title, channel, length and how much of it is watched (studied_seconds: the first minutes of a long one; note says so). price.credits: what studying it costs, by length. reference: this workspace's study of it when it has one already (nothing more to pay: use it as it is). Their own file goes up first (create_upload, MP4, MOV or WebM), then file_url and a title here. A video that can't be studied (private, unlisted, live, blocked by age or region, too long) answers 400 with why. Free.",
-    method: "GET",
-    path: "/api/v1/music-video-references/check",
-    scopes: ["videos:read", "videos:write"],
-    input: z14.object({
-      url: VideoReferenceRequestSchema.shape.url.describe("The YouTube link"),
-      file_url: VideoReferenceRequestSchema.shape.file_url.describe("Or their own video file (create_upload's file_url)"),
-      title: VideoReferenceRequestSchema.shape.title.describe("What to call their file")
-    }),
-    readOnly: true,
-    destructive: false,
-    idempotent: true,
-    cli: ["references", "check"],
-    mcp: "check_reference_video",
-    example: { url: "https://www.youtube.com/watch?v=\u2026" }
-  },
-  {
-    id: "music_video_references.create",
-    group: "videos",
-    title: "Study a video to follow",
-    summary: "An AI watches a music video to make one like it (spends credits)",
-    description: `For "make a video like this, with my artist and my song". Check it first (check_reference_video), tell the user the price, and send it as credits only after their go. The study is how the video is made and how it looks: its signature, how it is filmed and cut, how it builds, its light, every place, outfit, object and key framing in enough detail to draw close ones. Then pass its id as reference to write_music_video_ideas, plan_music_video or quote_music_video. A workspace pays once per video and uses it on any song. study.suggests names the kind, style and way to meet the shots that suit it: use them for what the user hasn't chosen. Held while it is studied (a minute or two), charged once it is saved, nothing when it fails. Their own file is deleted once studied; a few stills of its places, outfits, objects and framings, with every face cropped out or covered, stay with the study until it is deleted (delete_reference_video). A YouTube video is never downloaded. Never say a file is theirs for them (rights_confirmed): ask.`,
-    method: "POST",
-    path: "/api/v1/music-video-references",
-    scopes: ["videos:write"],
-    input: z14.object({
-      url: VideoReferenceRequestSchema.shape.url.describe("The YouTube link"),
-      file_url: VideoReferenceRequestSchema.shape.file_url.describe("Or their own video file (create_upload's file_url)"),
-      title: VideoReferenceRequestSchema.shape.title.describe("What to call their file"),
-      rights_confirmed: VideoReferenceRequestSchema.shape.rights_confirmed.describe("Needed with file_url: true only once the user said the video is theirs or that they have the rights to it"),
-      credits: VideoReferenceRequestSchema.shape.credits.describe("The price the user agreed to (check_reference_video price.credits). A different price answers 409 with the current one; without enough credits, 402"),
-      wait: VideoReferenceRequestSchema.shape.wait.describe("true (default): answer with the study once done. false: answer at once (202, status writing); read it with get_reference_video until it is ready or failed")
-    }),
-    readOnly: false,
-    destructive: true,
-    idempotent: true,
-    cli: ["references", "study"],
-    mcp: "study_reference_video",
-    example: { url: "https://www.youtube.com/watch?v=\u2026", credits: 46 }
-  },
-  {
-    id: "music_video_references.get",
-    group: "videos",
-    title: "Read a studied video",
-    summary: "A video this workspace studied, or is studying",
-    description: "status: writing, ready or failed (error says why; nothing was charged). study: signature (what makes the video itself), moments (seconds of the video that show it), phases (how it builds: what happens, its share of the video, how fast it cuts), parts (camera, journey, light, places, clothes) and suggests. renew true: studied before studies saw this much; study_reference_video again makes it anew, free. With song_id, song_against: calmer or stronger when that song's energy isn't the video's (null: alike); the song then leads the pace unless reference.pace is video: say so in a line.",
-    method: "GET",
-    path: "/api/v1/music-video-references/{reference_id}",
-    scopes: ["videos:read", "videos:write"],
-    input: z14.object({ reference_id: VideoReferenceIdSchema.describe("The studied video (mvref_\u2026)"), song_id: z14.string().min(1).optional().describe("The song the video is for: adds song_against") }),
-    readOnly: true,
-    destructive: false,
-    idempotent: true,
-    cli: ["references", "get"],
-    mcp: "get_reference_video"
-  },
-  {
-    id: "music_video_references.delete",
-    group: "videos",
-    title: "Delete the study of their own video",
-    summary: "Deletes a study of the person's own video file, with the stills kept of it",
-    description: "Only a study made from a file (video.source file). Storyboards already written from it stay. A YouTube video answers 409: nothing but how it is made is kept, so just stop following it. Ask first.",
-    method: "DELETE",
-    path: "/api/v1/music-video-references/{reference_id}",
-    scopes: ["videos:write"],
-    input: z14.object({ reference_id: VideoReferenceIdSchema.describe("The studied video (mvref_\u2026)") }),
-    readOnly: false,
-    destructive: true,
-    idempotent: true,
-    cli: ["references", "delete"],
-    mcp: "delete_reference_video"
-  },
-  {
-    id: "music_video_references.list",
-    group: "videos",
-    title: "List studied videos",
-    summary: "The videos this workspace studied, free to use again on any song",
-    description: "Newest first.",
-    method: "GET",
-    path: "/api/v1/music-video-references",
-    scopes: ["videos:read", "videos:write"],
-    input: z14.object({}),
-    readOnly: true,
-    destructive: false,
-    idempotent: true,
-    cli: ["references", "list"],
-    mcp: "list_reference_videos"
   }
 ];
 var operationDescription = (op) => [op.deprecated ? deprecationNote(op.deprecated) : "", op.summary, op.description].filter(Boolean).join("\n\n");
