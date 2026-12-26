@@ -1,6 +1,41 @@
 // Generated from the Kinetune API spec by the Kinetune monorepo (do not edit): the operations, request
 // building and schemas the CLI's commands are made from. Released with each CLI version.
-// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/voice-consent-step/saas/packages/composition/src/categories.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune-release/saas/packages/api-spec/src/shot-changes.ts
+var MAX_SHOT_CHANGES = 12;
+var SHOT_NOTE_MAX = 1e3;
+var two = (n) => String(n).padStart(2, "0");
+var list = (items) => items.length < 2 ? items[0] ?? "" : `${items.slice(0, -1).join(", ")} and ${items.at(-1)}`;
+var shotsNamed = (shots) => `${shots.length === 1 ? "Shot" : "Shots"} ${list([...shots].sort((a, b) => a - b).map(two))}`;
+var rest = (total, changed) => total - changed;
+var SHOT_CHANGE_WORDS = {
+  change: "Change",
+  question: "What should change in this shot?",
+  placeholder: "Full body, dancing, the camera moving with them.",
+  remove: "Leave it as it is",
+  removeLabel: (n) => `Leave shot ${n} as it is`,
+  /** The studio's bar: what will change, and what won't. */
+  picked: (n) => `${n} ${n === 1 ? "shot" : "shots"} to change`,
+  locked: (total, changed) => rest(total, changed) <= 0 ? "Every shot changes. The places, outfits and people stay." : rest(total, changed) === 1 ? "The other shot, the places, outfits and people stay exactly as they are." : `The other ${rest(total, changed)} shots, the places, outfits and people stay exactly as they are.`,
+  send: (n) => n === 1 ? "Change this shot" : `Change these ${n} shots`,
+  clear: "Clear",
+  /** Ready words to start a note from. */
+  ideas: ["Full body", "Closer", "Camera moving", "From behind", "Slower"],
+  full: `Up to ${MAX_SHOT_CHANGES} shots at a time`,
+  changing: (shots) => `Changing ${shotsNamed(shots).toLowerCase()}\u2026`,
+  one: "Changing\u2026",
+  waiting: "The rest is ready to read. It takes about a minute, and you can leave this page.",
+  /** After: what changed, and the way back. */
+  done: (shots) => `${shotsNamed(shots)} changed`,
+  doneLine: (total, changed) => rest(total, changed) <= 0 ? "The places, outfits and people are the same." : `The other ${rest(total, changed) === 1 ? "shot is" : `${rest(total, changed)} are`} word for word the same.`,
+  back: "Back to the version before",
+  changed: "Changed",
+  before: "Before",
+  asked: "You asked",
+  /** Under the whole storyboard's own rewrite. */
+  orOne: "To change only a shot or a few, press it and say what should change."
+};
+
+// ../../../../../../../../Users/prismosoft/Sites/kinetune-release/saas/packages/composition/src/categories.ts
 var CATEGORY_IDS = [
   "release",
   "fall",
@@ -25,18 +60,18 @@ var CATEGORY_IDS = [
   "dreamy"
 ];
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/voice-consent-step/saas/packages/composition/src/look.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune-release/saas/packages/composition/src/look.ts
 import { z as z4 } from "zod";
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/voice-consent-step/saas/packages/composition/src/clips.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune-release/saas/packages/composition/src/clips.ts
 import { z } from "zod";
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/voice-consent-step/saas/packages/composition/src/song.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune-release/saas/packages/composition/src/song.ts
 var SPECTRUM_BANDS = 32;
 var SECTION_TYPES = ["intro", "verse", "chorus", "drop", "bridge", "outro"];
 var FRAME_BYTES = 5 + SPECTRUM_BANDS;
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/voice-consent-step/saas/packages/composition/src/clips.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune-release/saas/packages/composition/src/clips.ts
 var CUT_DENSITIES = ["one", "fewer", "even", "more"];
 var MAX_CLIP_SOURCES = 50;
 var TRANSITIONS = {
@@ -141,7 +176,7 @@ var EditSchema = z.object({
   clips: z.array(EditClipSchema).min(1).max(6e3)
 }).strict();
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/voice-consent-step/saas/packages/composition/src/fonts.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune-release/saas/packages/composition/src/fonts.ts
 var FONTS = {
   inter: { family: "Inter", kind: "sans", weights: [300, 500, 700, 800] },
   montserrat: { family: "Montserrat", kind: "sans", weights: [500, 700, 800] },
@@ -243,7 +278,7 @@ var SCRIPT_FONT_STACK = [...new Set(SCRIPT_FONTS.map((f) => f.family)), ...Objec
 var SCRIPT_CHAR = new RegExp(`[${SCRIPT_FONTS.flatMap((f) => f.range.split(",")).map((r) => r.replace("U+", "").split("-").map((h) => `\\u{${h}}`).join("-")).join("")}]`, "gu");
 var CJK_CHAR = new RegExp([KANA, HANGUL, HAN, BOPOMOFO, CJK_MARKS].map((r) => r.source).join("|"), "gu");
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/voice-consent-step/saas/packages/composition/src/effects.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune-release/saas/packages/composition/src/effects.ts
 import { z as z2 } from "zod";
 var EFFECTS = {
   "light-leak": { name: "Light leak", group: "light" },
@@ -264,10 +299,10 @@ var EFFECT_IDS = Object.keys(EFFECTS);
 var MAX_EFFECTS = 3;
 var DEFAULT_EFFECT_AMOUNT = 0.6;
 var EffectSchema = z2.object({ id: z2.enum(EFFECT_IDS), amount: z2.number().min(0).max(1).default(DEFAULT_EFFECT_AMOUNT) }).strict();
-var EffectsSchema = z2.array(EffectSchema).max(MAX_EFFECTS).refine((list) => new Set(list.map((e) => e.id)).size === list.length, { message: "Each effect once" });
+var EffectsSchema = z2.array(EffectSchema).max(MAX_EFFECTS).refine((list2) => new Set(list2.map((e) => e.id)).size === list2.length, { message: "Each effect once" });
 var TAU = Math.PI * 2;
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/voice-consent-step/saas/packages/composition/src/visualizers/engine-ids.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune-release/saas/packages/composition/src/visualizers/engine-ids.ts
 var VIZZ_ENGINE_IDS = [
   "mesh-grid",
   "sphericalShader",
@@ -284,10 +319,10 @@ var VIZZ_ENGINE_IDS = [
 var LIQUID_ENGINE = "liquid";
 var VISUALIZER_ENGINE_IDS = [...VIZZ_ENGINE_IDS, LIQUID_ENGINE];
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/voice-consent-step/saas/packages/composition/src/lyric-styles.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune-release/saas/packages/composition/src/lyric-styles.ts
 import { z as z3 } from "zod";
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/voice-consent-step/saas/packages/composition/src/short-styles.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune-release/saas/packages/composition/src/short-styles.ts
 var S = (x, y, blur, opacity) => ({ x, y, blur, opacity });
 var F = (font2, weight, more = {}) => ({ font: font2, weight, ...more });
 var SHORT_SPECS = {
@@ -578,7 +613,7 @@ var MIXTAPE_FLICKER = [
   F("abril-fatface", 400)
 ];
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/voice-consent-step/saas/packages/composition/src/lyric-styles.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune-release/saas/packages/composition/src/lyric-styles.ts
 var LYRIC_STAGES = ["showcase", "kinetic"];
 var LYRIC_LAYOUTS = ["line", "stack", "word", "scatter", "typewriter", "cascade", "subtitle", "chat", "short"];
 var SHADER_REVEALS = ["burn", "ink", "smoke", "particles", "drip"];
@@ -1034,7 +1069,7 @@ var LYRIC_STYLES = {
 var LYRIC_STYLE_IDS = Object.keys(LYRIC_STYLES);
 var SHORT_FAMILY = LYRIC_STYLE_IDS.filter((id3) => LYRIC_STYLES[id3].short);
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/voice-consent-step/saas/packages/composition/src/look.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune-release/saas/packages/composition/src/look.ts
 var LOOK_VERSION = 3;
 var ASPECT_RATIOS = ["9:16", "16:9", "1:1"];
 var AspectRatioSchema = z4.enum(ASPECT_RATIOS);
@@ -1223,7 +1258,7 @@ var DisplaySchema = z4.object({
 }).strict();
 var DEFAULT_DISPLAY = { title: true, artist: true, cover: true, lyrics: true, badges: true };
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/voice-consent-step/saas/packages/composition/src/colours.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune-release/saas/packages/composition/src/colours.ts
 var COLOUR_SETS = {
   midnight: { label: "Midnight", palette: { text: "#F4F6FF", muted: "#AEB8DD", accent: "#5B8CFF", accent2: "#9B7BFF", shade: "#070B1A" } },
   ember: { label: "Ember", palette: { text: "#FFF4EC", muted: "#E3BBA4", accent: "#FF6A2B", accent2: "#FFB23F", shade: "#160805" } },
@@ -1239,7 +1274,7 @@ var COLOUR_SETS = {
 var COLOUR_SET_IDS = Object.keys(COLOUR_SETS);
 var COLOUR_CHOICES = ["style", "cover", ...COLOUR_SET_IDS];
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/voice-consent-step/saas/packages/composition/src/outro.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune-release/saas/packages/composition/src/outro.ts
 import { z as z5 } from "zod";
 var hex2 = z5.string().regex(/^#[0-9a-fA-F]{6}$/);
 var font = z5.enum(FONT_IDS);
@@ -1267,7 +1302,7 @@ var DEFAULT_OUTRO_CARD = { display: { title: true, artist: true, cover: true, ba
 var ReleaseCardSchema = z5.object({ display: OutroDisplaySchema, kind: z5.enum(["director", "release-card"]).default("director") }).strict();
 var STUDIO_OUTRO = { display: DEFAULT_OUTRO_CARD.display };
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/voice-consent-step/saas/packages/composition/src/film/edit.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune-release/saas/packages/composition/src/film/edit.ts
 import { z as z6 } from "zod";
 var FILM_ZOOM_MAX = 1.8;
 var FILM_FPS = 24;
@@ -1316,7 +1351,7 @@ var FilmEditSchema = z6.object({
 var NO_FILM_LOOK = { grade: "clean", grade_amount: GRADE_AMOUNT.default, effects: [] };
 var FRAME = 1 / FILM_FPS;
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/voice-consent-step/saas/packages/composition/src/visualizers/choice-schema.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune-release/saas/packages/composition/src/visualizers/choice-schema.ts
 import { z as z7 } from "zod";
 var VISUAL_STRENGTH = { min: 0.1, max: 1, step: 0.05 };
 var VisualKeySchema = z7.string().regex(/^[A-Za-z0-9-]+\/[a-z0-9-]+$/, 'A visual key from GET /v1/options (visualizers), like "liquid/amber-aurora"');
@@ -1330,7 +1365,7 @@ var VisualChoiceSchema = z7.object({
   strength: z7.number().min(VISUAL_STRENGTH.min).max(VISUAL_STRENGTH.max).optional()
 }).strict();
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/voice-consent-step/saas/packages/composition/src/stock.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune-release/saas/packages/composition/src/stock.ts
 var STOCK_PROVIDERS = {
   pexels: { name: "Pexels", url: "https://www.pexels.com", kinds: ["photo", "video"] },
   // Pixabay's API serves photos at most 1280 px: too small for a background, so only its videos are offered.
@@ -1339,12 +1374,12 @@ var STOCK_PROVIDERS = {
 var STOCK_PROVIDER_IDS = Object.keys(STOCK_PROVIDERS);
 var STOCK_ITEM_ID_PATTERN = new RegExp(`^(?:(${STOCK_PROVIDER_IDS.join("|")}):)?\\d{1,20}$`);
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/voice-consent-step/saas/packages/composition/src/clips-editor.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune-release/saas/packages/composition/src/clips-editor.ts
 var VISUAL_ENERGIES = [{ value: "all", label: "All" }, { value: "calm", label: "Calm" }, { value: "medium", label: "Medium" }, { value: "bold", label: "Bold" }];
 var CLIP_SORTS = [{ value: "best", label: "Best first" }, { value: "newest", label: "Newest" }, { value: "length", label: "Length" }];
 var CLIP_BROWSE_SHAPES = [{ value: "both", label: "Both" }, { value: "tall", label: "Tall" }, { value: "wide", label: "Wide" }];
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/voice-consent-step/saas/packages/composition/src/canvas-frame.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune-release/saas/packages/composition/src/canvas-frame.ts
 var CANVAS_SPEEDS = [0.25, ...CLIP_SPEEDS];
 var CANVAS_CROSSFADE = { min: 0.25, max: 2, default: 0.75, step: 0.05 };
 var CANVAS_CAMERAS = ["still", "push", "pull"];
@@ -1354,7 +1389,7 @@ var CANVAS_ZOOM = { min: 1, max: 3 };
 var HEX_COLOUR = /^#[0-9a-fA-F]{6}$/;
 var DEFAULT_CANVAS_FRAME = { crossfade: CANVAS_CROSSFADE.default, camera: "still", fade: false, x: 0, y: 0, zoom: 1, rotate: 0, colour: null, steady: false };
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/voice-consent-step/saas/packages/composition/src/canvas-settings.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune-release/saas/packages/composition/src/canvas-settings.ts
 import { z as z8 } from "zod";
 var CANVAS_SECONDS = { min: 3, max: 8, default: 8 };
 var CANVAS_VISUAL_KEY = /^[A-Za-z0-9-]+\/[a-z0-9-]+$/;
@@ -1375,10 +1410,10 @@ var CanvasLookSchema = z8.object({
   atmosphere: z8.enum(OVERLAYS).default("none")
 }).strict().refine((v) => v.fill !== "colour" || v.fill_colour, { message: "A colour fill needs fill_colour", path: ["fill_colour"] });
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/voice-consent-step/saas/packages/video-types/src/index.ts
-import { z as z11 } from "zod";
+// ../../../../../../../../Users/prismosoft/Sites/kinetune-release/saas/packages/video-types/src/index.ts
+import { z as z12 } from "zod";
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/voice-consent-step/saas/packages/video-types/src/kit.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune-release/saas/packages/video-types/src/kit.ts
 var KIT_KINDS = ["outfit", "place", "prop"];
 var KIT_PAGES = ["voice", "cast", ...KIT_KINDS];
 var KIT_NAME_MAX = 60;
@@ -1405,7 +1440,7 @@ var SHOT_MOVES = ["push-in", "pull-out", "arc", "tilt", "dolly", "handheld", "lo
 var CHARACTER_DESCRIPTION_MIN = 10;
 var CHARACTER_DESCRIPTION_MAX = 600;
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/voice-consent-step/saas/packages/video-types/src/model-guide.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune-release/saas/packages/video-types/src/model-guide.ts
 var AA_T2V = { board: "Artificial Analysis \xB7 Text to video with audio", source: "Artificial Analysis Video Arena", url: "https://artificialanalysis.ai/video/leaderboard/text-to-video" };
 var AA_I2V = { board: "Artificial Analysis \xB7 Image to video with audio", source: "Artificial Analysis Video Arena", url: "https://artificialanalysis.ai/video/leaderboard/image-to-video" };
 var DA_MULTI = { board: "DesignArena \xB7 Multi-image to video", source: "DesignArena", url: "https://designarena.ai/leaderboard?tab=video&section=video&board=multi-to-video" };
@@ -1464,15 +1499,16 @@ var MUSIC_VIDEO_MODEL_GUIDES = {
   // 1,148 there); not on DesignArena yet. Its weaknesses are
   // Meta's own (dev.meta.ai/docs/muse-video and its video skill). Our tests (2026-12-17, vault: Research/Muse Video 2): faces, hair and
   // clothes held from the sheet where MiniMax H3 Max changed them, lips on the song; the owner found it more realistic than MiniMax.
+  // A danced duet (2026-12-23) passed his look too: dance, band and action are open.
   "muse-video-2": {
     maker: "Meta",
     released: "2026-12-16",
     aliases: ["Meta Muse Video 2", "Muse Video", "Meta Muse"],
-    bestFor: "Lifelike singing and performance videos.",
+    bestFor: "Lifelike singing, dance and performance videos.",
     strengths: ["The most lifelike faces and skin of our models", "Keeps the artist's face, hair and outfit from their character sheet", "Lips on your own song, word for word", "Takes up to 30 seconds"],
     // A minute at 720p sells for about what MiniMax H3 Max's does at 768p (1,447 and 1,464 credits on 2026-12-17), so price isn't a
     // weakness; it takes longer to make (52 s against 11 s for the same 10-second shot on fal, vault test 1).
-    weaknesses: ["Only 720p", "Slower to make than MiniMax H3 Max", "No one-take, dance, band or action videos yet"],
+    weaknesses: ["Only 720p", "Slower to make than MiniMax H3 Max"],
     benchmarks: [
       { ...AA_T2V, entry: "Muse Video 2", score: 1260, date: "2026-12-17" },
       { ...AA_I2V, entry: "Muse Video 2", score: 1185, date: "2026-12-17" },
@@ -1496,7 +1532,27 @@ var MUSIC_VIDEO_MODEL_GUIDES = {
   }
 };
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/voice-consent-step/saas/packages/video-types/src/camera.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune-release/saas/packages/video-types/src/video-reference.ts
+import { z as z9 } from "zod";
+var VIDEO_REFERENCE_PARTS = ["camera", "journey", "light", "places", "clothes"];
+var VIDEO_REFERENCE_DISTANCES = ["closest", "new-story", "same-feeling"];
+var VideoReferenceIdSchema = z9.string().regex(/^mvref_[A-Za-z0-9-]{8,80}$/, "A studied video\u2019s id (mvref_\u2026)");
+var MusicVideoReferenceSchema = z9.object({
+  id: VideoReferenceIdSchema.describe("The studied video (POST /music-video-references)"),
+  parts: z9.array(z9.enum(VIDEO_REFERENCE_PARTS)).min(1).max(VIDEO_REFERENCE_PARTS.length).transform((parts) => VIDEO_REFERENCE_PARTS.filter((p) => parts.includes(p))).default([...VIDEO_REFERENCE_PARTS]).describe("What the video keeps of it (default: all)"),
+  distance: z9.enum(VIDEO_REFERENCE_DISTANCES).default("closest").describe("How close it stays: closest (it looks and moves like it: the same types of places, outfits, light, angles and pace, with this artist and a new story), new-story (its making and feel, a plainly different story), or same-feeling (only its light and energy)"),
+  pace: z9.enum(["song", "video"]).optional().describe("Where the song is calmer or stronger than the video\u2019s own: song (default) moves and cuts at the song\u2019s energy, video keeps the video\u2019s")
+}).strict();
+var VideoReferenceRequestSchema = z9.object({
+  url: z9.string().trim().min(1).max(2e3).optional(),
+  file_url: z9.string().trim().url().max(4e3).optional(),
+  rights_confirmed: z9.boolean().optional(),
+  title: z9.string().trim().min(1).max(120).optional(),
+  credits: z9.number().int().min(0).max(1e5).optional(),
+  wait: z9.boolean().optional()
+}).strict();
+
+// ../../../../../../../../Users/prismosoft/Sites/kinetune-release/saas/packages/video-types/src/camera.ts
 var by = (h3, sd20 = h3, sd25 = sd20, magi = sd25, muse = magi) => ({ "one-take": h3, "seedance-2-0": sd20, "seedance-2-0-fast": sd20, "seedance-2-0-mini": sd20, "seedance-2-5": sd25, "magi-2": magi, "muse-video-2": muse });
 var DOC = by("documented");
 var entry = (label, name, support = DOC) => ({ label, name, support });
@@ -1617,7 +1673,7 @@ var LIGHT_QUALITIES = ["hard", "soft"];
 var LIGHT_TEMPERATURES = ["warm", "neutral", "cool", "mixed"];
 var LIGHT_INTENSITIES = ["dim", "medium", "bright"];
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/voice-consent-step/saas/packages/video-types/src/visual-styles.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune-release/saas/packages/video-types/src/visual-styles.ts
 var MUSIC_VIDEO_STYLE_IDS = [
   "natural",
   "film",
@@ -1636,11 +1692,18 @@ var MUSIC_VIDEO_STYLE_IDS = [
   "lofi",
   "painterly",
   "anime",
-  "clay"
+  "clay",
+  "felt",
+  "collage",
+  "epic-fantasy",
+  "miniature",
+  "3d-animation"
 ];
+var STAFF_VISUAL_STYLE_IDS = ["felt", "collage", "epic-fantasy", "miniature", "3d-animation"];
+var PUBLIC_VISUAL_STYLE_IDS = MUSIC_VIDEO_STYLE_IDS.filter((id3) => !STAFF_VISUAL_STYLE_IDS.includes(id3));
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/voice-consent-step/saas/packages/video-types/src/cover-art.ts
-import { z as z9 } from "zod";
+// ../../../../../../../../Users/prismosoft/Sites/kinetune-release/saas/packages/video-types/src/cover-art.ts
+import { z as z10 } from "zod";
 var COVER_STYLE_IDS = ["auto", "portrait", "snapshot", "film-still", "object", "place", "painted", "illustrated", "cartoon", "anime", "collage", "3d", "graphic", "type"];
 var COVER_VIBE_IDS = ["dark", "sad", "romantic", "aggressive", "luxury", "aesthetic", "urban", "hood", "space", "surreal", "vintage"];
 var COVER_VIBES_MAX = 2;
@@ -1676,29 +1739,29 @@ var COVER_FONTS = {
   monoton: "Monoton"
 };
 var COVER_FONT_IDS = Object.keys(COVER_FONTS);
-var CoverLookSchema = z9.object({
-  colors: z9.array(z9.string().regex(/^#[0-9a-fA-F]{6}$/)).min(1).max(3),
-  font: z9.string().min(1).max(40).refine((f) => f in COVER_FONTS, "font is one of the cover typefaces (GET /options: cover_art.fonts)")
+var CoverLookSchema = z10.object({
+  colors: z10.array(z10.string().regex(/^#[0-9a-fA-F]{6}$/)).min(1).max(3),
+  font: z10.string().min(1).max(40).refine((f) => f in COVER_FONTS, "font is one of the cover typefaces (GET /options: cover_art.fonts)")
 }).strict();
-var CoverRequestSchema = z9.object({
-  song_id: z9.string().min(1),
-  count: z9.number().int().min(COVER_COUNT.min).max(COVER_COUNT.max).default(COVER_COUNT.default),
-  style: z9.enum(COVER_STYLE_IDS).default("auto"),
-  vibes: z9.array(z9.enum(COVER_VIBE_IDS)).max(COVER_VIBES_MAX).default([]).refine((v) => new Set(v).size === v.length, "vibes repeat"),
-  artist: z9.enum(COVER_ARTIST_MODES).default("auto"),
-  idea: z9.string().trim().max(COVER_IDEA_MAX).optional(),
-  words: z9.enum(COVER_WORDS).default("none"),
+var CoverRequestSchema = z10.object({
+  song_id: z10.string().min(1),
+  count: z10.number().int().min(COVER_COUNT.min).max(COVER_COUNT.max).default(COVER_COUNT.default),
+  style: z10.enum(COVER_STYLE_IDS).default("auto"),
+  vibes: z10.array(z10.enum(COVER_VIBE_IDS)).max(COVER_VIBES_MAX).default([]).refine((v) => new Set(v).size === v.length, "vibes repeat"),
+  artist: z10.enum(COVER_ARTIST_MODES).default("auto"),
+  idea: z10.string().trim().max(COVER_IDEA_MAX).optional(),
+  words: z10.enum(COVER_WORDS).default("none"),
   /** A kept outfit from the artist's kit (kit_…, GET /songs/{id}/covers: outfits) that the artist wears on every cover of the round.
    *  Only with artist 'always'. Left out, the director designs a new look for the song (clothes, accessories, hair and make-up). */
-  outfit: z9.string().regex(/^kit_[0-9a-f-]{36}$/, "A kit outfit id (kit_\u2026)").optional(),
+  outfit: z10.string().regex(/^kit_[0-9a-f-]{36}$/, "A kit outfit id (kit_\u2026)").optional(),
   /** Overrides the artist's lettering for this round (it becomes theirs when a cover from it is used). */
   look: CoverLookSchema.optional(),
-  credits: z9.number().int().positive()
+  credits: z10.number().int().positive()
 }).strict().refine((r) => r.style !== "type" || r.words !== "none", { message: "The Type style needs words: title, or artist and title", path: ["words"] }).refine((r) => !r.outfit || r.artist === "always", { message: 'An outfit dresses the artist: choose artist "always" with it', path: ["outfit"] });
-var CoverRedrawSchema = z9.object({ cover_id: z9.string().min(1), note: z9.string().trim().min(1).max(COVER_NOTE_MAX), credits: z9.number().int().positive() }).strict();
+var CoverRedrawSchema = z10.object({ cover_id: z10.string().min(1), note: z10.string().trim().min(1).max(COVER_NOTE_MAX), credits: z10.number().int().positive() }).strict();
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/voice-consent-step/saas/packages/video-types/src/song-models.ts
-import { z as z10 } from "zod";
+// ../../../../../../../../Users/prismosoft/Sites/kinetune-release/saas/packages/video-types/src/song-models.ts
+import { z as z11 } from "zod";
 var SONG_MODEL_IDS = ["mureka-v9-5", "lyria-3-5", "eleven-music-v2-5", "minimax-music-3"];
 var DEFAULT_SONG_MODEL = "mureka-v9-5";
 var SONG_TAKES = { min: 1, max: 4 };
@@ -1706,84 +1769,84 @@ var SONG_STYLE_MAX = 600;
 var SONG_IDEA_MAX = 400;
 var SONG_TITLE_MAX = 120;
 var SONG_VOICE_GENDERS = ["female", "male", "any"];
-var SongCreationRequestSchema = z10.object({
-  artist_id: z10.string().min(1).max(120),
-  model: z10.enum(SONG_MODEL_IDS).default(DEFAULT_SONG_MODEL),
-  lyrics: z10.object({ source: z10.enum(["mine", "written", "none"]), text: z10.string().trim().max(5e3).optional() }).strict().refine((l) => l.source === "none" || Boolean(l.text), { message: "Write the lyrics, or choose none for an instrumental" }),
-  title: z10.string().trim().min(1).max(SONG_TITLE_MAX).optional(),
-  style: z10.string().trim().min(1).max(SONG_STYLE_MAX),
-  voice: z10.object({ use: z10.enum(["artist", "new"]).default("new"), gender: z10.enum(SONG_VOICE_GENDERS).default("any") }).strict().default({ use: "new", gender: "any" }),
+var SongCreationRequestSchema = z11.object({
+  artist_id: z11.string().min(1).max(120),
+  model: z11.enum(SONG_MODEL_IDS).default(DEFAULT_SONG_MODEL),
+  lyrics: z11.object({ source: z11.enum(["mine", "written", "none"]), text: z11.string().trim().max(5e3).optional() }).strict().refine((l) => l.source === "none" || Boolean(l.text), { message: "Write the lyrics, or choose none for an instrumental" }),
+  title: z11.string().trim().min(1).max(SONG_TITLE_MAX).optional(),
+  style: z11.string().trim().min(1).max(SONG_STYLE_MAX),
+  voice: z11.object({ use: z11.enum(["artist", "new"]).default("new"), gender: z11.enum(SONG_VOICE_GENDERS).default("any") }).strict().default({ use: "new", gender: "any" }),
   /** Seconds, one of the model's choices, or auto. */
-  length: z10.union([z10.literal("auto"), z10.number().int().min(30).max(300)]).default("auto"),
-  takes: z10.number().int().min(SONG_TAKES.min).max(SONG_TAKES.max).default(2)
+  length: z11.union([z11.literal("auto"), z11.number().int().min(30).max(300)]).default("auto"),
+  takes: z11.number().int().min(SONG_TAKES.min).max(SONG_TAKES.max).default(2)
 }).strict();
-var SongDraftFormSchema = z10.object({
-  model: z10.enum(SONG_MODEL_IDS).optional(),
-  lyrics_source: z10.enum(["mine", "written", "none"]).optional(),
-  idea: z10.string().max(SONG_IDEA_MAX).optional(),
-  lyrics: z10.string().max(5e3).optional(),
-  title: z10.string().max(SONG_TITLE_MAX).optional(),
-  style: z10.array(z10.string().trim().min(1).max(80)).max(12).optional(),
-  voice: z10.object({ use: z10.enum(["artist", "new"]).optional(), gender: z10.enum(SONG_VOICE_GENDERS).optional() }).strict().optional(),
-  length: z10.union([z10.literal("auto"), z10.number().int().min(30).max(300)]).optional(),
-  takes: z10.number().int().min(SONG_TAKES.min).max(SONG_TAKES.max).optional(),
-  write_id: z10.string().max(80).optional()
+var SongDraftFormSchema = z11.object({
+  model: z11.enum(SONG_MODEL_IDS).optional(),
+  lyrics_source: z11.enum(["mine", "written", "none"]).optional(),
+  idea: z11.string().max(SONG_IDEA_MAX).optional(),
+  lyrics: z11.string().max(5e3).optional(),
+  title: z11.string().max(SONG_TITLE_MAX).optional(),
+  style: z11.array(z11.string().trim().min(1).max(80)).max(12).optional(),
+  voice: z11.object({ use: z11.enum(["artist", "new"]).optional(), gender: z11.enum(SONG_VOICE_GENDERS).optional() }).strict().optional(),
+  length: z11.union([z11.literal("auto"), z11.number().int().min(30).max(300)]).optional(),
+  takes: z11.number().int().min(SONG_TAKES.min).max(SONG_TAKES.max).optional(),
+  write_id: z11.string().max(80).optional()
 }).strict();
-var SongWritePickSchema = z10.object({ style: z10.boolean().optional(), voice: z10.boolean().optional() }).strict();
+var SongWritePickSchema = z11.object({ style: z11.boolean().optional(), voice: z11.boolean().optional() }).strict();
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/voice-consent-step/saas/packages/video-types/src/index.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune-release/saas/packages/video-types/src/index.ts
 var MAX_VARIATIONS = 4;
-var variations = z11.number().int().min(1).max(MAX_VARIATIONS).default(1);
+var variations = z12.number().int().min(1).max(MAX_VARIATIONS).default(1);
 var MIN_TRIM_SECONDS = 8;
-var TrimSchema = z11.object({
-  start_seconds: z11.number().min(0),
-  end_seconds: z11.number().positive()
+var TrimSchema = z12.object({
+  start_seconds: z12.number().min(0),
+  end_seconds: z12.number().positive()
 }).strict().refine((v) => v.end_seconds > v.start_seconds, { message: "end_seconds must be greater than start_seconds" }).refine((v) => v.end_seconds - v.start_seconds >= MIN_TRIM_SECONDS - 1e-6, { message: `The trimmed section must be at least ${MIN_TRIM_SECONDS} seconds` });
-var StockIdSchema = z11.string().regex(STOCK_ITEM_ID_PATTERN, "A stock photo or video id (from search_stock)");
-var KitItemIdSchema = z11.string().regex(/^kit_[0-9a-f-]{36}$/, "A kit piece id (kit_\u2026)");
-var ClipsBackgroundRequestSchema = z11.object({
-  kind: z11.literal("clips"),
+var StockIdSchema = z12.string().regex(STOCK_ITEM_ID_PATTERN, "A stock photo or video id (from search_stock)");
+var KitItemIdSchema = z12.string().regex(/^kit_[0-9a-f-]{36}$/, "A kit piece id (kit_\u2026)");
+var ClipsBackgroundRequestSchema = z12.object({
+  kind: z12.literal("clips"),
   sources: ClipSourcesSchema,
-  density: z11.enum(CUT_DENSITIES).default("even"),
+  density: z12.enum(CUT_DENSITIES).default("even"),
   transitions: TransitionsSchema.default(() => TransitionsSchema.parse({})),
-  grade: z11.enum(GRADE_IDS).default("clean"),
-  grade_amount: z11.number().min(GRADE_AMOUNT.min).max(GRADE_AMOUNT.max).default(GRADE_AMOUNT.default),
+  grade: z12.enum(GRADE_IDS).default("clean"),
+  grade_amount: z12.number().min(GRADE_AMOUNT.min).max(GRADE_AMOUNT.max).default(GRADE_AMOUNT.default),
   effects: EffectsSchema.default([]),
-  shape: z11.enum(CLIP_SHAPES).default("both"),
-  fill: z11.enum(CLIP_FILLS).default("blur"),
-  speed: z11.number().refine((v) => CLIP_SPEEDS.includes(v), { message: `speed is one of ${CLIP_SPEEDS.join(", ")}` }).default(1)
+  shape: z12.enum(CLIP_SHAPES).default("both"),
+  fill: z12.enum(CLIP_FILLS).default("blur"),
+  speed: z12.number().refine((v) => CLIP_SPEEDS.includes(v), { message: `speed is one of ${CLIP_SPEEDS.join(", ")}` }).default(1)
 }).strict();
-var BackgroundChoiceSchema = z11.discriminatedUnion("kind", [ClipsBackgroundRequestSchema, z11.object({ kind: z11.literal("visualizer") }).strict()]);
-var EditRequestSchema = z11.object({
-  seed: z11.number().int().min(0).max(2 ** 31 - 1).optional(),
-  clips: z11.array(EditClipSchema).min(1).max(6e3).optional()
+var BackgroundChoiceSchema = z12.discriminatedUnion("kind", [ClipsBackgroundRequestSchema, z12.object({ kind: z12.literal("visualizer") }).strict()]);
+var EditRequestSchema = z12.object({
+  seed: z12.number().int().min(0).max(2 ** 31 - 1).optional(),
+  clips: z12.array(EditClipSchema).min(1).max(6e3).optional()
 }).strict();
 var UPLOAD_CONTENT_TYPES = ["audio/mpeg", "audio/wav", "audio/mp4", "image/jpeg", "image/png", "image/webp", "video/mp4", "video/quicktime", "video/webm"];
 var UPLOAD_MAX_BYTES = 300 * 1024 * 1024;
-var UploadCreateSchema = z11.object({
-  filename: z11.string().trim().min(1).max(200).regex(/^[^/\\\u0000-\u001f]+$/, "A file name, without folders"),
-  content_type: z11.enum(UPLOAD_CONTENT_TYPES),
-  size_bytes: z11.number().int().min(1).max(UPLOAD_MAX_BYTES)
+var UploadCreateSchema = z12.object({
+  filename: z12.string().trim().min(1).max(200).regex(/^[^/\\\u0000-\u001f]+$/, "A file name, without folders"),
+  content_type: z12.enum(UPLOAD_CONTENT_TYPES),
+  size_bytes: z12.number().int().min(1).max(UPLOAD_MAX_BYTES)
 }).strict();
-var LookRequestSchema = z11.object({
-  lyric_style: z11.enum(LYRIC_STYLE_IDS).optional(),
-  colours: z11.enum(COLOUR_CHOICES).optional(),
-  behind: z11.boolean().optional(),
+var LookRequestSchema = z12.object({
+  lyric_style: z12.enum(LYRIC_STYLE_IDS).optional(),
+  colours: z12.enum(COLOUR_CHOICES).optional(),
+  behind: z12.boolean().optional(),
   visual: VisualChoiceSchema.optional(),
   background: BackgroundChoiceSchema.optional()
 }).strict();
 var common = {
-  song_id: z11.string().min(1).max(120),
+  song_id: z12.string().min(1).max(120),
   variations,
-  quote_id: z11.string().uuid().optional(),
-  callback_url: z11.string().max(2e3).optional(),
-  metadata: z11.record(z11.string(), z11.unknown()).optional()
+  quote_id: z12.string().uuid().optional(),
+  callback_url: z12.string().max(2e3).optional(),
+  metadata: z12.record(z12.string(), z12.unknown()).optional()
 };
-var LyricVideoRequestSchema = z11.object({
-  type: z11.literal("lyric-video"),
+var LyricVideoRequestSchema = z12.object({
+  type: z12.literal("lyric-video"),
   ...common,
   look: LookRequestSchema.default({}),
-  aspect_ratios: z11.array(AspectRatioSchema).min(1).max(3).refine((v) => new Set(v).size === v.length, { message: "aspect_ratios must be unique" }).default(["9:16"]),
+  aspect_ratios: z12.array(AspectRatioSchema).min(1).max(3).refine((v) => new Set(v).size === v.length, { message: "aspect_ratios must be unique" }).default(["9:16"]),
   display: DisplaySchema.default(DEFAULT_DISPLAY),
   trim: TrimSchema.optional(),
   /** A clips video's Edit: its seed, or its clips as previewed. */
@@ -1801,113 +1864,113 @@ var GENERATE_STYLES = ["calm", "cinematic", "dreamy", "intense"];
 var CANVAS_GENERATE_VIDEO = ["standard", "high"];
 var GENERATE_FROM = ["song", "cover"];
 var CANVAS_MAX_STOCK_IDS = 3;
-var CanvasVisualKeySchema = z11.string().regex(CANVAS_VISUAL_KEY, "A visual key from GET /v1/options (canvas.visuals)");
-var SecondsSchema = z11.number().min(CANVAS_MIN_SECONDS).max(CANVAS_MAX_SECONDS).refine((v) => Math.abs(v * 10 - Math.round(v * 10)) < 1e-6, { message: "seconds in tenths" });
-var CanvasPictureSchema = z11.discriminatedUnion("kind", [
+var CanvasVisualKeySchema = z12.string().regex(CANVAS_VISUAL_KEY, "A visual key from GET /v1/options (canvas.visuals)");
+var SecondsSchema = z12.number().min(CANVAS_MIN_SECONDS).max(CANVAS_MAX_SECONDS).refine((v) => Math.abs(v * 10 - Math.round(v * 10)) < 1e-6, { message: "seconds in tenths" });
+var CanvasPictureSchema = z12.discriminatedUnion("kind", [
   // Clips: the sources the loop draws from (omitted: the song's own moods, by rules), and any Pexels items to bring in first.
   // How they sit and move: Drift's crossfade (s), a camera move (Cuts and Rebound), a fade through black at the loop point (Cuts), where
   // the picture sits (x, y from -1 to 1) and its zoom, a quarter turn, the fill (colour: bars in fill_colour) and a steadied copy of each clip.
-  z11.object({
-    kind: z11.literal("clips"),
+  z12.object({
+    kind: z12.literal("clips"),
     sources: ClipSourcesSchema.optional(),
-    stock_ids: z11.array(StockIdSchema).min(1).max(CANVAS_MAX_STOCK_IDS).optional(),
-    grade: z11.enum(GRADE_IDS).default("clean"),
-    grade_amount: z11.number().min(GRADE_AMOUNT.min).max(GRADE_AMOUNT.max).default(GRADE_AMOUNT.default),
-    fill: z11.enum(CANVAS_FILLS).default("blur"),
-    fill_colour: z11.string().regex(HEX_COLOUR, "A colour like #1a1a1a").optional(),
-    speed: z11.number().refine((v) => CANVAS_SPEEDS.includes(v), { message: `speed is one of ${CANVAS_SPEEDS.join(", ")}` }).default(1),
-    cut: z11.enum(CANVAS_CUT_STYLES).default("hard"),
-    crossfade: z11.number().min(CANVAS_CROSSFADE.min).max(CANVAS_CROSSFADE.max).default(CANVAS_CROSSFADE.default),
-    camera: z11.enum(CANVAS_CAMERAS).default("still"),
-    fade: z11.boolean().default(false),
-    framing: z11.object({ x: z11.number().min(-1).max(1).default(0), y: z11.number().min(-1).max(1).default(0), zoom: z11.number().min(CANVAS_ZOOM.min).max(CANVAS_ZOOM.max).default(1) }).strict().default({ x: 0, y: 0, zoom: 1 }),
-    rotate: z11.union(CANVAS_ROTATIONS.map((v) => z11.literal(v))).default(0),
-    steady: z11.boolean().default(false)
+    stock_ids: z12.array(StockIdSchema).min(1).max(CANVAS_MAX_STOCK_IDS).optional(),
+    grade: z12.enum(GRADE_IDS).default("clean"),
+    grade_amount: z12.number().min(GRADE_AMOUNT.min).max(GRADE_AMOUNT.max).default(GRADE_AMOUNT.default),
+    fill: z12.enum(CANVAS_FILLS).default("blur"),
+    fill_colour: z12.string().regex(HEX_COLOUR, "A colour like #1a1a1a").optional(),
+    speed: z12.number().refine((v) => CANVAS_SPEEDS.includes(v), { message: `speed is one of ${CANVAS_SPEEDS.join(", ")}` }).default(1),
+    cut: z12.enum(CANVAS_CUT_STYLES).default("hard"),
+    crossfade: z12.number().min(CANVAS_CROSSFADE.min).max(CANVAS_CROSSFADE.max).default(CANVAS_CROSSFADE.default),
+    camera: z12.enum(CANVAS_CAMERAS).default("still"),
+    fade: z12.boolean().default(false),
+    framing: z12.object({ x: z12.number().min(-1).max(1).default(0), y: z12.number().min(-1).max(1).default(0), zoom: z12.number().min(CANVAS_ZOOM.min).max(CANVAS_ZOOM.max).default(1) }).strict().default({ x: 0, y: 0, zoom: 1 }),
+    rotate: z12.union(CANVAS_ROTATIONS.map((v) => z12.literal(v))).default(0),
+    steady: z12.boolean().default(false)
   }).strict().refine((v) => v.fill !== "colour" || v.fill_colour, { message: "A colour fill needs fill_colour", path: ["fill_colour"] }),
   // The song's cover, moving.
-  z11.object({ kind: z11.literal("cover"), motion: z11.enum(CANVAS_STILL_MOTIONS).default("push") }).strict(),
+  z12.object({ kind: z12.literal("cover"), motion: z12.enum(CANVAS_STILL_MOTIONS).default("push") }).strict(),
   // A visualizer (GET /options canvas.visuals: calm and medium) over the cover's own colours, blurred. Omitted: one picked for the song.
-  z11.object({ kind: z11.literal("visualizer"), preset: CanvasVisualKeySchema.optional() }).strict(),
+  z12.object({ kind: z12.literal("visualizer"), preset: CanvasVisualKeySchema.optional() }).strict(),
   // One call, no editor: a picture generated for this Canvas (it also lands in the workspace's AI folder), from the song or the
   // cover's world, with the artist or a cast character, as a video made to loop or a still (video null). model: the video model it is
   // made with (GET /options video_models.canvas, one of its ids); omitted, the Canvas default. video: standard or high before models
   // were named (high: the dearest offered), kept for older callers; any non-null value means a video.
-  z11.object({
-    kind: z11.literal("generate"),
-    prompt: z11.string().trim().min(3).max(500).optional(),
-    from: z11.enum(GENERATE_FROM).default("song"),
-    with: z11.union([z11.enum(["none", "artist"]), KitItemIdSchema]).default("none"),
-    video: z11.enum(CANVAS_GENERATE_VIDEO).nullable().default("standard"),
-    model: z11.string().trim().min(1).max(160).optional(),
+  z12.object({
+    kind: z12.literal("generate"),
+    prompt: z12.string().trim().min(3).max(500).optional(),
+    from: z12.enum(GENERATE_FROM).default("song"),
+    with: z12.union([z12.enum(["none", "artist"]), KitItemIdSchema]).default("none"),
+    video: z12.enum(CANVAS_GENERATE_VIDEO).nullable().default("standard"),
+    model: z12.string().trim().min(1).max(160).optional(),
     /** How it moves and feels, as Generate's Style. */
-    style: z11.enum(GENERATE_STYLES).default("calm")
+    style: z12.enum(GENERATE_STYLES).default("calm")
   }).strict().refine((v) => !(v.model && v.video === null), { message: "A model makes a video: leave video unset, or drop model for a still", path: ["model"] })
 ]);
-var CanvasLightSchema = z11.object({ preset: CanvasVisualKeySchema }).strict();
-var CanvasRequestShape = z11.object({
-  type: z11.literal("canvas"),
+var CanvasLightSchema = z12.object({ preset: CanvasVisualKeySchema }).strict();
+var CanvasRequestShape = z12.object({
+  type: z12.literal("canvas"),
   ...common,
   picture: CanvasPictureSchema.default({ kind: "clips", grade: "clean", grade_amount: GRADE_AMOUNT.default, fill: "blur", speed: 1, cut: "hard", crossfade: CANVAS_CROSSFADE.default, camera: "still", fade: false, framing: { x: 0, y: 0, zoom: 1 }, rotate: 0, steady: false }),
-  loop: z11.enum(CANVAS_LOOPS).default("drift"),
+  loop: z12.enum(CANVAS_LOOPS).default("drift"),
   seconds: SecondsSchema.default(CANVAS_MAX_SECONDS),
   /** The clips, as the editor planned and previewed them (times from the loop's start); or the seed they are drawn with. */
   edit: EditRequestSchema.optional(),
   light: CanvasLightSchema.nullable().default(null),
-  atmosphere: z11.enum(OVERLAYS).default("none"),
+  atmosphere: z12.enum(OVERLAYS).default("none"),
   /** Effects over the whole loop (GET /options effects), up to three, each with a strength; they repeat with the loop, no seam. */
   effects: EffectsSchema.default([])
 }).strict();
-var DraftCut = z11.number().int().min(1).max(6e3);
-var VideoDraftEditShape = z11.object({
-  type: z11.enum(["lyric-video", "canvas"]).default("lyric-video"),
-  reset: z11.boolean().optional(),
-  lyric_style: z11.enum(LYRIC_STYLE_IDS).nullable().optional(),
+var DraftCut = z12.number().int().min(1).max(6e3);
+var VideoDraftEditShape = z12.object({
+  type: z12.enum(["lyric-video", "canvas"]).default("lyric-video"),
+  reset: z12.boolean().optional(),
+  lyric_style: z12.enum(LYRIC_STYLE_IDS).nullable().optional(),
   /** A lyric video's colours: "style" (its lyric style's own), "cover" (the song's cover's) or a set (get_options colours). */
-  colours: z11.enum(COLOUR_CHOICES).optional(),
-  behind: z11.boolean().nullable().optional(),
-  visual: z11.string().min(1).max(120).nullable().optional(),
+  colours: z12.enum(COLOUR_CHOICES).optional(),
+  behind: z12.boolean().nullable().optional(),
+  visual: z12.string().min(1).max(120).nullable().optional(),
   /** How strongly a lyric video's visual shows over clips (0.1–1); null: the visual's own level. */
-  visual_strength: z11.number().min(VISUAL_STRENGTH.min).max(VISUAL_STRENGTH.max).nullable().optional(),
-  picture: z11.enum(["clips", "visualizer", "cover"]).optional(),
-  sources: z11.object({ moods: z11.array(z11.string().min(1).max(80)).max(40).optional(), folders: z11.array(z11.string().min(1).max(80)).max(40).optional() }).strict().optional(),
-  density: z11.enum(CUT_DENSITIES).optional(),
-  transitions: z11.object({ style: TransitionsSchema.shape.style.unwrap().optional(), amount: z11.number().min(0).max(1).optional(), feel: z11.number().min(0).max(1).optional() }).strict().optional(),
-  grade: z11.enum(GRADE_IDS).optional(),
-  grade_amount: z11.number().min(GRADE_AMOUNT.min).max(GRADE_AMOUNT.max).optional(),
+  visual_strength: z12.number().min(VISUAL_STRENGTH.min).max(VISUAL_STRENGTH.max).nullable().optional(),
+  picture: z12.enum(["clips", "visualizer", "cover"]).optional(),
+  sources: z12.object({ moods: z12.array(z12.string().min(1).max(80)).max(40).optional(), folders: z12.array(z12.string().min(1).max(80)).max(40).optional() }).strict().optional(),
+  density: z12.enum(CUT_DENSITIES).optional(),
+  transitions: z12.object({ style: TransitionsSchema.shape.style.unwrap().optional(), amount: z12.number().min(0).max(1).optional(), feel: z12.number().min(0).max(1).optional() }).strict().optional(),
+  grade: z12.enum(GRADE_IDS).optional(),
+  grade_amount: z12.number().min(GRADE_AMOUNT.min).max(GRADE_AMOUNT.max).optional(),
   effects: EffectsSchema.optional(),
-  shape: z11.enum(CLIP_SHAPES).optional(),
-  fill: z11.enum(CANVAS_FILLS).optional(),
-  speed: z11.number().refine((v) => CANVAS_SPEEDS.includes(v), { message: `speed is one of ${CANVAS_SPEEDS.join(", ")}` }).optional(),
-  shuffle: z11.boolean().optional(),
-  seed: z11.number().int().min(0).max(2 ** 31 - 1).optional(),
-  replace: z11.array(z11.object({ cut: DraftCut, clip_id: z11.string().regex(/^clip_[0-9a-f-]{36}$/) }).strict()).max(200).optional(),
-  joins: z11.array(z11.object({
+  shape: z12.enum(CLIP_SHAPES).optional(),
+  fill: z12.enum(CANVAS_FILLS).optional(),
+  speed: z12.number().refine((v) => CANVAS_SPEEDS.includes(v), { message: `speed is one of ${CANVAS_SPEEDS.join(", ")}` }).optional(),
+  shuffle: z12.boolean().optional(),
+  seed: z12.number().int().min(0).max(2 ** 31 - 1).optional(),
+  replace: z12.array(z12.object({ cut: DraftCut, clip_id: z12.string().regex(/^clip_[0-9a-f-]{36}$/) }).strict()).max(200).optional(),
+  joins: z12.array(z12.object({
     cut: DraftCut,
-    transition: z11.enum(CLIP_ENTRANCES),
-    seconds: z11.number().min(JOIN_SECONDS.min).max(JOIN_SECONDS.max).optional(),
-    direction: z11.enum(TRANSITION_DIRECTIONS).optional(),
-    intensity: z11.number().min(0).max(1).optional()
+    transition: z12.enum(CLIP_ENTRANCES),
+    seconds: z12.number().min(JOIN_SECONDS.min).max(JOIN_SECONDS.max).optional(),
+    direction: z12.enum(TRANSITION_DIRECTIONS).optional(),
+    intensity: z12.number().min(0).max(1).optional()
   }).strict()).max(200).optional(),
-  starts: z11.array(z11.object({ cut: DraftCut, at: z11.number().min(0).max(600).nullable() }).strict()).max(200).optional(),
-  format: z11.enum(["9:16", "16:9"]).optional(),
-  trim: z11.object({ start_seconds: z11.number().min(0), end_seconds: z11.number().positive() }).strict().nullable().optional(),
+  starts: z12.array(z12.object({ cut: DraftCut, at: z12.number().min(0).max(600).nullable() }).strict()).max(200).optional(),
+  format: z12.enum(["9:16", "16:9"]).optional(),
+  trim: z12.object({ start_seconds: z12.number().min(0), end_seconds: z12.number().positive() }).strict().nullable().optional(),
   display: DisplaySchema.partial().optional(),
-  loop: z11.enum(CANVAS_LOOPS).optional(),
+  loop: z12.enum(CANVAS_LOOPS).optional(),
   seconds: SecondsSchema.optional(),
-  cut: z11.enum(CANVAS_CUT_STYLES).optional(),
-  motion: z11.enum(CANVAS_STILL_MOTIONS).optional(),
-  light: z11.string().min(1).max(120).nullable().optional(),
-  atmosphere: z11.enum(OVERLAYS).optional(),
-  frame: z11.object({
-    crossfade: z11.number().min(CANVAS_CROSSFADE.min).max(CANVAS_CROSSFADE.max).optional(),
-    camera: z11.enum(CANVAS_CAMERAS).optional(),
-    fade: z11.boolean().optional(),
-    x: z11.number().min(-1).max(1).optional(),
-    y: z11.number().min(-1).max(1).optional(),
-    zoom: z11.number().min(CANVAS_ZOOM.min).max(CANVAS_ZOOM.max).optional(),
-    rotate: z11.union(CANVAS_ROTATIONS.map((r) => z11.literal(r))).optional(),
-    colour: z11.string().regex(HEX_COLOUR).nullable().optional(),
-    steady: z11.boolean().optional()
+  cut: z12.enum(CANVAS_CUT_STYLES).optional(),
+  motion: z12.enum(CANVAS_STILL_MOTIONS).optional(),
+  light: z12.string().min(1).max(120).nullable().optional(),
+  atmosphere: z12.enum(OVERLAYS).optional(),
+  frame: z12.object({
+    crossfade: z12.number().min(CANVAS_CROSSFADE.min).max(CANVAS_CROSSFADE.max).optional(),
+    camera: z12.enum(CANVAS_CAMERAS).optional(),
+    fade: z12.boolean().optional(),
+    x: z12.number().min(-1).max(1).optional(),
+    y: z12.number().min(-1).max(1).optional(),
+    zoom: z12.number().min(CANVAS_ZOOM.min).max(CANVAS_ZOOM.max).optional(),
+    rotate: z12.union(CANVAS_ROTATIONS.map((r) => z12.literal(r))).optional(),
+    colour: z12.string().regex(HEX_COLOUR).nullable().optional(),
+    steady: z12.boolean().optional()
   }).strict().optional()
 }).strict();
 function checkVideoDraftEdit(v, ctx) {
@@ -1984,8 +2047,15 @@ var MUSIC_VIDEO_STYLES = {
   lofi: { label: "Lo-fi bedroom", description: "Warm lamps, soft focus, a small room at night." },
   painterly: { label: "Painterly", description: "Moving like a painting: brushstrokes and color fields.", needs: { ability: "stylized" } },
   anime: { label: "Anime", description: "Hand-drawn anime: clean lines, cel shading.", needs: { ability: "stylized" } },
-  clay: { label: "Clay", description: "Stop-motion clay: soft forms and handmade texture.", needs: { ability: "stylized" } }
+  clay: { label: "Clay", description: "Stop-motion clay: soft forms and handmade texture.", needs: { ability: "stylized" } },
+  felt: { label: "Felt", description: "Stitched wool characters in small handmade sets.", needs: { ability: "stylized" } },
+  collage: { label: "Collage", description: "Cut paper, torn photos and flat color, moving like a printed page.", needs: { ability: "stylized" } },
+  "epic-fantasy": { label: "Epic fantasy", description: "Castles, storms, embers and beams of light." },
+  miniature: { label: "Miniature", description: "Model sets and tiny figures filmed up close.", needs: { ability: "stylized" } },
+  "3d-animation": { label: "3D animation", description: "Rounded 3D characters, like an animated film.", needs: { ability: "stylized" } }
 };
+var VisualStyleSchema = z12.enum(MUSIC_VIDEO_STYLE_IDS, { error: `Invalid option: expected one of ${PUBLIC_VISUAL_STYLE_IDS.map((id3) => `"${id3}"`).join("|")}` }).meta({ staffValues: MUSIC_VIDEO_STYLE_IDS.filter((id3) => !PUBLIC_VISUAL_STYLE_IDS.includes(id3)) });
+var PublicVisualStyleSchema = z12.enum(PUBLIC_VISUAL_STYLE_IDS);
 var MUSIC_VIDEO_PERFORMANCES = ["sings", "plays", "over"];
 var MUSIC_VIDEO_ON_SCREEN = ["artist", "cast", "none"];
 var MUSIC_VIDEO_LIPSYNC = ["auto", "never"];
@@ -2068,8 +2138,8 @@ var MUSIC_VIDEO_MODELS = {
   // clips of 4 to 30 whole seconds (kept at 15, Meta's guide finds about 10 its sweet spot), up to 20 reference pictures (the kit stays
   // at nine) and 5 audio files. It copies a song piece as its soundtrack when the prompt's last line says so ("Copy the audio from
   // @Audio1 as is."), its lips on it, like MiniMax H3 (lips: song). Its first frame goes as a reference picture named in the prompt;
-  // it takes no last frame, so it makes cuts only. Staff only until a test passes; dance, action and one-take kinds wait on a test
-  // each (as MAGI-2).
+  // it takes no last frame, so a continuous take is chained shot by shot. Every kind and visual style: dance, band and action opened on
+  // 2026-12-23 (owner), after a danced duet held its lips, faces and contact.
   "muse-video-2": {
     label: "Muse Video 2",
     description: MUSIC_VIDEO_MODEL_GUIDES["muse-video-2"].bestFor,
@@ -2077,118 +2147,125 @@ var MUSIC_VIDEO_MODELS = {
     defaultQuality: "720p",
     formats: ["9:16", "16:9", "1:1"],
     shot: { references: 9, people: 3 },
-    ...withCatalog({ clip: { fps: 24, frames: 360, context: 0 }, keyframes: { start: true, end: false }, performances: MUSIC_VIDEO_PERFORMANCES, onScreen: ["artist", "cast", "none"], abilities: ["stylized"] })
+    ...withCatalog({ clip: { fps: 24, frames: 360, context: 0 }, keyframes: { start: true, end: false }, performances: MUSIC_VIDEO_PERFORMANCES, onScreen: ["artist", "cast", "none"], abilities: MUSIC_VIDEO_ABILITIES })
   }
 };
-var MusicVideoPlanIdSchema = z11.string().regex(/^plan_[0-9a-f-]{36}$/, "A music video plan id (plan_\u2026)");
-var CastingIdSchema = z11.string().regex(/^casting_[0-9a-f-]{36}$/, "A casting id (casting_\u2026)");
-var MusicVideoLookIdSchema = z11.string().regex(/^mvlook_[0-9a-f-]{36}$/, "A music video Look id (mvlook_\u2026)");
-var MusicVideoIdeasIdSchema = z11.string().regex(/^mvideas_[0-9a-f-]{36}$/, "A music video ideas id (mvideas_\u2026)");
+var MusicVideoPlanIdSchema = z12.string().regex(/^plan_[0-9a-f-]{36}$/, "A music video plan id (plan_\u2026)");
+var CastingIdSchema = z12.string().regex(/^casting_[0-9a-f-]{36}$/, "A casting id (casting_\u2026)");
+var MusicVideoLookIdSchema = z12.string().regex(/^mvlook_[0-9a-f-]{36}$/, "A music video Look id (mvlook_\u2026)");
+var MusicVideoIdeasIdSchema = z12.string().regex(/^mvideas_[0-9a-f-]{36}$/, "A music video ideas id (mvideas_\u2026)");
 var MUSIC_VIDEO_IDEAS = 3;
-var MusicVideoIdeaRefSchema = z11.object({ ideas_id: MusicVideoIdeasIdSchema, index: z11.number().int().min(1).max(MUSIC_VIDEO_IDEAS) }).strict();
-var MusicVideoCastSchema = z11.object({ outfit_kit: z11.string().regex(/^[a-z0-9-]{1,40}$/, "A kit outfit\u2019s handle").optional() }).strict();
+var MusicVideoIdeaRefSchema = z12.object({ ideas_id: MusicVideoIdeasIdSchema, index: z12.number().int().min(1).max(MUSIC_VIDEO_IDEAS) }).strict();
+var MusicVideoCastSchema = z12.object({ outfit_kit: z12.string().regex(/^[a-z0-9-]{1,40}$/, "A kit outfit\u2019s handle").optional() }).strict();
 var MUSIC_VIDEO_SCENE_MODES = ["invent", "stock"];
-var MusicVideoScenesSchema = z11.object({ mode: z11.enum(MUSIC_VIDEO_SCENE_MODES) }).strict();
+var MusicVideoScenesSchema = z12.object({ mode: z12.enum(MUSIC_VIDEO_SCENE_MODES) }).strict();
 var MUSIC_VIDEO_TAKES = ["cuts", "continuous"];
 var musicVideoContinues = (model) => model.keyframes.start;
-var KitHandleSchema = z11.string().regex(KIT_HANDLE, "Lowercase letters, digits and hyphens, at most 40");
-var CropRectSchema = z11.object({ x: z11.number().min(0).max(1), y: z11.number().min(0).max(1), w: z11.number().min(0.02).max(1), h: z11.number().min(0.02).max(1) }).strict().refine((c) => c.x + c.w <= 1.0001 && c.y + c.h <= 1.0001, { message: "The crop must stay inside the image" });
-var KitItemCreateSchema = z11.object({
-  kind: z11.enum(KIT_KINDS),
-  name: z11.string().trim().min(1).max(KIT_NAME_MAX),
+var KitHandleSchema = z12.string().regex(KIT_HANDLE, "Lowercase letters, digits and hyphens, at most 40");
+var CropRectSchema = z12.object({ x: z12.number().min(0).max(1), y: z12.number().min(0).max(1), w: z12.number().min(0.02).max(1), h: z12.number().min(0.02).max(1) }).strict().refine((c) => c.x + c.w <= 1.0001 && c.y + c.h <= 1.0001, { message: "The crop must stay inside the image" });
+var KitItemCreateSchema = z12.object({
+  kind: z12.enum(KIT_KINDS),
+  name: z12.string().trim().min(1).max(KIT_NAME_MAX),
   handle: KitHandleSchema.optional(),
-  description: z11.string().trim().max(KIT_DESCRIPTION_MAX).optional(),
+  description: z12.string().trim().max(KIT_DESCRIPTION_MAX).optional(),
   crop: CropRectSchema.optional()
 }).strict();
 var plainLine = (text) => text.replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2066-\u2069]+/g, " ").replace(/\s+/g, " ").trim();
-var KitDescribeSchema = z11.object({
-  owner_artist_id: z11.string().min(1).max(80),
-  kind: z11.enum(KIT_KINDS),
-  name: z11.string().transform(plainLine).pipe(z11.string().min(1).max(KIT_NAME_MAX)),
-  description: z11.string().transform(plainLine).pipe(z11.string().min(KIT_DESCRIBE_MIN, `Describe it in at least ${KIT_DESCRIBE_MIN} characters`).max(KIT_DESCRIBE_MAX)),
-  shared: z11.boolean().optional(),
-  confirm: z11.boolean().optional(),
-  credits: z11.number().int().positive().optional()
+var KitDescribeSchema = z12.object({
+  owner_artist_id: z12.string().min(1).max(80),
+  kind: z12.enum(KIT_KINDS),
+  name: z12.string().transform(plainLine).pipe(z12.string().min(1).max(KIT_NAME_MAX)),
+  description: z12.string().transform(plainLine).pipe(z12.string().min(KIT_DESCRIBE_MIN, `Describe it in at least ${KIT_DESCRIBE_MIN} characters`).max(KIT_DESCRIBE_MAX)),
+  shared: z12.boolean().optional(),
+  confirm: z12.boolean().optional(),
+  credits: z12.number().int().positive().optional()
 }).strict();
-var KitItemUpdateSchema = z11.object({
-  name: z11.string().trim().min(1).max(KIT_NAME_MAX).optional(),
+var KitItemUpdateSchema = z12.object({
+  name: z12.string().trim().min(1).max(KIT_NAME_MAX).optional(),
   handle: KitHandleSchema.optional(),
-  description: z11.string().trim().max(KIT_DESCRIPTION_MAX).nullable().optional(),
+  description: z12.string().trim().max(KIT_DESCRIPTION_MAX).nullable().optional(),
   crop: CropRectSchema.optional(),
   /** A character only: it shows an AI-made person (looks like no real person) or a real one. */
-  ai_made: z11.boolean().optional(),
+  ai_made: z12.boolean().optional(),
   /** Offered to every other artist's studio too (true), or only its own artist's (false). */
-  shared: z11.boolean().optional(),
+  shared: z12.boolean().optional(),
   /** Another angle of a place, waiting (pending): keep it in the kit. Leaving it out is deleting it. */
-  kept: z11.literal(true).optional()
+  kept: z12.literal(true).optional()
 }).strict().refine((v) => Object.keys(v).length > 0, { message: "Nothing to change" });
-var MusicVideoPersonSchema = z11.object({ character: KitHandleSchema, does: z11.string().trim().min(1).max(300).optional(), outfit: KitHandleSchema.optional() }).strict();
+var MusicVideoPersonSchema = z12.object({ character: KitHandleSchema, does: z12.string().trim().min(1).max(300).optional(), outfit: KitHandleSchema.optional() }).strict();
 var MUSIC_VIDEO_CAST_MODES = ["exact", "director"];
 var castModeOf = (brief) => brief.cast_mode ?? "director";
 var CASTING_MAX_PEOPLE = 3;
-var CastingPersonSchema = z11.object({
-  name: z11.string().trim().min(1).max(30),
-  role: z11.string().trim().min(1).max(80),
-  does: z11.string().trim().min(1).max(300),
-  description: z11.string().trim().min(CHARACTER_DESCRIPTION_MIN).max(CHARACTER_DESCRIPTION_MAX),
-  shots: z11.number().int().min(1).max(200)
+var CastingPersonSchema = z12.object({
+  name: z12.string().trim().min(1).max(30),
+  role: z12.string().trim().min(1).max(80),
+  does: z12.string().trim().min(1).max(300),
+  description: z12.string().trim().min(CHARACTER_DESCRIPTION_MIN).max(CHARACTER_DESCRIPTION_MAX),
+  shots: z12.number().int().min(1).max(200)
 }).strict();
-var CastingDrawSchema = z11.object({
-  credits: z11.number().int().min(0),
-  people: z11.array(z11.object({
-    index: z11.number().int().min(1).max(CASTING_MAX_PEOPLE),
-    name: z11.string().trim().min(1).max(30).optional(),
-    description: z11.string().trim().min(CHARACTER_DESCRIPTION_MIN).max(CHARACTER_DESCRIPTION_MAX).optional(),
+var CastingDrawSchema = z12.object({
+  credits: z12.number().int().min(0),
+  people: z12.array(z12.object({
+    index: z12.number().int().min(1).max(CASTING_MAX_PEOPLE),
+    name: z12.string().trim().min(1).max(30).optional(),
+    description: z12.string().trim().min(CHARACTER_DESCRIPTION_MIN).max(CHARACTER_DESCRIPTION_MAX).optional(),
     character: KitHandleSchema.optional()
-  }).strict()).max(CASTING_MAX_PEOPLE).refine((list) => new Set(list.map((p) => p.index)).size === list.length, { message: "Each person once" })
+  }).strict()).max(CASTING_MAX_PEOPLE).refine((list2) => new Set(list2.map((p) => p.index)).size === list2.length, { message: "Each person once" })
 }).strict();
 var ONE_TAKE_KIND_SUNSET = "2027-06-16";
-var MusicVideoCategorySchema = z11.union([
-  z11.enum(MUSIC_VIDEO_CATEGORY_IDS),
-  z11.literal("oner").meta({ deprecated: true, "x-sunset": ONE_TAKE_KIND_SUNSET }).describe(`Deprecated: send performance (or any kind) with takes continuous. oner is made as a performance in one continuous take; it stops working on ${ONE_TAKE_KIND_SUNSET}.`).transform(() => "performance")
+var MusicVideoCategorySchema = z12.union([
+  z12.enum(MUSIC_VIDEO_CATEGORY_IDS),
+  z12.literal("oner").meta({ deprecated: true, "x-sunset": ONE_TAKE_KIND_SUNSET }).describe(`Deprecated: send performance (or any kind) with takes continuous. oner is made as a performance in one continuous take; it stops working on ${ONE_TAKE_KIND_SUNSET}.`).transform(() => "performance")
 ]);
 var MUSIC_VIDEO_EXTEND_SIDES = ["before", "after"];
-var MusicVideoExtendsSchema = z11.object({
-  video_id: z11.uuid().describe("The delivered music video of this song it goes on from (a merged one: all of it)"),
-  side: z11.enum(MUSIC_VIDEO_EXTEND_SIDES).default("after").describe("after: what happens next, from where the video ends; before: what led to it, up to where it starts")
+var MusicVideoExtendsSchema = z12.object({
+  video_id: z12.uuid().describe("The delivered music video of this song it goes on from (a merged one: all of it)"),
+  side: z12.enum(MUSIC_VIDEO_EXTEND_SIDES).default("after").describe("after: what happens next, from where the video ends; before: what led to it, up to where it starts")
 }).strict();
 var musicVideoBrief = {
-  model: z11.enum(MUSIC_VIDEO_MODEL_IDS).default(DEFAULT_MUSIC_VIDEO_MODEL),
+  model: z12.enum(MUSIC_VIDEO_MODEL_IDS).default(DEFAULT_MUSIC_VIDEO_MODEL),
   category: MusicVideoCategorySchema.default("performance"),
-  style: z11.enum(MUSIC_VIDEO_STYLE_IDS).optional(),
+  style: VisualStyleSchema.optional(),
   aspect_ratio: AspectRatioSchema.default("9:16"),
   trim: TrimSchema.optional(),
-  direction: z11.string().trim().max(2e3).optional(),
+  direction: z12.string().trim().max(2e3).optional(),
   // Who is on screen: a performer (artist: the song's artist or the brief's performer, kept from their character), a cast the director
   // describes, or no one. Omitted: the kind's (a story with a cast, a mood video with no one, else the performer). Only what the model
   // makes (MUSIC_VIDEO_MODELS[].onScreen).
-  on_screen: z11.enum(MUSIC_VIDEO_ON_SCREEN).optional(),
+  on_screen: z12.enum(MUSIC_VIDEO_ON_SCREEN).optional(),
   // Who performs when someone does (on screen: artist): any character of the workspace (an artist's or the cast), sung or played to
   // camera. Omitted: the song's artist's.
   performer: KitItemIdSchema.optional(),
   cast: MusicVideoCastSchema.optional(),
   // The people besides the performer (one entry a character, in the shots' room for people), each with what they do if the artist
   // says; the director decides the rest. direction may mention them too.
-  people: z11.array(MusicVideoPersonSchema).max(8).refine((list) => new Set(list.map((p) => p.character)).size === list.length, { message: "Each person once" }).optional(),
+  people: z12.array(MusicVideoPersonSchema).max(8).refine((list2) => new Set(list2.map((p) => p.character)).size === list2.length, { message: "Each person once" }).optional(),
   // Who else may be on screen: only the people given (exact), or the director may cast more (director; omitted: director).
-  cast_mode: z11.enum(MUSIC_VIDEO_CAST_MODES).optional(),
+  cast_mode: z12.enum(MUSIC_VIDEO_CAST_MODES).optional(),
   scenes: MusicVideoScenesSchema.default({ mode: "invent" }),
   // How the shots meet: cuts (between lines, like an edit; no pictures), or continuous takes, where the director carries a
   // shot on into the next through one picture drawn for the join (priced per picture).
-  takes: z11.enum(MUSIC_VIDEO_TAKES).default("cuts"),
+  takes: z12.enum(MUSIC_VIDEO_TAKES).default("cuts"),
   // Whether the artist sings on camera: the director decides, or never (the song plays over every shot).
-  lipsync: z11.enum(MUSIC_VIDEO_LIPSYNC).default("auto"),
+  lipsync: z12.enum(MUSIC_VIDEO_LIPSYNC).default("auto"),
   // A music video Look (made public by someone, or the workspace's own) whose direction, places and props the video follows.
   look_id: MusicVideoLookIdSchema.optional(),
   // Only what the kit's pictures show: no other place, prop, person or lighting change (kitOnlyOf). Omitted: on when the brief
   // mentions a kit piece.
-  kit_only: z11.boolean().optional(),
+  kit_only: z12.boolean().optional(),
   // One of the song's music video ideas (POST /music-video-ideas) the director builds the video on: its title, story, look and who is
   // in it, under the person's own direction.
   idea: MusicVideoIdeaRefSchema.optional(),
   // Extend (docs/features/30-extend-music-video.md): the next (after) or previous (before) chapter of a delivered music video of the
   // same song, which it touches. Its model, format, style, people and look are that video's, whatever is sent; its section, direction and
   // idea are its own.
+  // A studied YouTube video it follows (video-reference.ts): how it is filmed, cut, lit and built up, never its people, scenes or words.
+  // In place of a Look (look_id), never with one, and never on an Extend (which keeps its own video's look).
+  reference: MusicVideoReferenceSchema.optional(),
+  // Fast cuts on the beat (docs/features/31-youtube-video-references.md): in its fastest part one move is filmed in 2 to 4 places with the
+  // same framing, and the edit swaps them on the song's beat. Omitted: only when the video it follows cuts that fast. Never in a
+  // continuous take, which has no cuts.
+  fast_cuts: z12.boolean().optional(),
   extends: MusicVideoExtendsSchema.optional().describe("Makes this the next or previous part of a delivered music video: its model, format, kind, style, people, cast, edit and quality are that video's, whatever is sent, and trim must touch it (left out: the song on that side)")
 };
 var MUSIC_VIDEO_BRIEF_FIELDS = Object.keys(musicVideoBrief);
@@ -2207,32 +2284,40 @@ var fitsModel = (value, ctx) => {
   else if (on !== "artist" && value.cast) issue("cast", "The performer isn\u2019t in this video: leave cast out");
   if (on !== "artist" && value.performer) issue("performer", `Nobody performs in a video ${on === "cast" ? "with a cast (mention its characters in direction)" : "with no one on screen"}: leave performer out`);
   if (value.takes === "continuous" && !musicVideoContinues(model)) issue("takes", `${model.label} makes no continuous take`);
+  if (value.fast_cuts && value.takes === "continuous") issue("fast_cuts", "A continuous take has no cuts: leave one out");
   if (value.people?.length && on === "none") issue("people", "Nobody is on screen in this video: leave people out, or put a cast on screen");
   if (value.cast_mode === "exact" && on === "cast" && !value.people?.length) issue("people", "Pick the people in it, or let the director cast (cast_mode director)");
+  if (value.reference && value.extends) issue("reference", "An extension is made like the video it goes on from: leave the reference out");
+  if (value.reference && value.look_id) issue("reference", "Follow a video or a Look, not both: leave one out");
   if (value.lipsync === "never" && MUSIC_VIDEO_CATEGORIES[value.category].needs?.sings) issue("lipsync", `A ${MUSIC_VIDEO_CATEGORIES[value.category].label} video is sung on camera: choose another kind, or let the director decide`);
 };
-var MusicVideoPlanRequestSchema = z11.object({
+var MusicVideoPlanRequestSchema = z12.object({
   song_id: common.song_id,
   ...musicVideoBrief,
   // Required where a shot list is written (POST /music-video-plans); the brief alone is read without it elsewhere.
-  credits: z11.number().int().min(0).max(1e5).optional(),
-  revise: z11.object({ plan_id: MusicVideoPlanIdSchema, note: z11.string().trim().min(1).max(1e3) }).strict().optional(),
+  credits: z12.number().int().min(0).max(1e5).optional(),
+  revise: z12.object({ plan_id: MusicVideoPlanIdSchema, note: z12.string().trim().min(1).max(1e3) }).strict().optional(),
   // false: answer at once (202) with the shot list being written, read shot by shot at GET /music-video-plan-writes/{id} until it
   // is ready (its plan_id); true (default): wait for the shot list, a minute or more.
-  wait: z11.boolean().optional()
+  wait: z12.boolean().optional()
 }).strict().superRefine(fitsModel);
 var { idea: _idea, ...ideasBrief } = musicVideoBrief;
-var MusicVideoIdeasRequestSchema = z11.object({
+var MusicVideoIdeasRequestSchema = z12.object({
   song_id: common.song_id,
   ...ideasBrief,
-  count: z11.number().int().min(1).max(MUSIC_VIDEO_IDEAS).default(1),
-  credits: z11.number().int().min(0).max(1e5).optional(),
-  wait: z11.boolean().optional()
+  count: z12.number().int().min(1).max(MUSIC_VIDEO_IDEAS).default(1),
+  credits: z12.number().int().min(0).max(1e5).optional(),
+  wait: z12.boolean().optional()
 }).strict().superRefine(fitsModel);
-var MusicVideoCastingRequestSchema = z11.object({ song_id: common.song_id, ...musicVideoBrief }).strict().superRefine(fitsModel);
-var VideoOutroSchema = z11.object({ display: OutroDisplaySchema, kind: z11.enum(["director", "release-card"]).optional() }).strict();
-var MusicVideoRequestSchema = z11.object({
-  type: z11.literal("music-video"),
+var MusicVideoCastingRequestSchema = z12.object({
+  song_id: common.song_id,
+  ...musicVideoBrief,
+  /** What suggesting the cast costs, as POST /music-video-castings/quote says it: nothing is charged at another price. */
+  credits: z12.number().int().min(0).max(1e5).optional()
+}).strict().superRefine(fitsModel);
+var VideoOutroSchema = z12.object({ display: OutroDisplaySchema, kind: z12.enum(["director", "release-card"]).optional() }).strict();
+var MusicVideoRequestSchema = z12.object({
+  type: z12.literal("music-video"),
   ...common,
   ...musicVideoBrief,
   plan_id: MusicVideoPlanIdSchema.optional(),
@@ -2242,19 +2327,19 @@ var MusicVideoRequestSchema = z11.object({
   // How sharp it is made; not part of the plan (the treatment and shots are the same in every quality).
   // Omitted: the model's default quality (MUSIC_VIDEO_MODELS[].defaultQuality), filled in below, so a parsed request always has one:
   // optional when parsed, typed as always there.
-  quality: z11.enum(MUSIC_VIDEO_QUALITY_IDS).optional(),
+  quality: z12.enum(MUSIC_VIDEO_QUALITY_IDS).optional(),
   // An outro after the video's last shot (on its last frame, held, the song playing on): a card with the cover, title, artist and
   // streaming badges (as display shows them), designed by the director, or the release card (kind "release-card": the artist's lyric
   // style's colours and type, the card their lyric videos end on). Omitted: none. Free with the video; not part of the plan.
   outro: VideoOutroSchema.optional(),
   // Finishing a delivered music video again (its kept, un-outro'd master), only its outro changed: no shot is made, no plan.
-  refinish: z11.object({ video_id: z11.string().uuid() }).strict().optional(),
+  refinish: z12.object({ video_id: z12.string().uuid() }).strict().optional(),
   // The final render of a music video edited in the editor (PUT /videos/{id}/edit): video_id is any of its versions (or a merged project's
   // id, POST /music-video-merges), cut the edit to make (left out: the one saved). No shot is made; it costs its render.
-  edit: z11.object({ video_id: z11.string().uuid(), cut: FilmEditSchema.optional() }).strict().optional(),
+  edit: z12.object({ video_id: z12.string().uuid(), cut: FilmEditSchema.optional() }).strict().optional(),
   // A test of a plan before the whole video: only its test shots (the chorus's first, about 20 seconds), at TEST_QUALITY whatever
   // quality is sent, with the plan's seeds and pictures. An ordinary video marked as a test: never revised, no outro.
-  test: z11.boolean().optional()
+  test: z12.boolean().optional()
 }).strict().overwrite((value) => ({ ...value, quality: value.quality ?? MUSIC_VIDEO_MODELS[value.model].defaultQuality })).superRefine(fitsModel).superRefine((value, ctx) => {
   const model = MUSIC_VIDEO_MODELS[value.model];
   if (value.quality && !model.qualities.includes(value.quality)) ctx.addIssue({ code: "custom", path: ["quality"], message: `${model.label} is made in ${model.qualities.map((q) => MUSIC_VIDEO_QUALITIES[q].label).join(", ")}` });
@@ -2277,41 +2362,41 @@ var MOTION_VIDEO_KIND_LABELS = {
 };
 var MOTION_VIDEO_KIND_ON_SCREEN = { mood: "nobody", places: "nobody", fashion: "artist", "artist-world": "artist" };
 var MOTION_VIDEO_CAST_MAX = 3;
-var MotionCastPersonSchema = z11.object({
-  who: z11.string().trim().min(1).max(60),
-  look: z11.string().trim().min(10).max(240).optional(),
+var MotionCastPersonSchema = z12.object({
+  who: z12.string().trim().min(1).max(60),
+  look: z12.string().trim().min(10).max(240).optional(),
   character: KitHandleSchema.optional()
 }).strict();
 var MOTION_VIDEO_LENGTH_BOUNDS = { min: MIN_TRIM_SECONDS, max: 600 };
-var MotionVideoPlanIdSchema = z11.string().regex(/^mplan_[0-9a-f-]{36}$/, "A motion video plan id (mplan_\u2026)");
+var MotionVideoPlanIdSchema = z12.string().regex(/^mplan_[0-9a-f-]{36}$/, "A motion video plan id (mplan_\u2026)");
 var MOTION_VIDEO_IDEAS = 3;
-var MusicVideoEditSaveSchema = z11.object({
+var MusicVideoEditSaveSchema = z12.object({
   edit: FilmEditSchema,
-  at: z11.string().datetime({ offset: true }).nullish(),
-  takes: z11.array(z11.string().uuid()).max(200).optional()
+  at: z12.string().datetime({ offset: true }).nullish(),
+  takes: z12.array(z12.string().uuid()).max(200).optional()
 }).strict();
-var MusicVideoMergeSchema = z11.object({ video_ids: z11.array(z11.string().uuid()).min(2).max(8) }).strict();
+var MusicVideoMergeSchema = z12.object({ video_ids: z12.array(z12.string().uuid()).min(2).max(8) }).strict();
 var motionVideoBrief = {
-  direction: z11.string().trim().max(2e3).optional(),
-  kind: z11.enum(MOTION_VIDEO_KINDS).optional(),
-  style: z11.enum(MUSIC_VIDEO_STYLE_IDS).optional(),
+  direction: z12.string().trim().max(2e3).optional(),
+  kind: z12.enum(MOTION_VIDEO_KINDS).optional(),
+  style: PublicVisualStyleSchema.optional(),
   trim: TrimSchema.optional(),
   aspect_ratio: AspectRatioSchema.default("16:9"),
   /** Exactly who every idea casts besides the artist (none: nobody else). Left out, the director casts the song's story itself. */
-  cast: z11.array(MotionCastPersonSchema).max(MOTION_VIDEO_CAST_MAX).optional(),
+  cast: z12.array(MotionCastPersonSchema).max(MOTION_VIDEO_CAST_MAX).optional(),
   /** The artist on screen in every idea (their character sheet), or in none. Left out, the director decides idea by idea. */
-  artist_on_screen: z11.boolean().optional(),
+  artist_on_screen: z12.boolean().optional(),
   /** The release card it ends on once drawn, as a music video's outro (free; the editor changes it). Left out: none. */
   outro: VideoOutroSchema.optional()
 };
 var MOTION_VIDEO_BRIEF_FIELDS = Object.keys(motionVideoBrief);
-var MotionVideoPlanRequestSchema = z11.object({
+var MotionVideoPlanRequestSchema = z12.object({
   song_id: common.song_id,
   ...motionVideoBrief,
-  count: z11.number().int().min(1).max(MOTION_VIDEO_IDEAS).default(1),
-  credits: z11.number().int().min(0).max(1e5).optional(),
-  revise: z11.object({ plan_id: MotionVideoPlanIdSchema, note: z11.string().trim().min(1).max(1e3).optional() }).strict().optional(),
-  wait: z11.boolean().optional()
+  count: z12.number().int().min(1).max(MOTION_VIDEO_IDEAS).default(1),
+  credits: z12.number().int().min(0).max(1e5).optional(),
+  revise: z12.object({ plan_id: MotionVideoPlanIdSchema, note: z12.string().trim().min(1).max(1e3).optional() }).strict().optional(),
+  wait: z12.boolean().optional()
 }).strict().superRefine((value, ctx) => {
   if (value.trim && value.trim.end_seconds - value.trim.start_seconds > MOTION_VIDEO_LENGTH_BOUNDS.max + 1e-6)
     ctx.addIssue({ code: "custom", path: ["trim"], message: `A motion video is at most ${MOTION_VIDEO_LENGTH_BOUNDS.max / 60} minutes: pick a shorter section` });
@@ -2332,41 +2417,41 @@ function motionCastIssues(value, ctx, at) {
     if (own && (onScreen ? own !== onScreen : own === "nobody" ? someone : value.artist_on_screen === false)) ctx.addIssue({ code: "custom", path: [...at, "kind"], message: own === "nobody" ? `A ${MOTION_VIDEO_KIND_LABELS[value.kind].label} video puts nobody on screen: leave the cast empty and the artist off, or pick another kind` : `A ${MOTION_VIDEO_KIND_LABELS[value.kind].label} video stars the artist: set artist_on_screen true, or pick another kind` });
   }
 }
-var MotionVideoScoreRequestSchema = z11.object({
-  idea: z11.number().int().min(1).max(MOTION_VIDEO_IDEAS),
+var MotionVideoScoreRequestSchema = z12.object({
+  idea: z12.number().int().min(1).max(MOTION_VIDEO_IDEAS),
   aspect_ratio: AspectRatioSchema.optional(),
-  credits: z11.number().int().min(0).max(1e5).optional(),
-  wait: z11.boolean().optional()
+  credits: z12.number().int().min(0).max(1e5).optional(),
+  wait: z12.boolean().optional()
 }).strict();
 var MOTION_SHOT_NOTE_MAX = 300;
-var MotionShotReviseRequestSchema = z11.object({
-  note: z11.string().trim().min(1).max(MOTION_SHOT_NOTE_MAX),
-  credits: z11.number().int().min(0).max(1e5).optional(),
-  wait: z11.boolean().optional(),
+var MotionShotReviseRequestSchema = z12.object({
+  note: z12.string().trim().min(1).max(MOTION_SHOT_NOTE_MAX),
+  credits: z12.number().int().min(0).max(1e5).optional(),
+  wait: z12.boolean().optional(),
   /** note says what a new picture shows, for this shot: added to a Storyboard (drawn with it), drawn now in a draft (new_picture_credits). */
-  new_picture: z11.boolean().optional()
+  new_picture: z12.boolean().optional()
 }).strict();
 var MOTION_BOARD_NOTE_MAX = 1e3;
-var MotionVideoBoardRequestSchema = MotionVideoScoreRequestSchema.extend({ note: z11.string().trim().min(1).max(MOTION_BOARD_NOTE_MAX).optional() }).strict();
-var MotionCastingRequestSchema = z11.object({ idea: z11.number().int().min(1).max(MOTION_VIDEO_IDEAS) }).strict();
-var MotionVideoDrawRequestSchema = z11.object({
+var MotionVideoBoardRequestSchema = MotionVideoScoreRequestSchema.extend({ note: z12.string().trim().min(1).max(MOTION_BOARD_NOTE_MAX).optional() }).strict();
+var MotionCastingRequestSchema = z12.object({ idea: z12.number().int().min(1).max(MOTION_VIDEO_IDEAS) }).strict();
+var MotionVideoDrawRequestSchema = z12.object({
   /** The format its pictures are drawn in, when it changed since the ideas were written. */
   aspect_ratio: AspectRatioSchema.optional(),
-  credits: z11.number().int().min(0).max(1e5).optional(),
-  wait: z11.boolean().optional()
+  credits: z12.number().int().min(0).max(1e5).optional(),
+  wait: z12.boolean().optional()
 }).strict();
-var MotionPictureIdSchema = z11.string().regex(/^[pk][1-9]\d{0,2}$/, "A picture id of the plan: p1\u2026, k1\u2026 (pictures[].id)");
-var MotionEditRequestSchema = z11.object({
-  shots: z11.array(z11.record(z11.string(), z11.unknown())).min(1).max(400),
-  look: z11.record(z11.string(), z11.unknown()),
-  lyrics: z11.record(z11.string(), z11.unknown()).nullable().optional(),
+var MotionPictureIdSchema = z12.string().regex(/^[pk][1-9]\d{0,2}$/, "A picture id of the plan: p1\u2026, k1\u2026 (pictures[].id)");
+var MotionEditRequestSchema = z12.object({
+  shots: z12.array(z12.record(z12.string(), z12.unknown())).min(1).max(400),
+  look: z12.record(z12.string(), z12.unknown()),
+  lyrics: z12.record(z12.string(), z12.unknown()).nullable().optional(),
   /** The release card; null: none. Left out: as it is. */
   card: ReleaseCardSchema.nullable().optional(),
-  at: z11.string().datetime().optional()
+  at: z12.string().datetime().optional()
 }).strict();
-var MotionShotPictureRequestSchema = z11.object({ picture: MotionPictureIdSchema }).strict();
-var MotionIdeaRefSchema = z11.object({ plan_id: MotionVideoPlanIdSchema, index: z11.number().int().min(1).max(MOTION_VIDEO_IDEAS) }).strict();
-var MotionAutoBriefSchema = z11.object({
+var MotionShotPictureRequestSchema = z12.object({ picture: MotionPictureIdSchema }).strict();
+var MotionIdeaRefSchema = z12.object({ plan_id: MotionVideoPlanIdSchema, index: z12.number().int().min(1).max(MOTION_VIDEO_IDEAS) }).strict();
+var MotionAutoBriefSchema = z12.object({
   direction: motionVideoBrief.direction,
   kind: motionVideoBrief.kind,
   style: motionVideoBrief.style,
@@ -2375,15 +2460,15 @@ var MotionAutoBriefSchema = z11.object({
   outro: motionVideoBrief.outro,
   idea: MotionIdeaRefSchema.optional()
 }).strict();
-var MotionVideoRequestSchema = z11.object({
-  type: z11.literal("motion-video"),
+var MotionVideoRequestSchema = z12.object({
+  type: z12.literal("motion-video"),
   ...common,
   plan_id: MotionVideoPlanIdSchema.optional(),
   brief: MotionAutoBriefSchema.optional(),
   /** With a brief: stop at the draft (its storyboard written, its pictures drawn), free to watch and change, its render ordered later
    *  with its plan_id. The video then ends as drafted, with no files. */
-  draft_first: z11.boolean().optional(),
-  aspect_ratios: z11.array(AspectRatioSchema).min(1).max(3).refine((v) => new Set(v).size === v.length, { message: "aspect_ratios must be unique" }).optional(),
+  draft_first: z12.boolean().optional(),
+  aspect_ratios: z12.array(AspectRatioSchema).min(1).max(3).refine((v) => new Set(v).size === v.length, { message: "aspect_ratios must be unique" }).optional(),
   trim: TrimSchema.optional()
 }).strict().superRefine((value, ctx) => {
   if (value.variations > 1) ctx.addIssue({ code: "custom", path: ["variations"], message: "A motion video renders its plan\u2019s score: one video per order" });
@@ -2395,9 +2480,9 @@ var MotionVideoRequestSchema = z11.object({
   if (value.trim && value.trim.end_seconds - value.trim.start_seconds > MOTION_VIDEO_LENGTH_BOUNDS.max + 1e-6)
     ctx.addIssue({ code: "custom", path: ["trim"], message: `A motion video is at most ${MOTION_VIDEO_LENGTH_BOUNDS.max / 60} minutes: pick a shorter section` });
 });
-var VideoRequestSchema = z11.discriminatedUnion("type", [LyricVideoRequestSchema, CanvasRequestSchema, MusicVideoRequestSchema, MotionVideoRequestSchema]);
+var VideoRequestSchema = z12.discriminatedUnion("type", [LyricVideoRequestSchema, CanvasRequestSchema, MusicVideoRequestSchema, MotionVideoRequestSchema]);
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/voice-consent-step/saas/packages/api-spec/src/community.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune-release/saas/packages/api-spec/src/community.ts
 var IDEA_AREAS = ["lyric-video", "music-video", "canvas", "songs", "cover-art", "artist-page", "clips", "showcase", "everything"];
 var AREAS = {
   "lyric-video": { label: "Lyric video", plural: "Lyric videos" },
@@ -2417,14 +2502,14 @@ var SHOWCASE_TYPE_NAMES = {
   "motion-video": { label: "Motion video", plural: "Motion videos" }
 };
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/voice-consent-step/saas/packages/api-spec/src/song-brief.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune-release/saas/packages/api-spec/src/song-brief.ts
 var SONG_BRIEF_LIMITS = { theme: 400, tone: 80, story: 1200, setting: 300, section: 60, feeling: 240, sections: 40 };
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/voice-consent-step/saas/packages/api-spec/src/index.ts
-import { z as z13 } from "zod";
+// ../../../../../../../../Users/prismosoft/Sites/kinetune-release/saas/packages/api-spec/src/index.ts
+import { z as z14 } from "zod";
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/voice-consent-step/saas/packages/api-spec/src/artist-pages.ts
-import { z as z12 } from "zod";
+// ../../../../../../../../Users/prismosoft/Sites/kinetune-release/saas/packages/api-spec/src/artist-pages.ts
+import { z as z13 } from "zod";
 var seg = (re) => (url) => url.pathname.match(re)?.[1] ?? null;
 var PLATFORMS = [
   { id: "apple_music", name: "Apple Music", category: "listen", icon: "applemusic", color: "#FA243C", hosts: ["music.apple.com", "itunes.apple.com"], externalId: seg(/\/artist\/(?:[^/]+\/)?(\d+)/) },
@@ -2473,26 +2558,26 @@ var PLATFORMS = [
 var BY_ID = new Map(PLATFORMS.map((p) => [p.id, p]));
 var LINK_URL_MAX = 2e3;
 var LINK_SOURCES = ["apple", "discovered", "manual"];
-var ArtistLinkSchema = z12.object({
-  id: z12.string(),
-  platform: z12.string().describe("The service: apple_music, spotify, instagram, tiktok, youtube, website, \u2026 (a new service keeps its own id)"),
-  platform_name: z12.string(),
-  category: z12.enum(["listen", "social", "video", "live", "info", "store", "other"]),
-  url: z12.string(),
-  external_id: z12.string().nullable(),
-  title: z12.string().nullable().describe("A title the artist gave it, shown instead of the service name"),
-  source: z12.enum(LINK_SOURCES).describe("apple: from the Apple Music connection; discovered: found automatically; manual: added by the artist"),
-  confirmed: z12.boolean().describe("The artist said this profile is theirs"),
-  state: z12.enum(["shown", "hidden"]).describe("hidden: kept but not on the page"),
-  position: z12.number().int(),
-  discovered_at: z12.string().nullable(),
-  updated_at: z12.string()
+var ArtistLinkSchema = z13.object({
+  id: z13.string(),
+  platform: z13.string().describe("The service: apple_music, spotify, instagram, tiktok, youtube, website, \u2026 (a new service keeps its own id)"),
+  platform_name: z13.string(),
+  category: z13.enum(["listen", "social", "video", "live", "info", "store", "other"]),
+  url: z13.string(),
+  external_id: z13.string().nullable(),
+  title: z13.string().nullable().describe("A title the artist gave it, shown instead of the service name"),
+  source: z13.enum(LINK_SOURCES).describe("apple: from the Apple Music connection; discovered: found automatically; manual: added by the artist"),
+  confirmed: z13.boolean().describe("The artist said this profile is theirs"),
+  state: z13.enum(["shown", "hidden"]).describe("hidden: kept but not on the page"),
+  position: z13.number().int(),
+  discovered_at: z13.string().nullable(),
+  updated_at: z13.string()
 });
 var DISCOVERY_STATES = ["idle", "running", "found", "not_found", "failed"];
-var ArtistDiscoverySchema = z12.object({
-  state: z12.enum(DISCOVERY_STATES).describe("running: looking now; found: profiles were found (new ones unconfirmed); not_found: none yet (looked again on its own); failed: the search stopped and can run again"),
-  at: z12.string().nullable(),
-  new_links: z12.number().int().describe("Found links not confirmed yet")
+var ArtistDiscoverySchema = z13.object({
+  state: z13.enum(DISCOVERY_STATES).describe("running: looking now; found: profiles were found (new ones unconfirmed); not_found: none yet (looked again on its own); failed: the search stopped and can run again"),
+  at: z13.string().nullable(),
+  new_links: z13.number().int().describe("Found links not confirmed yet")
 });
 var RESERVED_WORDS = [
   "admin",
@@ -2589,54 +2674,54 @@ var PAGE_THEMES = ["stage", "paper", "neon", "studio"];
 var PAGE_FONTS = ["anton", "fraunces", "unbounded", "bebas", "archivo", "playfair"];
 var PAGE_BUTTONS = ["solid", "outline", "pill"];
 var PAGE_LAYOUTS = ["column", "split"];
-var hex3 = z12.string().regex(/^#[0-9a-f]{6}$/i, "A colour like #f0a845");
-var id = z12.string().min(1).max(80);
-var sectionBase = { id: z12.string().min(1).max(40), visible: z12.boolean().default(true), title: z12.string().trim().max(60).nullable().default(null) };
-var PageSectionSchema = z12.discriminatedUnion("type", [
-  z12.object({
+var hex3 = z13.string().regex(/^#[0-9a-f]{6}$/i, "A colour like #f0a845");
+var id = z13.string().min(1).max(80);
+var sectionBase = { id: z13.string().min(1).max(40), visible: z13.boolean().default(true), title: z13.string().trim().max(60).nullable().default(null) };
+var PageSectionSchema = z13.discriminatedUnion("type", [
+  z13.object({
     ...sectionBase,
-    type: z12.literal("out_now"),
-    release: z12.enum(["newest", "pinned"]).default("newest"),
+    type: z13.literal("out_now"),
+    release: z13.enum(["newest", "pinned"]).default("newest"),
     pinned_release_id: id.nullable().default(null).describe("A catalog release id (collection) when release is pinned"),
-    plays: z12.enum(["video", "cover"]).default("video"),
+    plays: z13.enum(["video", "cover"]).default("video"),
     video_id: id.nullable().default(null).describe("The Kinetune video that plays; null picks the newest finished one of that song"),
-    buttons: z12.array(z12.string().max(40)).max(6).default(["spotify", "apple_music", "youtube_music"]).describe("Platform ids of the listen buttons under it")
+    buttons: z13.array(z13.string().max(40)).max(6).default(["spotify", "apple_music", "youtube_music"]).describe("Platform ids of the listen buttons under it")
   }),
-  z12.object({ ...sectionBase, type: z12.literal("listen"), platforms: z12.array(z12.string().max(40)).max(20).default([]).describe("Platform ids in order; empty shows every shown listen link"), style: z12.enum(["buttons", "icons"]).default("buttons") }),
-  z12.object({ ...sectionBase, type: z12.literal("videos"), items: z12.array(z12.discriminatedUnion("kind", [
-    z12.object({ kind: z12.literal("kinetune"), video_id: id }),
-    z12.object({ kind: z12.literal("embed"), url: z12.string().max(LINK_URL_MAX) })
-  ])).max(24).default([]), layout: z12.enum(["row", "grid", "one"]).default("row") }),
-  z12.object({ ...sectionBase, type: z12.literal("releases"), mode: z12.enum(["all", "picked"]).default("all"), picked: z12.array(id).max(60).default([]), hidden: z12.array(id).max(200).default([]), count: z12.union([z12.literal(4), z12.literal(8), z12.literal(0)]).default(8).describe("How many to show; 0 shows all") }),
-  z12.object({ ...sectionBase, type: z12.literal("links"), links: z12.array(id).max(30).default([]).describe("Ids of the artist's links, in order"), big: id.nullable().default(null).describe("The one link drawn big") }),
-  z12.object({ ...sectionBase, type: z12.literal("about"), text: z12.string().max(4e3).default("") })
+  z13.object({ ...sectionBase, type: z13.literal("listen"), platforms: z13.array(z13.string().max(40)).max(20).default([]).describe("Platform ids in order; empty shows every shown listen link"), style: z13.enum(["buttons", "icons"]).default("buttons") }),
+  z13.object({ ...sectionBase, type: z13.literal("videos"), items: z13.array(z13.discriminatedUnion("kind", [
+    z13.object({ kind: z13.literal("kinetune"), video_id: id }),
+    z13.object({ kind: z13.literal("embed"), url: z13.string().max(LINK_URL_MAX) })
+  ])).max(24).default([]), layout: z13.enum(["row", "grid", "one"]).default("row") }),
+  z13.object({ ...sectionBase, type: z13.literal("releases"), mode: z13.enum(["all", "picked"]).default("all"), picked: z13.array(id).max(60).default([]), hidden: z13.array(id).max(200).default([]), count: z13.union([z13.literal(4), z13.literal(8), z13.literal(0)]).default(8).describe("How many to show; 0 shows all") }),
+  z13.object({ ...sectionBase, type: z13.literal("links"), links: z13.array(id).max(30).default([]).describe("Ids of the artist's links, in order"), big: id.nullable().default(null).describe("The one link drawn big") }),
+  z13.object({ ...sectionBase, type: z13.literal("about"), text: z13.string().max(4e3).default("") })
 ]);
-var PageDocSchema = z12.object({
-  theme: z12.enum(PAGE_THEMES).default("stage"),
+var PageDocSchema = z13.object({
+  theme: z13.enum(PAGE_THEMES).default("stage"),
   accent: hex3.nullable().default(null).describe("null uses the theme's accent"),
-  background: z12.discriminatedUnion("kind", [z12.object({ kind: z12.literal("color"), color: hex3 }), z12.object({ kind: z12.literal("photo") })]).nullable().default(null),
-  font: z12.enum(PAGE_FONTS).nullable().default(null),
-  buttons: z12.enum(PAGE_BUTTONS).nullable().default(null),
-  layout: z12.enum(PAGE_LAYOUTS).nullable().default(null),
-  name: z12.string().trim().min(1).max(80).nullable().default(null).describe("The name shown; null uses the artist's name"),
-  photo: z12.discriminatedUnion("source", [z12.object({ source: z12.literal("picture") }), z12.object({ source: z12.literal("upload"), key: z12.string().max(300) }), z12.object({ source: z12.literal("video"), video_id: id, seconds: z12.number().min(0).max(3600) })]).default({ source: "picture" }),
-  genres: z12.array(z12.string().trim().min(1).max(40)).max(5).default([]),
-  place: z12.string().trim().max(60).default(""),
-  social: z12.array(id).max(8).default([]).describe("Ids of the links shown as icons under the name; empty shows the shown social links"),
-  sections: z12.array(PageSectionSchema).max(20),
-  tracking: z12.object({
-    ga4: z12.string().regex(/^G-[A-Z0-9]{4,12}$/, "A Google Analytics 4 measurement ID like G-ABC123XYZ").nullable().default(null),
-    meta_pixel: z12.string().regex(/^\d{8,20}$/, "A Meta Pixel ID (digits)").nullable().default(null),
-    tiktok_pixel: z12.string().regex(/^[A-Z0-9]{10,30}$/, "A TikTok Pixel ID").nullable().default(null)
+  background: z13.discriminatedUnion("kind", [z13.object({ kind: z13.literal("color"), color: hex3 }), z13.object({ kind: z13.literal("photo") })]).nullable().default(null),
+  font: z13.enum(PAGE_FONTS).nullable().default(null),
+  buttons: z13.enum(PAGE_BUTTONS).nullable().default(null),
+  layout: z13.enum(PAGE_LAYOUTS).nullable().default(null),
+  name: z13.string().trim().min(1).max(80).nullable().default(null).describe("The name shown; null uses the artist's name"),
+  photo: z13.discriminatedUnion("source", [z13.object({ source: z13.literal("picture") }), z13.object({ source: z13.literal("upload"), key: z13.string().max(300) }), z13.object({ source: z13.literal("video"), video_id: id, seconds: z13.number().min(0).max(3600) })]).default({ source: "picture" }),
+  genres: z13.array(z13.string().trim().min(1).max(40)).max(5).default([]),
+  place: z13.string().trim().max(60).default(""),
+  social: z13.array(id).max(8).default([]).describe("Ids of the links shown as icons under the name; empty shows the shown social links"),
+  sections: z13.array(PageSectionSchema).max(20),
+  tracking: z13.object({
+    ga4: z13.string().regex(/^G-[A-Z0-9]{4,12}$/, "A Google Analytics 4 measurement ID like G-ABC123XYZ").nullable().default(null),
+    meta_pixel: z13.string().regex(/^\d{8,20}$/, "A Meta Pixel ID (digits)").nullable().default(null),
+    tiktok_pixel: z13.string().regex(/^[A-Z0-9]{10,30}$/, "A TikTok Pixel ID").nullable().default(null)
   }).default({ ga4: null, meta_pixel: null, tiktok_pixel: null }).describe("The artist's own tracking IDs (plans only); pixels load after the fan accepts")
 });
-var PageDocPatchSchema = z12.object(Object.fromEntries(Object.entries(PageDocSchema.shape).map(([key, schema]) => [key, (schema instanceof z12.ZodDefault ? schema.unwrap() : schema).optional()])));
+var PageDocPatchSchema = z13.object(Object.fromEntries(Object.entries(PageDocSchema.shape).map(([key, schema]) => [key, (schema instanceof z13.ZodDefault ? schema.unwrap() : schema).optional()])));
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/voice-consent-step/saas/packages/api-spec/src/versioning.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune-release/saas/packages/api-spec/src/versioning.ts
 var API_VERSION = 1;
 var deprecationNote = (d) => `Deprecated since ${d.since}${d.use ? `; replaced by ${d.use}` : ""}. It stops working on ${d.sunset}.`;
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/voice-consent-step/saas/packages/api-spec/src/queue.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune-release/saas/packages/api-spec/src/queue.ts
 var minutes = (seconds) => Math.max(1, Math.round(seconds / 60));
 function queueLabel(queue) {
   if (queue.reason === "plan_limit") return queue.position && queue.position > 1 ? `#${queue.position} in line` : "Next in line";
@@ -2644,11 +2729,11 @@ function queueLabel(queue) {
   return queue.estimated_wait_seconds != null ? `Machines busy \xB7 about ${minutes(queue.estimated_wait_seconds)} min` : "Machines busy";
 }
 
-// ../../../../../../../../Users/prismosoft/Sites/kinetune/.claude/worktrees/voice-consent-step/saas/packages/api-spec/src/index.ts
+// ../../../../../../../../Users/prismosoft/Sites/kinetune-release/saas/packages/api-spec/src/index.ts
 var SCOPES = ["videos:read", "videos:write", "music:read", "music:write", "library:read", "library:write", "organizations:read", "organizations:write"];
 var SCOPE_DESCRIPTIONS = {
   "videos:read": "See videos, quotes and your credit balance",
-  "videos:write": "Quote, create, cancel, retry and delete videos (spends credits)",
+  "videos:write": "Quote, create, retry and delete videos (spends credits)",
   "music:read": "See artists, their characters, and songs",
   "music:write": "Add, rename and archive artists and songs, upload songs and make characters",
   "library:read": "See your clips and drafts",
@@ -2656,65 +2741,69 @@ var SCOPE_DESCRIPTIONS = {
   "organizations:read": "See the workspaces you belong to",
   "organizations:write": "Create workspaces you own, and rename or switch the type of one you own or run"
 };
+var staffOnly = (field) => field.meta({ ...field.meta(), staffOnly: true });
 var ARTIST_LINK_KINDS = ["apple_music", "spotify", "youtube", "instagram", "tiktok", "website"];
-var id2 = (what) => z13.string().min(1).max(120).describe(`The ${what} id`);
+var id2 = (what) => z14.string().min(1).max(120).describe(`The ${what} id`);
 var songId = id2("song");
 var artistId = id2("artist");
 var videoId = id2("video");
-var IDEA_ID = z13.string().regex(/^idea_[A-Za-z0-9]{1,40}$/).describe("The idea id (idea_\u2026)");
+var IDEA_ID = z14.string().regex(/^idea_[A-Za-z0-9]{1,40}$/).describe("The idea id (idea_\u2026)");
 var search = (q) => ({
-  q: z13.string().max(100).optional().describe(q),
-  limit: z13.number().int().min(1).max(100).optional().describe("Results per page, 1-100 (default 50)"),
-  offset: z13.number().int().min(0).optional().describe("How many results to skip")
+  q: z14.string().max(100).optional().describe(q),
+  limit: z14.number().int().min(1).max(100).optional().describe("Results per page, 1-100 (default 50)"),
+  offset: z14.number().int().min(0).optional().describe("How many results to skip")
 });
-var httpsUrl = (what) => z13.string().url().max(2e3).describe(`A public https URL of ${what} (a file on your computer: the file_url of an upload)`);
-var UploadSchema = z13.looseObject({
-  upload_url: z13.string().describe("Where the file's bytes go, by PUT with the headers below, within the hour"),
-  method: z13.literal("PUT"),
-  headers: z13.record(z13.string(), z13.string()).describe("The headers the PUT needs (content-type); content-length must be size_bytes"),
-  file_url: z13.string().describe("Once the file is sent: taken by a *_url field (audio_url, cover_art_url, file_url, photo_urls, image_url) for a day"),
-  upload_expires_at: z13.string(),
-  file_expires_at: z13.string(),
-  uploads_per_day: z13.number().int()
+var httpsUrl = (what) => z14.string().url().max(2e3).describe(`A public https URL of ${what} (a file on your computer: the file_url of an upload)`);
+var UploadSchema = z14.looseObject({
+  upload_url: z14.string().describe("Where the file's bytes go, by PUT with the headers below, within the hour"),
+  method: z14.literal("PUT"),
+  headers: z14.record(z14.string(), z14.string()).describe("The headers the PUT needs (content-type); content-length must be size_bytes"),
+  file_url: z14.string().describe("Once the file is sent: taken by a *_url field (audio_url, cover_art_url, file_url, photo_urls, image_url) for a day"),
+  upload_expires_at: z14.string(),
+  file_expires_at: z14.string(),
+  uploads_per_day: z14.number().int()
 });
 var REFERRAL_STATUSES = ["signed_up", "held", "review", "credited", "voided"];
-var ReferralsSchema = z13.looseObject({
-  enabled: z13.boolean().describe("Whether the program runs now (false: it is paused and nothing is credited)"),
-  code: z13.string().describe("The person's invite code (a friend can type it in the app)"),
-  link: z13.string().describe("Their invite link to share"),
-  workspace: z13.object({ id: z13.string(), name: z13.string(), here: z13.boolean().describe("true: the workspace these credentials act for") }).describe("The workspace their rewards go to"),
-  terms: z13.object({
-    friend_credits: z13.number().int().describe("What a friend gets when their first plan starts"),
-    inviter_credits: z13.number().int().describe("What the person gets for each such friend, after the hold"),
-    hold_days: z13.number().int().describe("Days the person's reward waits after the friend's first payment"),
-    monthly_cap: z13.number().int().describe("Friends rewarded a month, at most")
+var ReferralsSchema = z14.looseObject({
+  enabled: z14.boolean().describe("Whether the program runs now (false: it is paused and nothing is credited)"),
+  code: z14.string().describe("The person's invite code (a friend can type it in the app)"),
+  link: z14.string().describe("Their invite link to share"),
+  workspace: z14.object({ id: z14.string(), name: z14.string(), here: z14.boolean().describe("true: the workspace these credentials act for") }).describe("The workspace their rewards go to"),
+  terms: z14.object({
+    friend_credits: z14.number().int().describe("What a friend gets when their first plan starts"),
+    inviter_credits: z14.number().int().describe("What the person gets for each such friend, after the hold"),
+    hold_days: z14.number().int().describe("Days the person's reward waits after the friend's first payment"),
+    monthly_cap: z14.number().int().describe("Friends rewarded a month, at most")
   }),
-  month: z13.object({ credited: z13.number().int(), held: z13.number().int(), open: z13.number().int().describe("Rewards left this month"), resets_on: z13.string().describe("When the month starts again (a UTC date)") }).describe("This UTC month"),
-  totals: z13.object({ earned_credits: z13.number().int(), held_credits: z13.number().int(), joined: z13.number().int().describe("Friends who signed up") }),
-  friends: z13.array(z13.object({
-    id: z13.string(),
-    name: z13.string().describe("First name and last initial"),
-    initials: z13.string(),
-    joined_at: z13.string(),
-    plan: z13.string().nullable(),
-    status: z13.enum(REFERRAL_STATUSES).describe("signed_up: no plan yet; held: their plan started and the reward waits out the hold; review: past the month's cap, Kinetune checks it; credited: the reward is in; voided: not counted (refunded, or not a new customer)"),
-    days_left: z13.number().int().nullable().describe("Days left in the hold (held only)")
+  month: z14.object({ credited: z14.number().int(), held: z14.number().int(), open: z14.number().int().describe("Rewards left this month"), resets_on: z14.string().describe("When the month starts again (a UTC date)") }).describe("This UTC month"),
+  totals: z14.object({ earned_credits: z14.number().int(), held_credits: z14.number().int(), joined: z14.number().int().describe("Friends who signed up") }),
+  friends: z14.array(z14.object({
+    id: z14.string(),
+    name: z14.string().describe("First name and last initial"),
+    initials: z14.string(),
+    joined_at: z14.string(),
+    plan: z14.string().nullable(),
+    status: z14.enum(REFERRAL_STATUSES).describe("signed_up: no plan yet; held: their plan started and the reward waits out the hold; review: past the month's cap, Kinetune checks it; credited: the reward is in; voided: not counted (refunded, or not a new customer)"),
+    days_left: z14.number().int().nullable().describe("Days left in the hold (held only)")
   })).describe("Newest first, up to 100")
 });
-var SongBriefSchema = z13.looseObject({
-  status: z13.enum(["writing", "ready"]).describe("writing: being written (the fields are null until ready)"),
-  theme: z13.string().nullable().describe("What the song is about, in a sentence"),
-  tone: z13.string().nullable().describe("Its register, in a few words"),
-  story: z13.string().nullable().describe("The story or situation under the words (null for a mood piece)"),
-  mood_arc: z13.array(z13.object({ section: z13.string(), feeling: z13.string() })).describe("How the feeling moves through it, section by section"),
-  setting: z13.string().nullable().describe("An era, a place or a scene it evokes (null when none)"),
-  edited: z13.boolean().describe("The user corrected it: directors read their version, and nothing replaces it until the brief is rewritten"),
-  updated_at: z13.string().nullable()
+var SongBriefSchema = z14.looseObject({
+  status: z14.enum(["writing", "ready"]).describe("writing: being written (the fields are null until ready)"),
+  theme: z14.string().nullable().describe("What the song is about, in a sentence"),
+  tone: z14.string().nullable().describe("Its register, in a few words"),
+  story: z14.string().nullable().describe("The story or situation under the words (null for a mood piece)"),
+  mood_arc: z14.array(z14.object({ section: z14.string(), feeling: z14.string() })).describe("How the feeling moves through it, section by section"),
+  setting: z14.string().nullable().describe("An era, a place or a scene it evokes (null when none)"),
+  edited: z14.boolean().describe("The user corrected it: directors read their version, and nothing replaces it until the brief is rewritten"),
+  updated_at: z14.string().nullable(),
+  rewrite_credits: z14.number().int().optional().describe("What writing it again from the song costs now (rewrite_song_brief)")
 });
 var LYRICS = "The song\u2019s lyrics as text: plain (Suno-style [Verse]/[Chorus] tags and (x2) marks are fine), or the contents of an SRT, WebVTT or LRC file. Every word is still timed from the audio: your text fixes misheard words and sets where lines break in videos, and its section tags set the song\u2019s sections (a chorus sung once is still a chorus). A part sung again (a chorus) can be written once; lyrics that don\u2019t match what\u2019s sung, or cover only part of it, are refused";
 var KIT_ABOUT = "The kit is what a music video is made from besides the artist\u2019s character: outfits, places and props. Each is in one artist\u2019s kit (owner_artist_id, a project in a Creator workspace; an outfit\u2019s is its artist_id) and serves their songs; shared true offers it to every other artist\u2019s songs too (owner_name says whose it is). Each has a name and an @handle unique in the workspace; a music video brief (direction) that mentions @handle uses that piece exactly as it is, and the director designs the rest.";
 var NEEDS_PLAN = "Needs an active plan (402 plan_required without one; the account's plan.active) and room in its storage (402 storage_full when it would not fit; the account's storage).";
-var PICTURE_CROP = z13.object({ x: z13.number().min(0).max(1), y: z13.number().min(0).max(1), size: z13.number().min(0.1).max(1) }).optional();
+var SONG_LIMIT = "A plan takes a number of new songs a month, uploaded and imported alike (the account's limits.songs: monthly, added, left, resets_at; null is unlimited): one more answers 402 plan_required with song_limit. Songs made with AI, and songs whose analysis failed, don't count.";
+var PRICE_AGREED = z14.number().int().min(0).max(1e5).optional().describe("The price the user agreed to. Left out, nothing is done: 400 with the price (price.credits); another price, 409 with the current one; without enough credits, 402");
+var PICTURE_CROP = z14.object({ x: z14.number().min(0).max(1), y: z14.number().min(0).max(1), size: z14.number().min(0.1).max(1) }).optional();
 var IMAGE_FALLBACK = "image_url is the picture uploaded for it (null without one); while it has none, image_fallback is the cover of its newest song still there that has one (song_id, preview_url 640 px and thumbnail_url 160 px WebP), to show in its place, or null without such a song. It is read-only, never saved as the picture, and follows the newest song (a new song or an archived one changes it).";
 var COVER_SIZES = "cover_art.url is the cover at up to 1536 px (JPEG; width and height describe it), preview_url a 640 px and thumbnail_url a 160 px WebP; cover_art is null for a song without cover art (it is optional). Image links are signed for 7 days and stay the same all day, so they can be cached.";
 var { type: _lyricType, quote_id: _lyricQuote, ...lyricShape } = LyricVideoRequestSchema.shape;
@@ -2724,10 +2813,10 @@ var { type: _motionType, quote_id: _motionQuote, ...motionShape } = MotionVideoR
 var CAST_DESCRIPTION = "The performer in it, kept from their character: what they wear, outfit_kit (a kit outfit's @handle, without the @, worn in every shot they are in); left out, the director picks. Only when the performer is on screen";
 var PERFORMER = "Only in a Creator workspace (its projects have no character of their own): who performs (sings to camera lip-synced, or plays), a character in the song's project's kit or one another project shared (its id, kit_\u2026). Anywhere else the song's artist performs, from their character, without it. Only when someone performs (on_screen artist: every kind but cast-story, mood and places).";
 var ON_SCREEN_DESCRIPTION = "Who is on screen: artist (the song's artist, from their character; in a Creator workspace the character performer names), cast (people the director casts and describes; the artist needn't appear) or none (places, light and objects). Omitted: the kind's (cast-story a cast, mood and places no one, else the artist). Only what the model makes: the options list on_screen per model (cast and none are offered once a model is tested with them). Without the artist no character is needed and there are no outfits; continuous takes join on the cast and the place";
-var QUOTE_ID = z13.string().uuid().describe("The quote_id from the matching quote: the request must be identical");
-var METADATA = z13.record(z13.string(), z13.unknown()).optional().describe("Your own JSON (an order id, for example): kept with the video and returned in its request. Quote and create with the same value");
-var CALLBACK = z13.string().max(2e3).optional().describe("An https URL to POST the finished video to (signed; see Callbacks). Quote and create with the same value");
-var lyricInput = z13.object({
+var QUOTE_ID = z14.string().uuid().describe("The quote_id from the matching quote: the request must be identical");
+var METADATA = z14.record(z14.string(), z14.unknown()).optional().describe("Your own JSON (an order id, for example): kept with the video and returned in its request. Quote and create with the same value");
+var CALLBACK = z14.string().max(2e3).optional().describe("An https URL to POST the finished video to (signed; see Callbacks). Quote and create with the same value");
+var lyricInput = z14.object({
   ...lyricShape,
   song_id: songId,
   callback_url: CALLBACK,
@@ -2742,17 +2831,17 @@ var lyricInput = z13.object({
 var LIP_SYNC_SUNSET = "2027-06-21";
 var legacy = (schema, use) => schema.optional().meta({ deprecated: true, "x-sunset": CANVAS_LEGACY_SUNSET }).describe(`Deprecated: use ${use}. Stops working on ${CANVAS_LEGACY_SUNSET}.`);
 var CANVAS_LEGACY_INPUT = {
-  source: legacy(z13.enum(["ai-video", "ai-image", "stock-photo", "stock-video"]), "picture (generate for ai-video and ai-image, clips for stock)"),
-  quality: legacy(z13.enum(["standard", "high"]), "picture.video"),
-  resolution: legacy(z13.enum(["720p", "1080p"]), "nothing (a Canvas is always 1080 \xD7 1920)"),
-  style: legacy(z13.enum(["cinematic", "dreamy", "abstract", "surreal", "retro", "minimal", "dark", "vibrant", "nature", "urban"]), "picture.prompt, or a clips picture's grade"),
-  direction: legacy(z13.string().max(2e3), "picture.prompt"),
-  inspiration: legacy(z13.enum(["cover", "song"]), "picture.from"),
-  feature_artist: legacy(z13.enum(["auto", "always", "never"]), "picture.with"),
+  source: legacy(z14.enum(["ai-video", "ai-image", "stock-photo", "stock-video"]), "picture (generate for ai-video and ai-image, clips for stock)"),
+  quality: legacy(z14.enum(["standard", "high"]), "picture.video"),
+  resolution: legacy(z14.enum(["720p", "1080p"]), "nothing (a Canvas is always 1080 \xD7 1920)"),
+  style: legacy(z14.enum(["cinematic", "dreamy", "abstract", "surreal", "retro", "minimal", "dark", "vibrant", "nature", "urban"]), "picture.prompt, or a clips picture's grade"),
+  direction: legacy(z14.string().max(2e3), "picture.prompt"),
+  inspiration: legacy(z14.enum(["cover", "song"]), "picture.from"),
+  feature_artist: legacy(z14.enum(["auto", "always", "never"]), "picture.with"),
   performer: legacy(KitItemIdSchema, "picture.with"),
   stock_id: legacy(StockIdSchema, "picture.stock_ids")
 };
-var canvasInput = z13.object({
+var canvasInput = z14.object({
   ...canvasShape,
   song_id: songId,
   callback_url: CALLBACK,
@@ -2773,8 +2862,10 @@ var LIPSYNC = '"auto" (default: the director has the artist sing the important l
 var KIT_ONLY = "Only what the kit's pictures show: no place, prop, person or lighting change beyond them (every shot in one of the kit's places, lit as in its picture; only the props and the people the brief names). Omitted: on when the brief mentions a kit piece by @handle (an outfit, a place or a prop), off otherwise; false lets the director add to the kit";
 var CAST_MODE = `Who else may be on screen besides the performer and people: "director" (default when left out: the director may cast up to 3 more, each drawn as a character sheet only from an agreed casting) or "exact" (only who was picked; the song's other people are carried by the scene, an empty chair or a coat left out, never shown). Nobody appears on screen without a character sheet; with nobody cast, crowds and dancers are faceless. A cast-story video with "exact" needs people`;
 var CASTING_ID = `Ordered without a plan: a casting agreed in full. Its people still proposed are drawn inside the order (the quote's "New cast" line, at the character sheet price each; only those drawn are charged), kept in the song artist's kit as AI-made and added to people. Not with plan_id or cast_mode exact`;
+var REFERENCE = `Optional: a studied YouTube video to follow ({"id":"mvref_\u2026"}, from study_reference_video or list_reference_videos): the new video resembles it (its types of places, outfits, light, colours, angles, pace and movement) with this song's own artist, people and story. parts: what it keeps (camera, journey, light, places, clothes; default all). distance: closest (default), new-story or same-feeling. pace: whose energy leads the cutting speed and movement where they differ (get_reference_video song_against): the song (default) or video. What the person asks for always wins over it. Not with extends or look_id`;
+var FAST_CUTS = "true: fast cuts on the beat. In the video's fastest part one move is filmed once in each of 2 to 4 places with the same framing, and the edit swaps the places on the song's beat; the quote counts the extra takes before anything is made. Left out: only when the video it follows cuts that fast. Not in a continuous take. Sung on screen, only on a model that keeps the real song";
 var IDEA_REF = `Optional: one of the song's music video ideas to build it on ({"ideas_id":"mvideas_\u2026","index":1}, from list_music_video_ideas or write_music_video_ideas): the director writes its storyboard from that idea (its title, story, look and who is in it) under the person's direction. What a new brief leaves out is then what the idea was written for (its kind, style, format, section, direction, people), not the defaults; one that sends model, category and aspect_ratio is taken as sent. A deleted idea answers 400 (a rewrite of a storyboard written from it keeps it)`;
-var musicVideoInput = z13.object({
+var musicVideoInput = z14.object({
   ...musicShape,
   song_id: songId.describe("The song; its artist performs the video and needs their character, unless performer names another character"),
   callback_url: CALLBACK,
@@ -2800,11 +2891,13 @@ var musicVideoInput = z13.object({
   quality: musicShape.quality.describe("The resolution it is made at: one of the qualities the options list for the model (left out, the model's default_quality: 768p for MiniMax H3 Max, 720p for Seedance; a sharper one is the same video for more credits); not part of the plan, so a plan is made in any quality. The options list each model's qualities with about how long each takes; credits.music_video.models has a minute by model and quality"),
   variations: musicShape.variations.describe("1\u20134 different music videos"),
   outro: musicShape.outro.describe(`Optional: end on a release card after the last shot, the song playing on under it (the delivered video is up to 5 seconds longer; the director designs it for the video, or kind "release-card": the artist's lyric style's colours and type, the card their lyric videos end on). display: title, artist, cover, badges (true/false) and optional cover_scale, text_scale, artist_scale, spacing_scale. Free with the video`),
+  reference: staffOnly(musicShape.reference.describe(REFERENCE)),
+  fast_cuts: staffOnly(musicShape.fast_cuts.describe(FAST_CUTS)),
   refinish: musicShape.refinish.describe("Finish a delivered music video again with another outro, or none (with song_id, refinish.video_id and outro or none; one variation): no shot is made again (its kept shots are joined again under the song), only setup and delivery are charged. Needs the video's revisable_until ahead"),
   edit: musicShape.edit.describe("Make the video edited with edit_music_video (with song_id and edit.video_id, any of its versions; one variation, nothing else): a new version from the saved edit, or from edit.cut when sent (the same shape as edit). No shot is made again and the song never moves. Each edited version costs its render, by length and quality; quote it like any video. The release card is in the edit, so leave outro out. Needs the video's editable_until ahead"),
   test: musicShape.test.describe("With plan_id: test the plan before the whole video. Only its test shots are made (the first chorus, else the sung section with the most lead words; whole shots, about 20 seconds at most), at the model's lowest quality (480p for most, 720p for Muse Video 2) whatever quality is sent, with the plan's seeds and pictures, for a fraction of the price. The quote and the video say which shots and seconds (test). It is an ordinary video marked as a test: no outro, one variation, never revised. The whole video is then ordered from the same plan_id without test")
 });
-var musicVideoPlanInput = z13.object({
+var musicVideoPlanInput = z14.object({
   ...MusicVideoPlanRequestSchema.shape,
   song_id: songId.describe("The song; its artist performs the video and needs their character, unless performer names another character"),
   model: musicShape.model.describe("The music video model: one-take (MiniMax H3 Max), seedance-2-0, seedance-2-0-fast, seedance-2-0-mini, seedance-2-5, magi-2 or muse-video-2. Left out: the kind's recommended_model (get_options music_video.categories[].recommended_model, the first of the kind's list Kinetune's admins set) when category is sent, else music_video.default_model (the first of music_video.models, which come in their order); a plan made from keeps its own. The options list the models offered with the categories, styles, formats, takes and length each makes, and guide: what each is best for, its strengths, weaknesses and public benchmark scores; each kind has a recommended_model (music_video.categories)"),
@@ -2823,41 +2916,43 @@ var musicVideoPlanInput = z13.object({
   cast: musicShape.cast.describe(CAST_DESCRIPTION),
   cast_mode: musicShape.cast_mode.describe(CAST_MODE),
   idea: musicShape.idea.describe(IDEA_REF),
-  credits: z13.number().int().min(0).max(1e5).describe("The price agreed to: price.credits of the song's music video drafts (a rewrite costs the same). A different price answers 409 with the current one (price); without enough credits, 402. Held while it is written, charged once it is saved, nothing when it fails"),
+  reference: staffOnly(musicShape.reference.describe(REFERENCE)),
+  fast_cuts: staffOnly(musicShape.fast_cuts.describe(FAST_CUTS)),
+  credits: z14.number().int().min(0).max(1e5).describe("The price agreed to: price.credits of the song's music video drafts (a rewrite costs the same). A different price answers 409 with the current one (price); without enough credits, 402. Held while it is written, charged once it is saved, nothing when it fails"),
   revise: MusicVideoPlanRequestSchema.shape.revise.describe(`Rewrite an earlier plan of this song: {"plan_id":"plan_\u2026","note":"what to change"} (the next draft). It keeps that plan's brief (model, format, style, direction, people, section\u2026): song_id and revise alone are enough, or with only the brief fields that change`),
   wait: MusicVideoPlanRequestSchema.shape.wait.describe("true (default): answer with the storyboard once written (a minute or more). false: answer at once (202) with the storyboard being written (id, status writing); it shows its shots as they are written, until status is ready (plan_id) or failed (error). Asking again for the same brief while it is written returns the same one")
 });
 var { idea: _ideaRef, revise: _ideasRevise, ...ideasBriefShape } = musicVideoPlanInput.shape;
 var ideasId = MusicVideoIdeasIdSchema.describe("The ideas written together (mvideas_\u2026): ideas_id in the song's ideas");
-var musicVideoIdeasInput = z13.object({
+var musicVideoIdeasInput = z14.object({
   ...ideasBriefShape,
   credits: MusicVideoIdeasRequestSchema.shape.credits.describe("The price the user agreed to for that count: list_music_video_ideas price.counts (price.credits for one idea). Left out, 400 with the price; a different price answers 409 with the current one; without enough credits, 402. Held while they are written, charged once written, nothing when it fails"),
   count: MusicVideoIdeasRequestSchema.shape.count.describe(`How many ideas to write: 1 (the default) to ${MUSIC_VIDEO_IDEAS}. Each is different from the others and from every idea already written for the song (list_music_video_ideas), and each costs a little more (price.counts)`),
   wait: MusicVideoIdeasRequestSchema.shape.wait.describe("true (default): answer with the ideas once written (under a minute). false: answer at once (202) with the ideas being written (status writing); read them with get_music_video_ideas every few seconds until status is ready or failed")
 });
-var MusicVideoIdeaSchema = z13.object({
-  index: z13.number().int().describe("Its place among the ideas written together (send it with ideas_id as a plan's idea)"),
-  title: z13.string().describe("Its name"),
-  logline: z13.string().describe("What happens in it and what it turns on"),
-  look: z13.string().describe("Its world and look in a line"),
-  who: z13.string().describe("Who is on screen"),
-  cast: z13.array(z13.looseObject({ name: z13.string(), role: z13.string() })).optional().describe("The new people it casts (cast_music_video proposes exactly these, free); left out on an idea from before ideas named them"),
-  picture_url: z13.string().nullable().optional().describe("What it looks like, a quick picture to choose by (never used in the video); null when it couldn't be drawn, left out on an idea from before ideas had one")
+var MusicVideoIdeaSchema = z14.object({
+  index: z14.number().int().describe("Its place among the ideas written together (send it with ideas_id as a plan's idea)"),
+  title: z14.string().describe("Its name"),
+  logline: z14.string().describe("What happens in it and what it turns on"),
+  look: z14.string().describe("Its world and look in a line"),
+  who: z14.string().describe("Who is on screen"),
+  cast: z14.array(z14.looseObject({ name: z14.string(), role: z14.string() })).optional().describe("The new people it casts (cast_music_video proposes exactly these, free); left out on an idea from before ideas named them"),
+  picture_url: z14.string().nullable().optional().describe("What it looks like, a quick picture to choose by (never used in the video); null when it couldn't be drawn, left out on an idea from before ideas had one")
 });
-var MusicVideoIdeasSchema = z13.looseObject({
-  id: z13.string().describe("ideas_id (mvideas_\u2026)"),
-  song_id: z13.string(),
-  status: z13.enum(["writing", "ready", "failed"]).describe("writing: read it again in a few seconds; ready; failed (error says why; nothing was charged). New values may be added"),
-  count: z13.number().int(),
-  brief: z13.record(z13.string(), z13.unknown()).describe("What they were written for: model, category, style, direction, who is on screen, section"),
-  ideas: z13.array(MusicVideoIdeaSchema).nullable().describe("Once ready: the ideas (a deleted one is left out); null before"),
-  price: z13.object({ credits: z13.number().int() }).describe("What they cost: charged once ready, nothing when they fail"),
-  error: z13.string().nullable(),
-  created_at: z13.string(),
-  updated_at: z13.string()
+var MusicVideoIdeasSchema = z14.looseObject({
+  id: z14.string().describe("ideas_id (mvideas_\u2026)"),
+  song_id: z14.string(),
+  status: z14.enum(["writing", "ready", "failed"]).describe("writing: read it again in a few seconds; ready; failed (error says why; nothing was charged). New values may be added"),
+  count: z14.number().int(),
+  brief: z14.record(z14.string(), z14.unknown()).describe("What they were written for: model, category, style, direction, who is on screen, section"),
+  ideas: z14.array(MusicVideoIdeaSchema).nullable().describe("Once ready: the ideas (a deleted one is left out); null before"),
+  price: z14.object({ credits: z14.number().int() }).describe("What they cost: charged once ready, nothing when they fail"),
+  error: z14.string().nullable(),
+  created_at: z14.string(),
+  updated_at: z14.string()
 });
-var catalogEnum = (kind) => z13.enum(Object.keys(CAMERA_CATALOG[kind]));
-var ShotCameraSchema = z13.object({
+var catalogEnum = (kind) => z14.enum(Object.keys(CAMERA_CATALOG[kind]));
+var ShotCameraSchema = z14.object({
   size: catalogEnum("size"),
   height: catalogEnum("height"),
   side: catalogEnum("side"),
@@ -2867,113 +2962,118 @@ var ShotCameraSchema = z13.object({
   move: catalogEnum("move"),
   speed: catalogEnum("speed"),
   composition: catalogEnum("composition"),
-  until: z13.string().nullable().describe('Where the move ends ("until her eyes fill the frame"); null for a still or handheld camera'),
-  rack: z13.object({ from: z13.string(), to: z13.string() }).nullable().describe("What the focus moves from and to, when focus is rack"),
-  line: z13.string().describe(`The storyboard's short camera line: "MCU \xB7 Low \xB7 Push in, slow \xB7 Shallow"`)
+  until: z14.string().nullable().describe('Where the move ends ("until her eyes fill the frame"); null for a still or handheld camera'),
+  rack: z14.object({ from: z14.string(), to: z14.string() }).nullable().describe("What the focus moves from and to, when focus is rack"),
+  line: z14.string().describe(`The storyboard's short camera line: "MCU \xB7 Low \xB7 Push in, slow \xB7 Shallow"`)
 }).describe("The camera as the director chose it from the catalog (get_options music_video.camera): size, height, side, point of view, lens, focus, move, speed and composition. New values may be added");
-var ShotJoinSchema = z13.object({
-  type: z13.enum(JOIN_TYPES),
-  on: z13.string().nullable().describe("What matches in a match cut, or what the camera pushes through"),
-  seconds: z13.number().nullable().describe("A dissolve's or dip's length"),
-  label: z13.string().describe(`The storyboard's join mark: "Cut", "Match cut (the lantern)", "Dissolve 0.6 s"`),
-  cut: z13.boolean().describe("true for a plain cut (the storyboard marks only the other joins)")
+var ShotJoinSchema = z14.object({
+  type: z14.enum(JOIN_TYPES),
+  on: z14.string().nullable().describe("What matches in a match cut, or what the camera pushes through"),
+  seconds: z14.number().nullable().describe("A dissolve's or dip's length"),
+  label: z14.string().describe(`The storyboard's join mark: "Cut", "Match cut (the lantern)", "Dissolve 0.6 s"`),
+  cut: z14.boolean().describe("true for a plain cut (the storyboard marks only the other joins)")
 }).describe("How the shot comes in from the one before: cut, match-cut, whip-pan, flash, push-through, dissolve, dip or continuous. New values may be added");
-var SceneLightSchema = z13.object({
-  time: z13.enum(LIGHT_TIMES),
-  source: z13.string().describe("The motivated key light: what in or just outside the scene lights the faces"),
-  key: z13.enum(LIGHT_SIDES).describe("The side the key lights the faces from, as the camera sees it"),
-  quality: z13.enum(LIGHT_QUALITIES),
-  temperature: z13.enum(LIGHT_TEMPERATURES),
-  intensity: z13.enum(LIGHT_INTENSITIES).nullable().optional().describe("How much light the scene has (dim, medium, bright); null when the plan says none. A light that turns with the story changes it, its key, its colour or its palette"),
-  palette: z13.string().describe("The scene's few colours"),
-  line: z13.string().describe(`The storyboard's light line: "Night \xB7 lantern from the left, hard \xB7 warm \xB7 amber against blue"`)
+var SceneLightSchema = z14.object({
+  time: z14.enum(LIGHT_TIMES),
+  source: z14.string().describe("The motivated key light: what in or just outside the scene lights the faces"),
+  key: z14.enum(LIGHT_SIDES).describe("The side the key lights the faces from, as the camera sees it"),
+  quality: z14.enum(LIGHT_QUALITIES),
+  temperature: z14.enum(LIGHT_TEMPERATURES),
+  intensity: z14.enum(LIGHT_INTENSITIES).nullable().optional().describe("How much light the scene has (dim, medium, bright); null when the plan says none. A light that turns with the story changes it, its key, its colour or its palette"),
+  palette: z14.string().describe("The scene's few colours"),
+  line: z14.string().describe(`The storyboard's light line: "Night \xB7 lantern from the left, hard \xB7 warm \xB7 amber against blue"`)
 }).describe("The light plan of the shot's scene, the same across the scene's shots; null for plans made before light plans (world.light only). New values may be added");
-var MusicVideoPlanSchema = z13.looseObject({
-  id: z13.string(),
-  song_id: z13.string(),
-  draft: z13.number().int().describe("1 for the first plan, n+1 for a rewrite"),
-  revision_of: z13.string().nullable(),
-  note: z13.string().nullable(),
-  brief: z13.record(z13.string(), z13.unknown()).describe("What it was planned from: model, category, style, aspect_ratio, trim, direction, on_screen, performer, cast. brief.model is the model it is made with"),
-  written_for: z13.string().nullable().optional().describe("The model the director wrote it for: brief.model, or another one when the storyboard was moved to brief.model"),
-  title: z13.string().nullable().describe("The film's name, as the director titled it"),
-  concept: z13.string(),
-  style: z13.string(),
-  clips: z13.number().int().describe("How many clips it is generated in (shots, each with the cuts inside it)"),
-  shot_count: z13.number().int().optional().describe("The shots a viewer sees: each clip's first shot and every cut inside it. Its storyboard has one row and one picture a shot"),
-  character: z13.object({ id: z13.string(), name: z13.string().nullable().optional().describe("The performer's name as shots read it") }).nullable().optional().describe("The character who performs (the brief's performer, else the artist's; null when nobody performs): each outfit is drawn on it when the video is made, priced in the quote"),
-  people: z13.array(z13.object({
-    index: z13.number().int(),
-    character: z13.object({ id: z13.string(), name: z13.string(), handle: z13.string() }),
-    name: z13.string(),
-    wardrobe: z13.string(),
-    outfit: z13.object({ id: z13.string(), name: z13.string(), handle: z13.string() }).nullable().optional().describe("The kit outfit they wear throughout (picked in the brief); null: the director dresses them")
+var MusicVideoPlanSchema = z14.looseObject({
+  id: z14.string(),
+  song_id: z14.string(),
+  draft: z14.number().int().describe("1 for the first plan, n+1 for a rewrite"),
+  revision_of: z14.string().nullable(),
+  note: z14.string().nullable(),
+  changed: z14.object({ from: z14.object({ plan_id: z14.string(), draft: z14.number().int() }), shots: z14.array(z14.object({
+    shot: z14.number().int().describe("Its number in the storyboard, as a viewer sees it"),
+    note: z14.string(),
+    before: z14.object({ summary: z14.string(), camera: z14.string().nullable(), place: z14.number().int().nullable() }).describe("What it was in the version it came from")
+  })) }).nullable().optional().describe("A version written by changing only some shots of another one (from): those shots, each with its note and what it was; every other shot is that version's, word for word. Null for any other version"),
+  brief: z14.record(z14.string(), z14.unknown()).describe("What it was planned from: model, category, style, aspect_ratio, trim, direction, on_screen, performer, cast. brief.model is the model it is made with"),
+  written_for: z14.string().nullable().optional().describe("The model the director wrote it for: brief.model, or another one when the storyboard was moved to brief.model"),
+  title: z14.string().nullable().describe("The film's name, as the director titled it"),
+  concept: z14.string(),
+  style: z14.string(),
+  clips: z14.number().int().describe("How many clips it is generated in (shots, each with the cuts inside it)"),
+  shot_count: z14.number().int().optional().describe("The shots a viewer sees: each clip's first shot and every cut inside it. Its storyboard has one row and one picture a shot"),
+  character: z14.object({ id: z14.string(), name: z14.string().nullable().optional().describe("The performer's name as shots read it") }).nullable().optional().describe("The character who performs (the brief's performer, else the artist's; null when nobody performs): each outfit is drawn on it when the video is made, priced in the quote"),
+  people: z14.array(z14.object({
+    index: z14.number().int(),
+    character: z14.object({ id: z14.string(), name: z14.string(), handle: z14.string() }),
+    name: z14.string(),
+    wardrobe: z14.string(),
+    outfit: z14.object({ id: z14.string(), name: z14.string(), handle: z14.string() }).nullable().optional().describe("The kit outfit they wear throughout (picked in the brief); null: the director dresses them")
   })).optional().describe("The other characters in its shots (mentioned by @handle in direction: the artist's own and those other artists shared), each in one outfit throughout"),
-  on_screen: z13.enum(["artist", "cast", "none"]).optional().describe("Who is on screen: the artist, a cast or no one"),
-  extends: z13.object({ video_id: z13.string(), side: z13.enum(["before", "after"]) }).nullable().optional().describe("The delivered music video this storyboard is the next (after) or previous (before) part of; null for a video of its own"),
-  revision: z13.object({ video_id: z13.string(), shots: z13.array(z13.number().int()), asked: z13.array(z13.number().int()).optional().describe("The shots the artist asked to change, each rewritten from its note (shots adds those carried straight on from them)") }).nullable().describe("A revision of a delivered music video: that video, and the shots made again (the others are reused as they were); null for a plan of a new video"),
-  world: z13.object({ setting: z13.string(), look: z13.string().nullable().optional().describe('The era and style every place of the video shares ("modern minimalist", "1970s retro"): its places are found and drawn in it so they belong together; null on storyboards written before 2026-11-23'), wardrobe: z13.string(), light: z13.string() }).describe("What every shot keeps"),
-  places: z13.array(z13.object({
-    index: z13.number().int(),
-    description: z13.string(),
-    kit: z13.object({ id: z13.string(), name: z13.string(), handle: z13.string() }).nullable(),
-    photo: z13.object({ stock_id: z13.string(), thumbnail_url: z13.string(), credit: z13.record(z13.string(), z13.unknown()).nullable() }).nullable(),
-    drawn: z13.boolean().optional().describe("A place drawn as a picture (no kit piece or photo): a place the director wrote, or an angle. What kind of place it is, not whether its picture is drawn yet: that is the plan's pictures (undrawn lists those still to draw, an angle again once the place it is of changes, its photo swapped or relit)"),
-    from_video: z13.boolean().optional().describe("In a storyboard that extends a video: true for a place the video it continues was filmed in, false for a new place in that video's look; absent otherwise"),
-    relit: z13.boolean().optional().describe("A stock photo whose light doesn't fit the light the place is filmed in (an overcast day for a dusk scene): it is relit to that light, the place kept exactly, before filming. The relit picture is the place's picture (key place:index among the plan's pictures, drawn from the photo at a picture's price, like its angles, which are drawn from it); photo and its credit stay the original's. Stock places only"),
-    angle: z13.object({
-      of: z13.number().int().describe("The place it is an angle of (places[].index)"),
-      from: z13.number().int().nullable().describe("The angle beside it that it is drawn from too, or null"),
-      kind: z13.enum(KIT_ANGLES).nullable().describe("The kind of angle. New values may be added"),
-      camera: z13.string().describe("Where the camera stands, in the director's words")
+  on_screen: z14.enum(["artist", "cast", "none"]).optional().describe("Who is on screen: the artist, a cast or no one"),
+  extends: z14.object({ video_id: z14.string(), side: z14.enum(["before", "after"]) }).nullable().optional().describe("The delivered music video this storyboard is the next (after) or previous (before) part of; null for a video of its own"),
+  revision: z14.object({ video_id: z14.string(), shots: z14.array(z14.number().int()), asked: z14.array(z14.number().int()).optional().describe("The shots the artist asked to change, each rewritten from its note (shots adds those carried straight on from them)") }).nullable().describe("A revision of a delivered music video: that video, and the shots made again (the others are reused as they were); null for a plan of a new video"),
+  world: z14.object({ setting: z14.string(), look: z14.string().nullable().optional().describe('The era and style every place of the video shares ("modern minimalist", "1970s retro"): its places are found and drawn in it so they belong together; null on storyboards written before 2026-11-23'), wardrobe: z14.string(), light: z14.string() }).describe("What every shot keeps"),
+  places: z14.array(z14.object({
+    index: z14.number().int(),
+    description: z14.string(),
+    kit: z14.object({ id: z14.string(), name: z14.string(), handle: z14.string() }).nullable(),
+    photo: z14.object({ stock_id: z14.string(), thumbnail_url: z14.string(), credit: z14.record(z14.string(), z14.unknown()).nullable() }).nullable(),
+    drawn: z14.boolean().optional().describe("A place drawn as a picture (no kit piece or photo): a place the director wrote, or an angle. What kind of place it is, not whether its picture is drawn yet: that is the plan's pictures (undrawn lists those still to draw, an angle again once the place it is of changes, its photo swapped or relit)"),
+    from_video: z14.boolean().optional().describe("In a storyboard that extends a video: true for a place the video it continues was filmed in, false for a new place in that video's look; absent otherwise"),
+    relit: z14.boolean().optional().describe("A stock photo whose light doesn't fit the light the place is filmed in (an overcast day for a dusk scene): it is relit to that light, the place kept exactly, before filming. The relit picture is the place's picture (key place:index among the plan's pictures, drawn from the photo at a picture's price, like its angles, which are drawn from it); photo and its credit stay the original's. Stock places only"),
+    angle: z14.object({
+      of: z14.number().int().describe("The place it is an angle of (places[].index)"),
+      from: z14.number().int().nullable().describe("The angle beside it that it is drawn from too, or null"),
+      kind: z14.enum(KIT_ANGLES).nullable().describe("The kind of angle. New values may be added"),
+      camera: z14.string().describe("Where the camera stands, in the director's words")
     }).nullable().optional().describe("An angle of another place: the same set from another camera position, which shots cut to for coverage; null for a place")
   })).describe("The places it is set in: kit pieces (kit), stock photos the director found (photo; relit when its light doesn't fit the scene's), places drawn as pictures (drawn), and the angles of each (angle). Empty: every place is imagined (plans made before drawn places)"),
-  outfits: z13.array(z13.object({ index: z13.number().int(), kit: z13.object({ id: z13.string(), name: z13.string(), handle: z13.string() }), description: z13.string() })).describe("The kit outfits it uses"),
-  props: z13.array(z13.object({ index: z13.number().int(), kit: z13.object({ id: z13.string(), name: z13.string(), handle: z13.string() }), description: z13.string() })).describe("The kit props it uses"),
-  designed_props: z13.array(z13.object({ index: z13.number().int().describe("Numbered after the kit props"), name: z13.string(), description: z13.string() })).optional().describe("The props the director designed (no kit piece), numbered after props: each drawn from its words as a picture of the object alone (among the plan's pictures)"),
-  joins: z13.number().int().describe("In a continuous take, the joins drawn as pictures (priced per picture); 0 otherwise"),
-  shots: z13.array(z13.object({
-    index: z13.number().int(),
-    start_seconds: z13.number(),
-    end_seconds: z13.number(),
-    section: z13.string().nullable(),
-    lyrics: z13.string().describe('What is sung in this clip, line breaks as " / "'),
-    summary: z13.string().describe("What we see"),
-    places: z13.array(z13.number().int()).describe("The places it happens in (numbers into places)"),
-    outfit: z13.number().int().nullable().describe("The kit outfit worn (a number into outfits), or null: the world's wardrobe (world.wardrobe)"),
-    props: z13.array(z13.number().int()).describe("The props seen (numbers into props, then designed_props)"),
-    people: z13.array(z13.number().int()).optional().describe("The other characters in the shot, as they stand (numbers into people)"),
-    continues: z13.boolean().describe("It carries straight on from the shot before (a continuous take), with no cut"),
-    performance: z13.enum(MUSIC_VIDEO_PERFORMANCES).describe("sings: the artist sings it on camera (lip-synced); plays: they play an instrument to it; over: the song plays over the shot and nobody sings on camera. New values may be added"),
-    on_screen: z13.enum(MUSIC_VIDEO_ON_SCREEN).describe("Who is in the shot: the artist, a cast (other people), or nobody. New values may be added"),
-    framing: z13.enum(["close", "wide"]).describe("close: the artist sings it on camera, face and mouth large in frame; wide: the song plays over them (dancing, walking, the place). New values may be added"),
-    cue: z13.object({ said: z13.string().nullable().describe("The words sung where it starts"), note: z13.string().describe("The direction's sentence: what changes") }).nullable().optional().describe('The moment the direction pinned a change to (on "\u2026" or at m:ss) that this shot starts on; null when none'),
-    camera: z13.object({ size: z13.enum(SHOT_SIZES), angle: z13.enum(SHOT_ANGLES), move: z13.enum(SHOT_MOVES) }).nullable().optional().describe("How the director framed its (first) shot: size (close, medium, wide), angle (front, three-quarter, side, low, high, over-shoulder, back) and move (push-in, pull-out, arc, tilt, dolly, handheld, locked-off). Null for plans made before it. New values may be added"),
+  outfits: z14.array(z14.object({ index: z14.number().int(), kit: z14.object({ id: z14.string(), name: z14.string(), handle: z14.string() }), description: z14.string() })).describe("The kit outfits it uses"),
+  props: z14.array(z14.object({ index: z14.number().int(), kit: z14.object({ id: z14.string(), name: z14.string(), handle: z14.string() }), description: z14.string() })).describe("The kit props it uses"),
+  designed_props: z14.array(z14.object({ index: z14.number().int().describe("Numbered after the kit props"), name: z14.string(), description: z14.string() })).optional().describe("The props the director designed (no kit piece), numbered after props: each drawn from its words as a picture of the object alone (among the plan's pictures)"),
+  joins: z14.number().int().describe("In a continuous take, the joins drawn as pictures (priced per picture); 0 otherwise"),
+  shots: z14.array(z14.object({
+    index: z14.number().int(),
+    start_seconds: z14.number(),
+    end_seconds: z14.number(),
+    section: z14.string().nullable(),
+    lyrics: z14.string().describe('What is sung in this clip, line breaks as " / "'),
+    summary: z14.string().describe("What we see"),
+    places: z14.array(z14.number().int()).describe("The places it happens in (numbers into places)"),
+    outfit: z14.number().int().nullable().describe("The kit outfit worn (a number into outfits), or null: the world's wardrobe (world.wardrobe)"),
+    props: z14.array(z14.number().int()).describe("The props seen (numbers into props, then designed_props)"),
+    people: z14.array(z14.number().int()).optional().describe("The other characters in the shot, as they stand (numbers into people)"),
+    continues: z14.boolean().describe("It carries straight on from the shot before (a continuous take), with no cut"),
+    performance: z14.enum(MUSIC_VIDEO_PERFORMANCES).describe("sings: the artist sings it on camera (lip-synced); plays: they play an instrument to it; over: the song plays over the shot and nobody sings on camera. New values may be added"),
+    on_screen: z14.enum(MUSIC_VIDEO_ON_SCREEN).describe("Who is in the shot: the artist, a cast (other people), or nobody. New values may be added"),
+    framing: z14.enum(["close", "wide"]).describe("close: the artist sings it on camera, face and mouth large in frame; wide: the song plays over them (dancing, walking, the place). New values may be added"),
+    cue: z14.object({ said: z14.string().nullable().describe("The words sung where it starts"), note: z14.string().describe("The direction's sentence: what changes") }).nullable().optional().describe('The moment the direction pinned a change to (on "\u2026" or at m:ss) that this shot starts on; null when none'),
+    camera: z14.object({ size: z14.enum(SHOT_SIZES), angle: z14.enum(SHOT_ANGLES), move: z14.enum(SHOT_MOVES) }).nullable().optional().describe("How the director framed its (first) shot: size (close, medium, wide), angle (front, three-quarter, side, low, high, over-shoulder, back) and move (push-in, pull-out, arc, tilt, dolly, handheld, locked-off). Null for plans made before it. New values may be added"),
     camera_choice: ShotCameraSchema.nullable().optional().describe("Its (first) shot's whole camera from the catalog; null for plans made before the catalog (2026-12-05)"),
     join: ShotJoinSchema.nullable().optional().describe("How it comes in from the shot before; null for the first shot"),
-    cuts: z13.array(z13.object({
-      at_seconds: z13.number().describe("When this later shot starts, in seconds from the clip's start"),
-      start_seconds: z13.number().optional().describe("When this later shot starts, in the song"),
-      end_seconds: z13.number().optional().describe("When it ends, in the song: where the next one starts, or the clip's end"),
-      summary: z13.string().optional().describe("What we see in it, as its own storyboard row says it"),
-      lyrics: z13.string().optional().describe("The lead's words sung over it (empty: none)"),
-      props: z13.array(z13.number().int()).optional().describe("The props this shot shows (numbers into props, then designed_props): in frame, in a hand, or coming in during it"),
-      performance: z13.enum(MUSIC_VIDEO_PERFORMANCES).optional().describe("sings: the artist sings it on camera; plays: they play an instrument; over: the song plays over it. New values may be added"),
-      place: z13.number().int().nullable().optional().describe("The place it happens in (a number into places), or null: an imagined place"),
+    cuts: z14.array(z14.object({
+      at_seconds: z14.number().describe("When this later shot starts, in seconds from the clip's start"),
+      start_seconds: z14.number().optional().describe("When this later shot starts, in the song"),
+      end_seconds: z14.number().optional().describe("When it ends, in the song: where the next one starts, or the clip's end"),
+      summary: z14.string().optional().describe("What we see in it, as its own storyboard row says it"),
+      lyrics: z14.string().optional().describe("The words sung over it, those of backing voices in brackets (empty: none)"),
+      props: z14.array(z14.number().int()).optional().describe("The props this shot shows (numbers into props, then designed_props): in frame, in a hand, or coming in during it"),
+      performance: z14.enum(MUSIC_VIDEO_PERFORMANCES).optional().describe("sings: the artist sings it on camera; plays: they play an instrument; over: the song plays over it. New values may be added"),
+      place: z14.number().int().nullable().optional().describe("The place it happens in (a number into places), or null: an imagined place"),
       join: ShotJoinSchema,
       camera_choice: ShotCameraSchema.nullable(),
       light: SceneLightSchema.nullable()
     })).optional().describe("Its later shots inside the clip (a clip the model films with cuts in it): each one a shot a viewer sees, with its own storyboard row, its time, what we see, the words sung over it, its join, camera and light"),
-    first_lyrics: z13.string().optional().describe("The words sung over its first shot: lyrics when it has no cuts, else the lead's words before its first cut"),
-    first_props: z13.array(z13.number().int()).optional().describe("The props its first shot shows (props lists those of all its shots)"),
-    first_summary: z13.string().optional().describe("What we see in its first shot alone, as its own storyboard row says it (summary says the whole clip): the summary itself when it has no cuts"),
+    first_lyrics: z14.string().optional().describe("The words sung over its first shot: lyrics when it has no cuts, else the words before its first cut, those of backing voices in brackets"),
+    first_props: z14.array(z14.number().int()).optional().describe("The props its first shot shows (props lists those of all its shots)"),
+    first_summary: z14.string().optional().describe("What we see in its first shot alone, as its own storyboard row says it (summary says the whole clip): the summary itself when it has no cuts"),
     light: SceneLightSchema.nullable().optional()
   })),
-  outro: z13.looseObject({}).nullable().optional().describe("The release card the director designed for this video: used only when the video is ordered with outro; no outro is added otherwise. null before outros"),
-  created_at: z13.string()
+  outro: z14.looseObject({}).nullable().optional().describe("The release card the director designed for this video: used only when the video is ordered with outro; no outro is added otherwise. null before outros"),
+  created_at: z14.string()
 });
 var motionPlanId = MotionVideoPlanIdSchema.describe("The motion video plan id (mplan_\u2026)");
-var motionVideoPlanInput = z13.object({
+var motionVideoPlanInput = z14.object({
   ...MotionVideoPlanRequestSchema.shape,
   song_id: songId.describe("The song (analyzed: status ready)"),
   direction: MotionVideoPlanRequestSchema.shape.direction.describe("Optional notes for the director in the person's words: a world, a feeling, an image, colours, what must happen on a line"),
@@ -2989,22 +3089,22 @@ var motionVideoPlanInput = z13.object({
   revise: MotionVideoPlanRequestSchema.shape.revise.describe(`More ideas (count) following an earlier plan of this song, with what to change: {"plan_id":"mplan_\u2026","note":"what to change"}. It keeps that plan's brief: send song_id and revise alone, or with only the brief fields to change. Every new idea is away from the song's ideas already written, with or without it`),
   wait: MotionVideoPlanRequestSchema.shape.wait.describe("true (default): answer with the ideas once written (a minute or two). false: answer at once (202) with the plan being written (status writing); read it with get_motion_video_plan every few seconds until status is ready or failed")
 });
-var motionScoreInput = z13.object({
+var motionScoreInput = z14.object({
   plan_id: motionPlanId,
   idea: MotionVideoScoreRequestSchema.shape.idea.describe(`Which of the plan's ideas (1\u2013${MOTION_VIDEO_IDEAS}, ideas[].index)`),
   credits: MotionVideoScoreRequestSchema.shape.credits.describe("The price the user agreed to: that idea's score_credits (get_motion_video_plan). Left out, 400 with the price; a different price answers 409 with the current one; without enough credits, 402. It is the most it can cost: held while it is written, then charged what its AI calls really cost (at most this; charged_credits says), nothing when it fails"),
   aspect_ratio: MotionVideoScoreRequestSchema.shape.aspect_ratio.describe("The format the video will be made in, when it isn't the plan's: its pictures are drawn in that shape. Left out, the plan's"),
   wait: MotionVideoScoreRequestSchema.shape.wait.describe("true (default): answer with the score once written (a few minutes: every shot, then the pictures its world needs). false: answer at once (202) with the plan being written; read it with get_motion_video_plan until status is ready or failed (follow its id: a plan already scored writes a new draft)")
 });
-var motionShotInput = z13.object({
+var motionShotInput = z14.object({
   plan_id: motionPlanId,
-  shot: z13.number().int().min(1).describe("The shot to change (score.shots[].index)"),
+  shot: z14.number().int().min(1).describe("The shot to change (score.shots[].index)"),
   note: MotionShotReviseRequestSchema.shape.note.describe("What should change in that shot, in the person's words (up to 300 characters): a camera move, a colour, what happens on a line"),
   credits: MotionShotReviseRequestSchema.shape.credits.describe("The price the user agreed to: the plan's revise_credits (get_motion_video_plan). Left out, 400 with the price; a different price answers 409 with the current one; without enough credits, 402. It is the most it can cost: held while it is rewritten, then charged what its AI calls really cost (at most this; charged_credits says), nothing when it fails or nothing could change"),
   wait: MotionShotReviseRequestSchema.shape.wait.describe("true (default): answer with the new draft once the shot is rewritten (under a minute). false: answer at once (202) with the draft being written; read it with get_motion_video_plan until status is ready or failed"),
   new_picture: MotionShotReviseRequestSchema.shape.new_picture.describe('true: a new picture for this shot, the note saying what it shows ("a paper boat on the sill"; name the artist or the cast to show them, from their character sheets). On a Storyboard (drawn false) it joins the board, drawn with the others by draw_motion_video, at revise_credits; in a draft (drawn) it is drawn now with the change, at new_picture_credits. To use another of its pictures instead, set_motion_video_shot_picture (free)')
 });
-var motionBoardInput = z13.object({
+var motionBoardInput = z14.object({
   plan_id: motionPlanId,
   idea: MotionVideoBoardRequestSchema.shape.idea.describe(`Which of the plan's ideas (1\u2013${MOTION_VIDEO_IDEAS}, ideas[].index)`),
   credits: MotionVideoBoardRequestSchema.shape.credits.describe("The price the user agreed to: that idea's board_credits (get_motion_video_plan, list_motion_video_drafts ideas). Left out, 400 with the price; a different price answers 409 with the current one; without enough credits, 402. It is the most it can cost: held while it is written, then charged what its AI calls really cost (at most this; charged_credits says), nothing when it fails"),
@@ -3012,18 +3112,18 @@ var motionBoardInput = z13.object({
   aspect_ratio: MotionVideoBoardRequestSchema.shape.aspect_ratio.describe("The format the video will be made in, when it isn't the plan's: its pictures are drawn in that shape. Left out, the plan's"),
   wait: MotionVideoBoardRequestSchema.shape.wait.describe("true (default): answer with the Storyboard once written (a minute or two). false: answer at once (202) with the plan being written; read it with get_motion_video_plan until status is ready or failed (follow its id: a plan with a score already writes a new draft)")
 });
-var motionDrawInput = z13.object({
+var motionDrawInput = z14.object({
   plan_id: motionPlanId,
   credits: MotionVideoDrawRequestSchema.shape.credits.describe("The price the user agreed to: the plan's draw_credits (get_motion_video_plan). Left out, 400 with the price; a different price answers 409 with the current one; without enough credits, 402. It is the most it can cost: held while it is drawn, then charged what its AI calls really cost (at most this; charged_credits says), nothing when it fails (the Storyboard stays to draw again)"),
   aspect_ratio: MotionVideoDrawRequestSchema.shape.aspect_ratio.describe("The format the video will be made in, when it isn't the plan's: its pictures are drawn in that shape. Left out, the plan's"),
   wait: MotionVideoDrawRequestSchema.shape.wait.describe("true (default): answer with the draft once drawn (a few minutes: its pictures, then the director's looks). false: answer at once (202) with the plan being drawn; read it with get_motion_video_plan until status is ready or failed")
 });
-var motionShotPictureInput = z13.object({
+var motionShotPictureInput = z14.object({
   plan_id: motionPlanId,
-  shot: z13.number().int().min(1).describe("The shot (score.shots[].index)"),
+  shot: z14.number().int().min(1).describe("The shot (score.shots[].index)"),
   picture: MotionShotPictureRequestSchema.shape.picture.describe("One of the plan's pictures (pictures[].id: p1\u2026 the idea's, k1\u2026 the artist's kit pictures)")
 });
-var motionEditInput = z13.object({
+var motionEditInput = z14.object({
   plan_id: motionPlanId,
   shots: MotionEditRequestSchema.shape.shots.describe("Every shot, in order, as get_motion_video_preview gives them (score.shots) with what changed: at and until (song seconds), world (its treatment: part and params), camera (move and params), picture, overlay and overlays (effects), post (its own colour), text and into (the change to the next shot: transition and seconds). They follow each other with no gap and cover the same part of the song; each lasts at least half a second"),
   look: MotionEditRequestSchema.shape.look.describe("The video's look, as the preview gives it (score.look): palette (two to five #rrggbb colours) and post (its colour, film and movement settings)"),
@@ -3031,13 +3131,13 @@ var motionEditInput = z13.object({
   card: MotionEditRequestSchema.shape.card.describe(`The release card the video ends on, as the preview gives it (score.card): display (title, artist, cover, badges) and kind ("director": designed for this video, or "release-card": the artist's lyric style). null: none. Left out: as it is`),
   at: MotionEditRequestSchema.shape.at.describe("Optional: the updated_at of the plan the edit was made from (get_motion_video_plan). When the draft changed since, 409 and nothing is saved")
 });
-var musicVideoEditInput = z13.object({
+var musicVideoEditInput = z14.object({
   video_id: videoId,
   edit: MusicVideoEditSaveSchema.shape.edit.describe("The whole edit, as get_music_video_edit gives it (edit) with what changed. cuts: in order, the first at 0, each with at (seconds into the film), take (the version whose film plays there, at the same seconds: takes[].id), and optional cover (another moment of a take, {take, from}, or a library clip, {clip_id, from}; any cut can be covered, with a picture nobody sings in: a sung one only plays on its own words), plays (what is left of its shot once a part is taken out, {from, to}, seconds of the film inside that cut's own picture: less than the cut's length plays slower to fill it, down to 70% of its speed; not where somebody sings), place (x, y, zoom), look (its own filter and effects) and how it comes in (transition, transition_seconds, direction, intensity). look: the video's filter and effects. trim: start and end, or null. card: the release card it ends on ({display, kind}), or null for none. fade: to black at the end. fade_in: seconds the picture comes up from black and the sound from silence at the start (0 to 10, left out: none). fade_out: with fade, seconds the picture and the sound fade out at the end (0 to 10; left out: the picture over 0.75 s and the song's own fade; with a card, the fade comes after the card). card_fade: with a card, seconds the last shot dissolves into it (0 to 10; left out: the card comes in with its design's own entrance)"),
   at: MusicVideoEditSaveSchema.shape.at.describe("Optional: the updated_at the edit was read with. When it changed since, 409 and nothing is saved"),
   takes: MusicVideoEditSaveSchema.shape.takes.describe("Optional: the takes the edit was read with (takes[].id)")
 });
-var motionVideoInput = z13.object({
+var motionVideoInput = z14.object({
   ...motionShape,
   song_id: songId,
   callback_url: CALLBACK,
@@ -3049,186 +3149,186 @@ var motionVideoInput = z13.object({
   trim: motionShape.trim.describe("With a plan: leave it out (the video covers its plan's part of the song; a different one answers 400). With a brief: the part of the song it covers (left out, the whole song; with brief.idea, leave it out: the idea's part)"),
   variations: motionShape.variations.describe("Always 1: a score renders the same video every time")
 });
-var MotionVideoPlanSchema = z13.looseObject({
-  id: z13.string().describe("The plan id (mplan_\u2026)"),
-  song_id: z13.string(),
-  draft: z13.number().int().describe("1 for the first ideas, n+1 for three more (revise) or a new score of a scored plan"),
-  revision_of: z13.string().nullable().describe("The draft this one was made from"),
-  note: z13.string().nullable().describe('What was asked: the note for three more ideas, "Shot n: \u2026" for one shot changed, or "Your edits" for one edited by hand'),
-  brief: z13.record(z13.string(), z13.unknown()).describe("What it was planned from: direction, kind, style, trim, aspect_ratio, and the cast and artist_on_screen when they were chosen"),
-  status: z13.enum(["writing", "ready", "failed"]).describe("writing: a step is being written (read it again in a few seconds); ready; failed (error says why; nothing was charged for it). New values may be added"),
-  step: z13.enum(["ideas", "board", "board-shot", "draw", "score", "shot", "edit"]).describe("The step it is at: ideas; board: its Storyboard (the shots written, nothing drawn); board-shot: one of its shots changed; draw: its pictures drawn (being drawn while writing); shot: one shot of a drawn draft changed; edit: a drawn draft edited by hand (edit_motion_video); score: a draft built in one go (write_motion_video_score, and drafts from before the Storyboard). New values may be added"),
-  drawn: z13.boolean().optional().describe("Its pictures are drawn: it plays (get_motion_video_preview) and renders. false: a Storyboard (draw_motion_video draws it) or nothing written yet"),
-  phase: z13.string().nullable().describe("While writing: writing, drawing (its pictures)\u2026 null otherwise"),
-  progress: z13.object({
-    shots: z13.unknown().nullable(),
-    pictures: z13.unknown().nullable(),
-    shot: z13.number().int().nullable().optional().describe("The shot being changed"),
-    ideas: z13.number().int().nullable().optional().describe("The ideas being written (count)")
+var MotionVideoPlanSchema = z14.looseObject({
+  id: z14.string().describe("The plan id (mplan_\u2026)"),
+  song_id: z14.string(),
+  draft: z14.number().int().describe("1 for the first ideas, n+1 for three more (revise) or a new score of a scored plan"),
+  revision_of: z14.string().nullable().describe("The draft this one was made from"),
+  note: z14.string().nullable().describe('What was asked: the note for three more ideas, "Shot n: \u2026" for one shot changed, or "Your edits" for one edited by hand'),
+  brief: z14.record(z14.string(), z14.unknown()).describe("What it was planned from: direction, kind, style, trim, aspect_ratio, and the cast and artist_on_screen when they were chosen"),
+  status: z14.enum(["writing", "ready", "failed"]).describe("writing: a step is being written (read it again in a few seconds); ready; failed (error says why; nothing was charged for it). New values may be added"),
+  step: z14.enum(["ideas", "board", "board-shot", "draw", "score", "shot", "edit"]).describe("The step it is at: ideas; board: its Storyboard (the shots written, nothing drawn); board-shot: one of its shots changed; draw: its pictures drawn (being drawn while writing); shot: one shot of a drawn draft changed; edit: a drawn draft edited by hand (edit_motion_video); score: a draft built in one go (write_motion_video_score, and drafts from before the Storyboard). New values may be added"),
+  drawn: z14.boolean().optional().describe("Its pictures are drawn: it plays (get_motion_video_preview) and renders. false: a Storyboard (draw_motion_video draws it) or nothing written yet"),
+  phase: z14.string().nullable().describe("While writing: writing, drawing (its pictures)\u2026 null otherwise"),
+  progress: z14.object({
+    shots: z14.unknown().nullable(),
+    pictures: z14.unknown().nullable(),
+    shot: z14.number().int().nullable().optional().describe("The shot being changed"),
+    ideas: z14.number().int().nullable().optional().describe("The ideas being written (count)")
   }).nullable().describe("While writing: shots written and pictures drawn so far ({done, total}), the shot being changed, or how many ideas are being written; null otherwise"),
-  started_at: z13.string().nullable().optional().describe("While writing: when the step being written started (ISO date); null otherwise"),
-  error: z13.string().nullable(),
-  ideas: z13.array(z13.looseObject({
-    index: z13.number().int().describe("Send it as idea to write_motion_video_score"),
-    title: z13.string(),
-    logline: z13.string(),
-    treatment: z13.string(),
-    metaphor: z13.string(),
-    motif: z13.string(),
-    kind: z13.string().describe("The kind of film (see write_motion_video_ideas kind)"),
-    style: z13.string().nullable(),
-    palette: z13.array(z13.string()).describe("Its colours, as #rrggbb"),
-    arc: z13.array(z13.object({ part: z13.string(), change: z13.string() })).describe("How its world changes, part by part"),
-    moments: z13.array(z13.object({ words: z13.string(), event: z13.string() })).describe("The lyric moments it stages: the words, and what happens at them"),
-    pictures: z13.array(z13.string()).describe("What its world draws (names)"),
-    picture_labels: z13.array(z13.string().nullable()).optional().describe("What each of its pictures shows in plain words, in the order of pictures (null for an idea written before labels: show its name)"),
-    kit: z13.array(z13.object({ handle: z13.string(), kind: z13.string().describe("character (the artist's character sheet), outfit, place or prop. New values may be added"), name: z13.string() })).optional().describe("The artist's own kit pictures it uses (list_kit, list_characters), by handle: an idea starring the artist uses their character sheet, cut out in its world. Their depth and cut-out are made with the score (priced in score_credits) unless a video made them before"),
-    cast: z13.array(z13.object({ who: z13.string().describe("Who they are in the song's story"), character: z13.object({ handle: z13.string(), name: z13.string() }).nullable().describe("The saved character who plays them (drawn from its sheet), or null: drawn from a look") })).optional().describe("Who it casts besides the artist (the artist stars when kit lists their character sheet). Ideas written before it: none"),
-    picture_url: z13.string().nullable().describe("A picture of the idea (signed, 7 days); null when none was drawn"),
-    score_credits: z13.number().int().nullable().describe("The most building its draft in one go can cost now (its shots and their pictures; charged what its AI calls really cost): send it as credits to write_motion_video_score (null while writing)"),
-    board_credits: z13.number().int().nullable().optional().describe("The most writing its Storyboard can cost now (its shots, nothing drawn; charged what its AI calls really cost): send it as credits to write_motion_video_board (null while writing). With draw_credits after it, the same as score_credits")
+  started_at: z14.string().nullable().optional().describe("While writing: when the step being written started (ISO date); null otherwise"),
+  error: z14.string().nullable(),
+  ideas: z14.array(z14.looseObject({
+    index: z14.number().int().describe("Send it as idea to write_motion_video_score"),
+    title: z14.string(),
+    logline: z14.string(),
+    treatment: z14.string(),
+    metaphor: z14.string(),
+    motif: z14.string(),
+    kind: z14.string().describe("The kind of film (see write_motion_video_ideas kind)"),
+    style: z14.string().nullable(),
+    palette: z14.array(z14.string()).describe("Its colours, as #rrggbb"),
+    arc: z14.array(z14.object({ part: z14.string(), change: z14.string() })).describe("How its world changes, part by part"),
+    moments: z14.array(z14.object({ words: z14.string(), event: z14.string() })).describe("The lyric moments it stages: the words, and what happens at them"),
+    pictures: z14.array(z14.string()).describe("What its world draws (names)"),
+    picture_labels: z14.array(z14.string().nullable()).optional().describe("What each of its pictures shows in plain words, in the order of pictures (null for an idea written before labels: show its name)"),
+    kit: z14.array(z14.object({ handle: z14.string(), kind: z14.string().describe("character (the artist's character sheet), outfit, place or prop. New values may be added"), name: z14.string() })).optional().describe("The artist's own kit pictures it uses (list_kit, list_characters), by handle: an idea starring the artist uses their character sheet, cut out in its world. Their depth and cut-out are made with the score (priced in score_credits) unless a video made them before"),
+    cast: z14.array(z14.object({ who: z14.string().describe("Who they are in the song's story"), character: z14.object({ handle: z14.string(), name: z14.string() }).nullable().describe("The saved character who plays them (drawn from its sheet), or null: drawn from a look") })).optional().describe("Who it casts besides the artist (the artist stars when kit lists their character sheet). Ideas written before it: none"),
+    picture_url: z14.string().nullable().describe("A picture of the idea (signed, 7 days); null when none was drawn"),
+    score_credits: z14.number().int().nullable().describe("The most building its draft in one go can cost now (its shots and their pictures; charged what its AI calls really cost): send it as credits to write_motion_video_score (null while writing)"),
+    board_credits: z14.number().int().nullable().optional().describe("The most writing its Storyboard can cost now (its shots, nothing drawn; charged what its AI calls really cost): send it as credits to write_motion_video_board (null while writing). With draw_credits after it, the same as score_credits")
   })).nullable().describe("Its ideas once written, one to three (null before)"),
-  chosen_idea: z13.number().int().nullable().describe("The idea its score was written from"),
-  revise_credits: z13.number().int().nullable().optional().describe("The most changing one of its score's shots can cost now (charged what its AI calls really cost): send it as credits to revise_motion_video_shot (null before its score, or while writing)"),
-  new_picture_credits: z13.number().int().nullable().optional().describe("The same for a change with new_picture true (in a draft it draws the picture too)"),
-  score: z13.object({
-    title: z13.string(),
-    start_seconds: z13.number(),
-    end_seconds: z13.number(),
-    shots: z13.array(z13.object({
-      index: z13.number().int(),
-      start_seconds: z13.number(),
-      end_seconds: z13.number(),
-      note: z13.string().nullable().describe("What the shot does, in the director's words"),
-      picture: z13.string().nullable().optional().describe("The picture it uses (pictures[].id), or null: its world draws without one"),
-      world: z13.object({ part: z13.string().describe("The world it is built in: one of Kinetune's own (film-still, neon-heart\u2026)") }).optional()
+  chosen_idea: z14.number().int().nullable().describe("The idea its score was written from"),
+  revise_credits: z14.number().int().nullable().optional().describe("The most changing one of its score's shots can cost now (charged what its AI calls really cost): send it as credits to revise_motion_video_shot (null before its score, or while writing)"),
+  new_picture_credits: z14.number().int().nullable().optional().describe("The same for a change with new_picture true (in a draft it draws the picture too)"),
+  score: z14.object({
+    title: z14.string(),
+    start_seconds: z14.number(),
+    end_seconds: z14.number(),
+    shots: z14.array(z14.object({
+      index: z14.number().int(),
+      start_seconds: z14.number(),
+      end_seconds: z14.number(),
+      note: z14.string().nullable().describe("What the shot does, in the director's words"),
+      picture: z14.string().nullable().optional().describe("The picture it uses (pictures[].id), or null: its world draws without one"),
+      world: z14.object({ part: z14.string().describe("The world it is built in: one of Kinetune's own (film-still, neon-heart\u2026)") }).optional()
     }))
   }).nullable().describe("Once written: the score's shots in song seconds (get_motion_video_preview plays it once drawn); null before"),
-  pictures: z13.array(z13.object({
-    id: z13.string().describe("p1\u2026 (the idea's), k1\u2026 (the artist's kit pictures): what a shot's picture names"),
-    name: z13.string().describe("Its name (the director's short id for it)"),
-    label: z13.string().nullable().optional().describe("What it shows, in plain words to show on its tile; null for a picture of an older plan (show name)"),
-    role: z13.string().nullable().describe("person, place, object\u2026 (null: not said)"),
-    kit: z13.object({ handle: z13.string(), kind: z13.string() }).nullable().describe("The kit piece it comes from, or null: drawn for this video"),
-    shots: z13.array(z13.number().int()).describe("The shots that use it"),
-    url: z13.string().nullable().describe("Its picture once drawn (signed, 7 days); null on a Storyboard")
+  pictures: z14.array(z14.object({
+    id: z14.string().describe("p1\u2026 (the idea's), k1\u2026 (the artist's kit pictures): what a shot's picture names"),
+    name: z14.string().describe("Its name (the director's short id for it)"),
+    label: z14.string().nullable().optional().describe("What it shows, in plain words to show on its tile; null for a picture of an older plan (show name)"),
+    role: z14.string().nullable().describe("person, place, object\u2026 (null: not said)"),
+    kit: z14.object({ handle: z14.string(), kind: z14.string() }).nullable().describe("The kit piece it comes from, or null: drawn for this video"),
+    shots: z14.array(z14.number().int()).describe("The shots that use it"),
+    url: z14.string().nullable().describe("Its picture once drawn (signed, 7 days); null on a Storyboard")
   })).nullable().optional().describe("Once written: the pictures its shots may use, each with the shots using it"),
-  draw_credits: z13.number().int().nullable().optional().describe("On a Storyboard: the most drawing it can cost now (charged what its AI calls really cost) (its pictures used, the kit pictures shown, and the director's looks): send it as credits to draw_motion_video. null otherwise"),
-  pictures_to_draw: z13.number().int().nullable().optional().describe("On a Storyboard: how many pictures drawing it draws (those its shots use, and the kit pictures shown)"),
-  problems: z13.array(z13.string()).describe("What the musical checks still flag in the score, and pictures that couldn't be drawn"),
-  production: z13.object({
-    reviews: z13.array(z13.object({
-      pass: z13.number().int().describe("1: the whole draft; 2: only the shots changed since"),
-      watched: z13.array(z13.number().int()).nullable().describe("The shots it watched (null: every shot)"),
-      verdict: z13.enum(["ship", "revise"]).describe("ship: good as it is; revise: it sent shots back. New values may be added"),
-      summary: z13.string().describe("What the critic thought, in plain words"),
-      shots: z13.array(z13.object({ index: z13.number().int(), problem: z13.string() })).describe("The shots it sent back and why"),
-      rewritten: z13.array(z13.number().int()).describe("The shots the director rewrote after it (kept only when they still land with the song)")
+  draw_credits: z14.number().int().nullable().optional().describe("On a Storyboard: the most drawing it can cost now (charged what its AI calls really cost) (its pictures used, the kit pictures shown, and the director's looks): send it as credits to draw_motion_video. null otherwise"),
+  pictures_to_draw: z14.number().int().nullable().optional().describe("On a Storyboard: how many pictures drawing it draws (those its shots use, and the kit pictures shown)"),
+  problems: z14.array(z14.string()).describe("What the musical checks still flag in the score, and pictures that couldn't be drawn"),
+  production: z14.object({
+    reviews: z14.array(z14.object({
+      pass: z14.number().int().describe("1: the whole draft; 2: only the shots changed since"),
+      watched: z14.array(z14.number().int()).nullable().describe("The shots it watched (null: every shot)"),
+      verdict: z14.enum(["ship", "revise"]).describe("ship: good as it is; revise: it sent shots back. New values may be added"),
+      summary: z14.string().describe("What the critic thought, in plain words"),
+      shots: z14.array(z14.object({ index: z14.number().int(), problem: z14.string() })).describe("The shots it sent back and why"),
+      rewritten: z14.array(z14.number().int()).describe("The shots the director rewrote after it (kept only when they still land with the song)")
     })),
-    repaired: z13.array(z13.number().int()).describe("Shots the musical checks sent back to the director and it rewrote")
+    repaired: z14.array(z14.number().int()).describe("Shots the musical checks sent back to the director and it rewrote")
   }).nullable().optional().describe("Once its score is written: how it was made, the critic's reviews (null for plans scored before this was kept)"),
-  held_credits: z13.number().int().nullable().optional().describe("While a step is written: the most it can be charged (what it holds); null otherwise"),
-  charged_credits: z13.number().int().nullable().optional().describe("Once ready: what its last step was charged, what its AI calls really cost at Kinetune's margins (never more than the price agreed to); null while writing, when failed, and for steps from before 2026-12-01"),
-  credits: z13.number().int().describe("What its steps were charged so far"),
-  created_at: z13.string(),
-  updated_at: z13.string()
+  held_credits: z14.number().int().nullable().optional().describe("While a step is written: the most it can be charged (what it holds); null otherwise"),
+  charged_credits: z14.number().int().nullable().optional().describe("Once ready: what its last step was charged, what its AI calls really cost at Kinetune's margins (never more than the price agreed to); null while writing, when failed, and for steps from before 2026-12-01"),
+  credits: z14.number().int().describe("What its steps were charged so far"),
+  created_at: z14.string(),
+  updated_at: z14.string()
 });
 var QUOTE_FIRST = "Creating needs this quote's id and spends its credits: they are reserved at creation and charged only when the video is delivered.";
-var SharingSchema = z13.object({
-  socials: z13.boolean().describe("Kinetune may also post it on its socials"),
-  credit_handle: z13.string().nullable().describe("The @handle credited there"),
-  shared_at: z13.string().describe("When it was made public"),
-  featured: z13.boolean().describe("Kinetune features it (the Community's featured row, and kinetune.com)"),
-  hidden: z13.boolean().describe("Kinetune's staff hid it: it stays out of the Community until they lift it")
+var SharingSchema = z14.object({
+  socials: z14.boolean().describe("Kinetune may also post it on its socials"),
+  credit_handle: z14.string().nullable().describe("The @handle credited there"),
+  shared_at: z14.string().describe("When it was made public"),
+  featured: z14.boolean().describe("Kinetune features it (the Community's featured row, and kinetune.com)"),
+  hidden: z14.boolean().describe("Kinetune's staff hid it: it stays out of the Community until they lift it")
 }).nullable();
-var VideoSharingSchema = z13.looseObject({
-  video_id: z13.string(),
+var VideoSharingSchema = z14.looseObject({
+  video_id: z14.string(),
   sharing: SharingSchema.describe("Its place in the Community, or null while it is private"),
-  look: z13.looseObject({
-    type: z13.literal("music-video"),
-    id: z13.string(),
-    name: z13.string(),
-    visibility: z13.enum(["private", "public"]),
-    reward_credits: z13.number().describe("Credits the workspace holds while the Look stays public")
+  look: z14.looseObject({
+    type: z14.literal("music-video"),
+    id: z14.string(),
+    name: z14.string(),
+    visibility: z14.enum(["private", "public"]),
+    reward_credits: z14.number().describe("Credits the workspace holds while the Look stays public")
   }).nullable().describe("A music video's Look (its concept) as making it public or private leaves it; null for other videos, or one without")
 });
 var SHARE_CONSENT = "rights_confirmed and socials are the user's own answers for this video, never carried over from an earlier one.";
-var VideoOutputSchema = z13.looseObject({
-  aspect_ratio: z13.enum(["9:16", "16:9", "1:1"]).describe("The format of this file"),
-  url: z13.string().optional().describe("The full-quality file"),
-  download_url: z13.string().optional().describe("The full-quality file, saved under a readable name"),
-  web_url: z13.string().optional().describe("A 720p copy, for playback"),
-  poster_url: z13.string().optional().describe("A still of the video: for a lyric video one whole lyric line on screen (the hook when it can be), for a Canvas its first frame, for a music video a frame of its first seconds"),
-  poster_seconds: z13.number().nullable().describe("Where poster_url was cut, in seconds from the start of this file (a trimmed clip counts from its own start): the cover frame offset for a post that takes one instead of an image (TikTok). Null for videos made before it was kept"),
-  preview_url: z13.string().nullable().optional().describe("A tiny preview: about 5 s of the video from its poster moment, at most 480 px on its long side, silent (H.264), a few hundred KB, for thumbnails that play many at once. Null until it is made"),
-  preview_poster_url: z13.string().nullable().optional().describe("The preview's first frame as a small WebP (a few tens of KB), at its size: show it until preview_url plays. Null until it is made"),
-  url_expires_in_seconds: z13.number().int().optional().describe("How long the links stay valid"),
-  marked: z13.boolean().optional().describe("This file carries the Kinetune mark (a Free plan lyric video); a plan removes it (POST /api/v1/videos/{video_id}/unmark)"),
-  duration_seconds: z13.number().nullable().optional(),
-  size_bytes: z13.number().int().nullable().optional(),
-  bitrate_kbps: z13.number().int().nullable().optional(),
-  web_size_bytes: z13.number().int().nullable().optional()
+var VideoOutputSchema = z14.looseObject({
+  aspect_ratio: z14.enum(["9:16", "16:9", "1:1"]).describe("The format of this file"),
+  url: z14.string().optional().describe("The full-quality file"),
+  download_url: z14.string().optional().describe("The full-quality file, saved under a readable name"),
+  web_url: z14.string().optional().describe("A 720p copy, for playback"),
+  poster_url: z14.string().optional().describe("A still of the video: for a lyric video one whole lyric line on screen (the hook when it can be), for a Canvas its first frame, for a music video a frame of its first seconds"),
+  poster_seconds: z14.number().nullable().describe("Where poster_url was cut, in seconds from the start of this file (a trimmed clip counts from its own start): the cover frame offset for a post that takes one instead of an image (TikTok). Null for videos made before it was kept"),
+  preview_url: z14.string().nullable().optional().describe("A tiny preview: about 5 s of the video from its poster moment, at most 480 px on its long side, silent (H.264), a few hundred KB, for thumbnails that play many at once. Null until it is made"),
+  preview_poster_url: z14.string().nullable().optional().describe("The preview's first frame as a small WebP (a few tens of KB), at its size: show it until preview_url plays. Null until it is made"),
+  url_expires_in_seconds: z14.number().int().optional().describe("How long the links stay valid"),
+  marked: z14.boolean().optional().describe("This file carries the Kinetune mark (a Free plan lyric video); a plan removes it (POST /api/v1/videos/{video_id}/unmark)"),
+  duration_seconds: z14.number().nullable().optional(),
+  size_bytes: z14.number().int().nullable().optional(),
+  bitrate_kbps: z14.number().int().nullable().optional(),
+  web_size_bytes: z14.number().int().nullable().optional()
 });
-var VideoQueueSchema = z13.object({
-  reason: z13.enum(["plan_limit", "render_capacity", "generator_capacity"]).describe("plan_limit: the organization already makes as many videos at once as its plan allows, so this one starts when one of them finishes (AI music videos have a limit of their own: half the plan's, rounded up). render_capacity: every render machine is busy, so parts of this video wait their turn (higher plans get a larger share of the machines). generator_capacity: every music video generator is busy, so this music video starts generating when one is free"),
-  position: z13.number().int().nullable().describe("plan_limit: its place among the organization's waiting videos (1 starts next); generator_capacity: its place among the music videos waiting for a generator; null otherwise"),
-  estimated_wait_seconds: z13.number().int().nullable().describe("render_capacity: about how long until all of it is rendering, in seconds; null otherwise")
+var VideoQueueSchema = z14.object({
+  reason: z14.enum(["plan_limit", "render_capacity", "generator_capacity"]).describe("plan_limit: the organization already makes as many videos at once as its plan allows, so this one starts when one of them finishes (AI music videos have a limit of their own: half the plan's, rounded up). render_capacity: every render machine is busy, so parts of this video wait their turn (higher plans get a larger share of the machines). generator_capacity: every music video generator is busy, so this music video starts generating when one is free"),
+  position: z14.number().int().nullable().describe("plan_limit: its place among the organization's waiting videos (1 starts next); generator_capacity: its place among the music videos waiting for a generator; null otherwise"),
+  estimated_wait_seconds: z14.number().int().nullable().describe("render_capacity: about how long until all of it is rendering, in seconds; null otherwise")
 });
-var VideoSchema = z13.looseObject({
-  id: z13.string(),
-  type: z13.enum(["lyric-video", "canvas", "music-video", "motion-video"]).describe("motion-video: a motion video. New values may be added"),
-  variation: z13.number().int(),
-  variation_count: z13.number().int(),
-  quote_id: z13.string().nullable(),
-  motion_plan_id: z13.string().nullable().optional().describe("A motion video: its newest draft (the plan it was rendered from, or with draft_first stopped at, or the latest one changed from it): watch it free (get_motion_video_preview), change its shots, then render it again (create_motion_video plan_id). Null until it is made"),
-  status: z13.enum(["queued", "processing", "completed", "drafted", "failed", "cancelled"]).describe("drafted: a motion video ordered with draft_first, its draft ready to watch (motion_plan_id), nothing rendered"),
-  stage: z13.string().describe("The step it is at while it is made"),
-  progress: z13.number().describe("0\u2013100"),
+var VideoSchema = z14.looseObject({
+  id: z14.string(),
+  type: z14.enum(["lyric-video", "canvas", "music-video", "motion-video"]).describe("motion-video: a motion video. New values may be added"),
+  variation: z14.number().int(),
+  variation_count: z14.number().int(),
+  quote_id: z14.string().nullable(),
+  motion_plan_id: z14.string().nullable().optional().describe("A motion video: its newest draft (the plan it was rendered from, or with draft_first stopped at, or the latest one changed from it): watch it free (get_motion_video_preview), change its shots, then render it again (create_motion_video plan_id). Null until it is made"),
+  status: z14.enum(["queued", "processing", "completed", "drafted", "failed", "cancelled"]).describe("drafted: a motion video ordered with draft_first, its draft ready to watch (motion_plan_id), nothing rendered"),
+  stage: z14.string().describe("The step it is at while it is made"),
+  progress: z14.number().describe("0\u2013100"),
   queue: VideoQueueSchema.nullable().describe("Why the video is waiting, while it waits (its plan's limit, or every render machine busy); null otherwise"),
-  outputs: z13.array(VideoOutputSchema).describe("One file per format, once delivered"),
-  marked: z13.boolean().optional().describe("A Free plan lyric video with the moving Kinetune mark: its files carry it (before any file is delivered: they will)"),
-  can_unmark: z13.boolean().optional().describe("The mark can be removed now (POST /api/v1/videos/{video_id}/unmark): marked, completed, not removed before, and the workspace has a plan"),
-  unmarking: z13.boolean().optional().describe("The mark is being removed: the same video renders again without it, and its files are replaced when it is done"),
-  song: z13.object({ id: z13.string().nullable(), title: z13.string().nullable(), artist_name: z13.string().nullable() }),
-  request: z13.record(z13.string(), z13.unknown()).describe("What the video was made from, with your metadata"),
-  look: z13.record(z13.string(), z13.unknown()).nullable().describe("A lyric video's design as it rendered: its lyric style's colours and type, its picture and visual"),
-  edit: z13.object({ seed: z13.number().int(), clips: z13.array(z13.record(z13.string(), z13.unknown())) }).passthrough().nullable().optional().describe("A lyric video's or a Canvas's clips as they were cut ({clip_id, at, in, duration, transition}, times from the video's start): as the request's edit they make the same cut again; null for other pictures, or before it is planned"),
-  canvas: z13.record(z13.string(), z13.unknown()).nullable().optional().describe("A Canvas: what it was made from (picture, loop, seconds) and, for stock, the credit to show"),
-  music_video: z13.object({
-    title: z13.string().nullable(),
-    concept: z13.string().describe("The idea, in a sentence or three"),
-    style: z13.string().describe("The visual style it was made in (the one asked for, or the director's pick)"),
-    clips: z13.number().int().describe("How many clips it is generated in"),
-    on_screen: z13.enum(["artist", "cast", "none"]).optional().describe("Who is on screen: the artist, a cast or no one"),
-    world: z13.object({ setting: z13.string(), look: z13.string().nullable().optional().describe('The era and style every place of the video shares ("modern minimalist", "1970s retro"): its places are found and drawn in it so they belong together; null on storyboards written before 2026-11-23'), wardrobe: z13.string(), light: z13.string() }),
-    shots: z13.array(z13.object({
-      index: z13.number().int(),
-      start_seconds: z13.number(),
-      end_seconds: z13.number(),
-      section: z13.string().nullable(),
-      lyrics: z13.string(),
-      summary: z13.string(),
-      frame_url: z13.string().nullable().optional().describe("Delivered: a picture of the shot as it came out (from its middle; signed, 7 days); null for a video delivered before these pictures")
+  outputs: z14.array(VideoOutputSchema).describe("One file per format, once delivered"),
+  marked: z14.boolean().optional().describe("A Free plan lyric video with the moving Kinetune mark: its files carry it (before any file is delivered: they will)"),
+  can_unmark: z14.boolean().optional().describe("The mark can be removed now (POST /api/v1/videos/{video_id}/unmark): marked, completed, not removed before, and the workspace has a plan"),
+  unmarking: z14.boolean().optional().describe("The mark is being removed: the same video renders again without it, and its files are replaced when it is done"),
+  song: z14.object({ id: z14.string().nullable(), title: z14.string().nullable(), artist_name: z14.string().nullable() }),
+  request: z14.record(z14.string(), z14.unknown()).describe("What the video was made from, with your metadata"),
+  look: z14.record(z14.string(), z14.unknown()).nullable().describe("A lyric video's design as it rendered: its lyric style's colours and type, its picture and visual"),
+  edit: z14.object({ seed: z14.number().int(), clips: z14.array(z14.record(z14.string(), z14.unknown())) }).passthrough().nullable().optional().describe("A lyric video's or a Canvas's clips as they were cut ({clip_id, at, in, duration, transition}, times from the video's start): as the request's edit they make the same cut again; null for other pictures, or before it is planned"),
+  canvas: z14.record(z14.string(), z14.unknown()).nullable().optional().describe("A Canvas: what it was made from (picture, loop, seconds) and, for stock, the credit to show"),
+  music_video: z14.object({
+    title: z14.string().nullable(),
+    concept: z14.string().describe("The idea, in a sentence or three"),
+    style: z14.string().describe("The visual style it was made in (the one asked for, or the director's pick)"),
+    clips: z14.number().int().describe("How many clips it is generated in"),
+    on_screen: z14.enum(["artist", "cast", "none"]).optional().describe("Who is on screen: the artist, a cast or no one"),
+    world: z14.object({ setting: z14.string(), look: z14.string().nullable().optional().describe('The era and style every place of the video shares ("modern minimalist", "1970s retro"): its places are found and drawn in it so they belong together; null on storyboards written before 2026-11-23'), wardrobe: z14.string(), light: z14.string() }),
+    shots: z14.array(z14.object({
+      index: z14.number().int(),
+      start_seconds: z14.number(),
+      end_seconds: z14.number(),
+      section: z14.string().nullable(),
+      lyrics: z14.string(),
+      summary: z14.string(),
+      frame_url: z14.string().nullable().optional().describe("Delivered: a picture of the shot as it came out (from its middle; signed, 7 days); null for a video delivered before these pictures")
     })).describe("Each clip's beat, timed from the start of the video"),
-    review: z13.array(z13.object({
-      shot: z13.number().int().min(1).describe("The shot (its index in shots)"),
-      verdict: z13.enum(["fix", "better"]).describe("fix: needs a fix; better: could be better"),
-      finding: z13.string().describe("What is wrong, in one plain line"),
-      note: z13.string().describe("A revision note written from the finding, usable (as is or edited) as the shot's note when revising it"),
-      at_seconds: z13.number().describe("Where it starts, in seconds from the start of the video"),
-      check: z13.enum(["faces", "mouth_backing", "mouth_silence", "lip_sync", "unasked"]).describe("What found it: faces (more faces than the shot has people), mouth_backing / mouth_silence (lips moving where only backing vocals, or nobody, sing), unasked (text, a logo or a prop nobody asked for)")
+    review: z14.array(z14.object({
+      shot: z14.number().int().min(1).describe("The shot (its index in shots)"),
+      verdict: z14.enum(["fix", "better"]).describe("fix: needs a fix; better: could be better"),
+      finding: z14.string().describe("What is wrong, in one plain line"),
+      note: z14.string().describe("A revision note written from the finding, usable (as is or edited) as the shot's note when revising it"),
+      at_seconds: z14.number().describe("Where it starts, in seconds from the start of the video"),
+      check: z14.enum(["faces", "mouth_backing", "mouth_silence", "lip_sync", "unasked"]).describe("What found it: faces (more faces than the shot has people), mouth_backing / mouth_silence (lips moving where only backing vocals, or nobody, sing), unasked (text, a logo or a prop nobody asked for)")
     })).nullable().optional().describe("Delivered: the director's look at every shot once they were joined, one item per shot that needs a fix or could be better (an empty list: every shot passed; null: not looked at, a video delivered before it). Nothing is made again on its own: revising is the artist's choice, priced before it is made"),
-    lip_sync: z13.array(z13.object({ shot: z13.number().int().min(1), offset_seconds: z13.number().describe("How far the lips were off the lead vocal") })).optional().meta({ deprecated: true, "x-sunset": LIP_SYNC_SUNSET }).describe(`Deprecated: always empty. Kinetune no longer moves a delivered shot's picture. Goes on ${LIP_SYNC_SUNSET}.`),
-    test: z13.object({ shots: z13.array(z13.number().int()).describe("The plan's shots it makes (their index in the plan)"), start_seconds: z13.number(), end_seconds: z13.number() }).nullable().optional().describe("A test of a plan (ordered with test: true): the plan's shots it made and their seconds in the song; null for a whole video")
+    lip_sync: z14.array(z14.object({ shot: z14.number().int().min(1), offset_seconds: z14.number().describe("How far the lips were off the lead vocal") })).optional().meta({ deprecated: true, "x-sunset": LIP_SYNC_SUNSET }).describe(`Deprecated: always empty. Kinetune no longer moves a delivered shot's picture. Goes on ${LIP_SYNC_SUNSET}.`),
+    test: z14.object({ shots: z14.array(z14.number().int()).describe("The plan's shots it makes (their index in the plan)"), start_seconds: z14.number(), end_seconds: z14.number() }).nullable().optional().describe("A test of a plan (ordered with test: true): the plan's shots it made and their seconds in the song; null for a whole video")
   }).nullable().optional().describe("A music video's plan, once the director made it (null before)"),
-  quoted_credits: z13.number().nullable(),
-  charged_credits: z13.number().nullable(),
-  error: z13.string().nullable(),
-  error_code: z13.string().nullable(),
-  retry_of_job_id: z13.string().nullable(),
+  quoted_credits: z14.number().nullable(),
+  charged_credits: z14.number().nullable(),
+  error: z14.string().nullable(),
+  error_code: z14.string().nullable(),
+  retry_of_job_id: z14.string().nullable(),
   sharing: SharingSchema.optional().describe("Its place in the Community, or null while it is private"),
-  created_at: z13.string(),
-  updated_at: z13.string()
+  created_at: z14.string(),
+  updated_at: z14.string()
 });
 var CALLBACK_EVENTS = ["video.completed", "video.drafted", "video.failed", "video.cancelled"];
 var OPERATIONS = [
@@ -3238,11 +3338,11 @@ var OPERATIONS = [
     group: "account",
     title: "Get the account",
     summary: "Who you are signed in as, the organization (workspace) and its credit balance",
-    description: "Returns the organization the credentials act for (the workspace, as the app calls it; type artist holds one artist, label a roster, creator projects), how they authenticate and their scopes, the credit balance (available, monthly, top-ups) and its plan, if any: active says whether it lets the workspace create (without an active plan, creating answers 402 plan_required), storage (used_bytes against limit_bytes: an upload or new video that does not fit answers 402 storage_full, and deleting videos or archiving songs frees space at once), limits.clip_sources (how many clip sources, library moods and your folders together, one clips video may draw from on this plan; more answers 402 plan_required), limits.artists (how many active artists, a creator workspace's projects, the workspace holds on this plan: 1 for an artist workspace, null unlimited; one more answers create_artist 402 plan_required) against organization.artist_count, where it is billed, when the period ends, and a downgrade or interval switch waiting for the renewal as scheduled_change. Without a plan, free_song says where the person stands on the Free plan (signed in as them, never with an API key, where it is null, as it is with a plan): songs_per_month new songs, videos_per_month lyric videos and canvases_per_month Canvases a month, starting again at resets_at (UTC months). state is this month's free song: available (a new song can use it now), unverified (they confirm their email first), used (its song_id and title) or taken (it went to another workspace or account). video and canvas, once the workspace has a free song: each kind's made and left this month, available while left is above 0. A free video is a lyric video of one of the workspace's free songs in one aspect ratio, of at most video_max_seconds of it (a trim: a part of a longer song), or a Canvas of it from clips, the cover or a visualizer (not a generated picture), quoted and created as usual: it holds no credits; anything else answers 402 plan_required. Monthly credits reset every month; top-ups never expire. referral is the person's invite to share, code and link (get_referrals says what a friend and they get), or null while the program is paused. On the organization, " + IMAGE_FALLBACK,
+    description: "Returns the organization the credentials act for (the workspace, as the app calls it; type artist holds one artist, label a roster, creator projects), how they authenticate and their scopes, the credit balance (available, monthly, top-ups; awaiting_payment: a renewal's monthly credits, locked until its payment goes through) and its plan, if any: active says whether it lets the workspace create (without an active plan, creating answers 402 plan_required), storage (used_bytes against limit_bytes: an upload or new video that does not fit answers 402 storage_full, and deleting videos or archiving songs frees space at once), limits.clip_sources (how many clip sources, library moods and your folders together, one clips video may draw from on this plan; more answers 402 plan_required), limits.artists (how many active artists, a creator workspace's projects, the workspace holds on this plan: 1 for an artist workspace, null unlimited; one more answers create_artist 402 plan_required) against organization.artist_count, limits.songs (the plan's new songs this month, uploaded and imported alike: monthly, added, left and resets_at; null is unlimited; one more answers 402 plan_required), where it is billed, when the period ends, and a downgrade or interval switch waiting for the renewal as scheduled_change. Without a plan, free_song says where the person stands on the Free plan (signed in as them, never with an API key, where it is null, as it is with a plan): songs_per_month new songs, videos_per_month lyric videos and canvases_per_month Canvases a month, starting again at resets_at (UTC months). state is this month's free song: available (a new song can use it now), unverified (they confirm their email first), used (its song_id and title) or taken (it went to another workspace or account). video and canvas, once the workspace has a free song: each kind's made and left this month, available while left is above 0. A free video is a lyric video of one of the workspace's free songs in one aspect ratio, of at most video_max_seconds of it (a trim: a part of a longer song), or a Canvas of it from clips, the cover or a visualizer (not a generated picture), quoted and created as usual: it holds no credits; anything else answers 402 plan_required. Monthly credits reset every month; top-ups never expire. referral is the person's invite to share, code and link (get_referrals says what a friend and they get), or null while the program is paused. On the organization, " + IMAGE_FALLBACK,
     method: "GET",
     path: "/api/v1/account",
     scopes: ["videos:read", "music:read", "library:read"],
-    input: z13.object({}),
+    input: z14.object({}),
     readOnly: true,
     destructive: false,
     idempotent: true,
@@ -3276,11 +3376,11 @@ var OPERATIONS = [
     group: "account",
     title: "List the options",
     summary: "Video types, lyric styles, clip moods, formats and the current credit prices",
-    description: "Everything a request can choose from (colours: the colour sets a lyric video's look.colours takes, each with its text, muted, accent, accent2 and shade), with the credit table (plans and credit_packs: the plan catalog the app shows, each plan's monthly credits, limits (artists: the active artists or projects a label or creator workspace holds, null unlimited, when the plan sets it), features and shelf, its prices in cents and the app's highlighted one, and each pack's credits and price; reference only, nothing is bought through the API; music_video.categories: each kind, with demos, the real music videos of it Kinetune chose: one per model (model: its id) and a fallback (model null) for a model without its own; each with sound in video_url, a few silent seconds from its poster moment hover_seconds in hover_url, its poster in still_url, made_with: the model and quality it was made with, and story: its brief, the director's idea and its shots; signed for about a week; demo is the fallback alone, as before. motion_video.kinds, only where motion videos are open to you: each kind with its demo, the same way. music_video.styles: each visual style (how the video is rendered), with its one picture: image_url (512 px square WebP) and thumbnail_url (160 px); its demo and demos are deprecated (still given until 2027-05-05: use image_url). music_video.models[].guide: what each model is best for (best_for), its strengths and weaknesses, the kinds it suits, its sharpest resolution (max_quality), public benchmark scores (board, entry, score, source, url, date) and page_url, the page comparing them; music_video.categories[].recommended_model: the offered model to suggest for that kind when the person hasn't named one. music_video.models[].lip_sync: whether the model lip-syncs to the artist's own song; false: nobody sings on camera in its videos (made with no lip-sync, under the original song), it makes only the kinds with a description_without_singing, and shows them with those words. The catalog is set by Kinetune's admins and can change; a subscription keeps what it was bought with. credits.character_sheet: what drawing one character sheet costs now. credits.kit_describe: what drawing one outfit, place or prop from words costs now (describe_kit_piece). credits.cover: what a round of covers costs now, counts by how many (1 to 4), and redraw, one cover redrawn with a note. credits.song: what a song made costs now: takes, one take of each model everyone is offered at its usual length (model, label, credits; each take is a different song) and at each length it offers (by_length: seconds, credits; a model that picks its own length: its usual one alone), write_lyrics (lyrics written for you) and voice (setting up the artist's voice, once); the same numbers song.models and a new song's quote give. credits.examples: what a lyric video of a song_seconds song costs now in one 9:16 format, as lyric_video, and clips: the same for the parts of a song people post (seconds: 15, 30, 60). clip_moods: Stock, the clip collections Kinetune keeps for everyone (free): each with id, name, group (kinetune or stock) and group_name, the heading people see (Feelings: moods, mostly tall; Places & textures: real footage), clips (how many are ready), tall and wide (how many of each shape) and poster_url.",
+    description: "Everything a request can choose from (colours: the colour sets a lyric video's look.colours takes, each with its text, muted, accent, accent2 and shade), with the credit table (plans and credit_packs: the plan catalog the app shows, each plan's monthly credits, limits (artists: the active artists or projects a label or creator workspace holds, null unlimited, when the plan sets it), features and shelf, its prices in cents and the app's highlighted one, and each pack's credits and price; reference only, nothing is bought through the API; music_video.categories: each kind, with demos, the real music videos of it Kinetune chose: one per model (model: its id) and a fallback (model null) for a model without its own; each with sound in video_url, a few silent seconds from its poster moment hover_seconds in hover_url, its poster in still_url, made_with: the model and quality it was made with, and story: its brief, the director's idea and its shots; signed for about a week; demo is the fallback alone, as before. motion_video.kinds, only where motion videos are open to you: each kind with its demo, the same way. music_video.styles: each visual style (how the video is rendered), with its one picture: image_url (512 px square WebP) and thumbnail_url (160 px); its demo and demos are deprecated (still given until 2027-05-05: use image_url). music_video.models[].guide: what each model is best for (best_for), its strengths and weaknesses, the kinds it suits, its sharpest resolution (max_quality), public benchmark scores (board, entry, score, source, url, date) and page_url, the page comparing them; music_video.categories[].recommended_model: the offered model to suggest for that kind when the person hasn't named one. music_video.models[].lip_sync: whether the model lip-syncs to the artist's own song; false: nobody sings on camera in its videos (made with no lip-sync, under the original song), it makes only the kinds with a description_without_singing, and shows them with those words. The catalog is set by Kinetune's admins and can change; a subscription keeps what it was bought with. credits.character_sheet: what drawing one character sheet costs now. credits.character_read: what starting a character costs now: read (photos, a sheet or a description) and camera (the camera's shots). credits.kit_describe: what drawing one outfit, place or prop from words costs now (describe_kit_piece). credits.cover: what a round of covers costs now, counts by how many (1 to 4), and redraw, one cover redrawn with a note. credits.song: what a song made costs now: takes, one take of each model everyone is offered at its usual length (model, label, credits; each take is a different song) and at each length it offers (by_length: seconds, credits; a model that picks its own length: its usual one alone), write_lyrics (lyrics written for you) and voice (setting up the artist's voice, once); the same numbers song.models and a new song's quote give. credits.examples: what a lyric video of a song_seconds song costs now in one 9:16 format, as lyric_video, and clips: the same for the parts of a song people post (seconds: 15, 30, 60). clip_moods: Stock, the clip collections Kinetune keeps for everyone (free): each with id, name, group (kinetune or stock) and group_name, the heading people see (Feelings: moods, mostly tall; Places & textures: real footage), clips (how many are ready), tall and wide (how many of each shape) and poster_url.",
     method: "GET",
     path: "/api/v1/options",
     scopes: ["videos:read", "music:read", "library:read"],
-    input: z13.object({}),
+    input: z14.object({}),
     readOnly: true,
     destructive: false,
     idempotent: true,
@@ -3296,7 +3396,7 @@ var OPERATIONS = [
     method: "GET",
     path: "/api/v1/organizations",
     scopes: ["organizations:read"],
-    input: z13.object({}),
+    input: z14.object({}),
     readOnly: true,
     destructive: false,
     idempotent: true,
@@ -3312,9 +3412,9 @@ var OPERATIONS = [
     method: "POST",
     path: "/api/v1/organizations",
     scopes: ["organizations:write"],
-    input: z13.object({
-      name: z13.string().trim().min(2).max(80).describe("The workspace name, as people see it in the app (an artist workspace usually carries the artist name)"),
-      type: z13.enum(["artist", "label", "creator"]).describe("artist: one artist and its songs; label: a roster of artists (or a team working for them); creator: projects (artists in the API) whose performer is optional")
+    input: z14.object({
+      name: z14.string().trim().min(2).max(80).describe("The workspace name, as people see it in the app (an artist workspace usually carries the artist name)"),
+      type: z14.enum(["artist", "label", "creator"]).describe("artist: one artist and its songs; label: a roster of artists (or a team working for them); creator: projects (artists in the API) whose performer is optional")
     }),
     readOnly: false,
     destructive: false,
@@ -3332,9 +3432,9 @@ var OPERATIONS = [
     method: "PATCH",
     path: "/api/v1/organization",
     scopes: ["organizations:write"],
-    input: z13.object({
-      name: z13.string().trim().min(2).max(80).optional().describe("The new workspace name"),
-      type: z13.enum(["artist", "label", "creator"]).optional().describe("artist (one artist), label (a roster) or creator (projects)")
+    input: z14.object({
+      name: z14.string().trim().min(2).max(80).optional().describe("The new workspace name"),
+      type: z14.enum(["artist", "label", "creator"]).optional().describe("artist (one artist), label (a roster) or creator (projects)")
     }),
     readOnly: false,
     destructive: false,
@@ -3352,7 +3452,7 @@ var OPERATIONS = [
     method: "GET",
     path: "/api/v1/referrals",
     scopes: ["videos:read", "music:read", "library:read"],
-    input: z13.object({}),
+    input: z14.object({}),
     readOnly: true,
     destructive: false,
     idempotent: true,
@@ -3369,13 +3469,13 @@ var OPERATIONS = [
     method: "POST",
     path: "/api/v1/referrals/claim",
     scopes: ["videos:write", "music:write", "organizations:write"],
-    input: z13.object({ code: z13.string().trim().min(3).max(200).describe("The invite code, or the whole invite link") }),
+    input: z14.object({ code: z14.string().trim().min(3).max(200).describe("The invite code, or the whole invite link") }),
     readOnly: false,
     destructive: false,
     idempotent: true,
     cli: ["referrals", "claim"],
     mcp: "claim_referral_code",
-    output: { name: "ReferralClaim", schema: z13.object({ ok: z13.literal(true) }) },
+    output: { name: "ReferralClaim", schema: z14.object({ ok: z14.literal(true) }) },
     example: { code: "ninavale" }
   },
   /* Artists */
@@ -3388,7 +3488,7 @@ var OPERATIONS = [
     method: "GET",
     path: "/api/v1/artists",
     scopes: ["music:read", "videos:read"],
-    input: z13.object({ ...search("Part of the artist name") }),
+    input: z14.object({ ...search("Part of the artist name") }),
     readOnly: true,
     destructive: false,
     idempotent: true,
@@ -3404,7 +3504,7 @@ var OPERATIONS = [
     method: "POST",
     path: "/api/v1/artists",
     scopes: ["music:write", "videos:write"],
-    input: z13.object({ name: z13.string().trim().min(1).max(200).describe("The artist name"), catalog_artist_id: z13.string().regex(/^\d{1,15}$/).optional(), catalog_confirmed: z13.boolean().optional().describe("true: the user confirmed they manage the selected artist") }),
+    input: z14.object({ name: z14.string().trim().min(1).max(200).describe("The artist name"), catalog_artist_id: z14.string().regex(/^\d{1,15}$/).optional(), catalog_confirmed: z14.boolean().optional().describe("true: the user confirmed they manage the selected artist") }),
     readOnly: false,
     destructive: false,
     idempotent: false,
@@ -3421,7 +3521,7 @@ var OPERATIONS = [
     method: "GET",
     path: "/api/v1/artists/{artist_id}",
     scopes: ["music:read", "videos:read"],
-    input: z13.object({ artist_id: artistId }),
+    input: z14.object({ artist_id: artistId }),
     readOnly: true,
     destructive: false,
     idempotent: true,
@@ -3437,13 +3537,13 @@ var OPERATIONS = [
     method: "PATCH",
     path: "/api/v1/artists/{artist_id}",
     scopes: ["music:write", "videos:write"],
-    input: z13.object({
+    input: z14.object({
       artist_id: artistId,
-      name: z13.string().trim().min(1).max(200).optional().describe("The new name"),
-      catalog_artist_id: z13.string().regex(/^\d{1,15}$/).nullable().optional().describe("Their catalog profile id (from a catalog search), or null to unlink"),
-      catalog_confirmed: z13.boolean().optional().describe("Required and true when connecting a catalog profile"),
-      spotify_artist_id: z13.string().max(200).nullable().optional().describe("Their Spotify artist id or open.spotify.com/artist link, or null"),
-      links: z13.record(z13.enum(ARTIST_LINK_KINDS), z13.string().max(500).nullable()).optional().describe("Their pages by site: apple_music, spotify, youtube, instagram, tiktok, website (https); null removes one")
+      name: z14.string().trim().min(1).max(200).optional().describe("The new name"),
+      catalog_artist_id: z14.string().regex(/^\d{1,15}$/).nullable().optional().describe("Their catalog profile id (from a catalog search), or null to unlink"),
+      catalog_confirmed: z14.boolean().optional().describe("Required and true when connecting a catalog profile"),
+      spotify_artist_id: z14.string().max(200).nullable().optional().describe("Their Spotify artist id or open.spotify.com/artist link, or null"),
+      links: z14.record(z14.enum(ARTIST_LINK_KINDS), z14.string().max(500).nullable()).optional().describe("Their pages by site: apple_music, spotify, youtube, instagram, tiktok, website (https); null removes one")
     }),
     readOnly: false,
     destructive: false,
@@ -3461,7 +3561,7 @@ var OPERATIONS = [
     method: "GET",
     path: "/api/v1/catalog/artists",
     scopes: ["music:read", "videos:read"],
-    input: z13.object({ q: z13.string().trim().min(1).max(200).describe("The artist name, or their Apple Music artist link") }),
+    input: z14.object({ q: z14.string().trim().min(1).max(200).describe("The artist name, or their Apple Music artist link") }),
     readOnly: true,
     destructive: false,
     idempotent: true,
@@ -3478,11 +3578,11 @@ var OPERATIONS = [
     method: "POST",
     path: "/api/v1/artists/{artist_id}/catalog",
     scopes: ["music:write", "videos:write"],
-    input: z13.object({
+    input: z14.object({
       artist_id: artistId,
-      catalog_artist_id: z13.string().regex(/^\d{1,15}$/).describe("Their catalog profile id (from a catalog search)"),
-      catalog_confirmed: z13.boolean().optional().describe("true: the user confirmed they manage the selected artist"),
-      rename_to_catalog_name: z13.boolean().optional().describe("true: the profile has another name, and the user agreed to rename the artist to it (left out: a different name is refused)")
+      catalog_artist_id: z14.string().regex(/^\d{1,15}$/).describe("Their catalog profile id (from a catalog search)"),
+      catalog_confirmed: z14.boolean().optional().describe("true: the user confirmed they manage the selected artist"),
+      rename_to_catalog_name: z14.boolean().optional().describe("true: the profile has another name, and the user agreed to rename the artist to it (left out: a different name is refused)")
     }),
     readOnly: false,
     destructive: false,
@@ -3500,7 +3600,7 @@ var OPERATIONS = [
     method: "DELETE",
     path: "/api/v1/artists/{artist_id}",
     scopes: ["music:write", "videos:write"],
-    input: z13.object({ artist_id: artistId }),
+    input: z14.object({ artist_id: artistId }),
     readOnly: false,
     destructive: true,
     idempotent: true,
@@ -3516,7 +3616,7 @@ var OPERATIONS = [
     method: "POST",
     path: "/api/v1/artists/{artist_id}/image",
     scopes: ["music:write", "videos:write"],
-    input: z13.object({
+    input: z14.object({
       artist_id: artistId,
       image_url: httpsUrl("the image").optional().describe("A public https URL of the image (a file on your computer: an upload's file_url, or the CLI uploads it)"),
       crop: PICTURE_CROP.describe("The square to keep, in fractions of the image; centered when omitted")
@@ -3538,7 +3638,7 @@ var OPERATIONS = [
     method: "DELETE",
     path: "/api/v1/artists/{artist_id}/image",
     scopes: ["music:write", "videos:write"],
-    input: z13.object({ artist_id: artistId }),
+    input: z14.object({ artist_id: artistId }),
     readOnly: false,
     destructive: true,
     idempotent: true,
@@ -3555,13 +3655,13 @@ var OPERATIONS = [
     method: "GET",
     path: "/api/v1/artists/{artist_id}/profiles",
     scopes: ["music:read", "videos:read"],
-    input: z13.object({ artist_id: artistId }),
+    input: z14.object({ artist_id: artistId }),
     readOnly: true,
     destructive: false,
     idempotent: true,
     cli: ["artists", "profiles", "list"],
     mcp: "list_artist_profiles",
-    output: { name: "ArtistProfiles", schema: z13.object({ profiles: z13.array(ArtistLinkSchema), removed: z13.array(ArtistLinkSchema), discovery: ArtistDiscoverySchema }) }
+    output: { name: "ArtistProfiles", schema: z14.object({ profiles: z14.array(ArtistLinkSchema), removed: z14.array(ArtistLinkSchema), discovery: ArtistDiscoverySchema }) }
   },
   {
     id: "artists.profiles.confirm_all",
@@ -3572,7 +3672,7 @@ var OPERATIONS = [
     method: "POST",
     path: "/api/v1/artists/{artist_id}/profiles/confirm",
     scopes: ["music:write", "videos:write"],
-    input: z13.object({ artist_id: artistId }),
+    input: z14.object({ artist_id: artistId }),
     readOnly: false,
     destructive: false,
     idempotent: true,
@@ -3588,7 +3688,7 @@ var OPERATIONS = [
     method: "POST",
     path: "/api/v1/artists/{artist_id}/profiles",
     scopes: ["music:write", "videos:write"],
-    input: z13.object({ artist_id: artistId, url: z13.string().min(3).max(2e3).describe("The link (https)"), platform: z13.string().max(40).optional().describe("The service id when the address alone doesn\u2019t say it"), title: z13.string().max(80).optional().describe("A title shown instead of the service name") }),
+    input: z14.object({ artist_id: artistId, url: z14.string().min(3).max(2e3).describe("The link (https)"), platform: z14.string().max(40).optional().describe("The service id when the address alone doesn\u2019t say it"), title: z14.string().max(80).optional().describe("A title shown instead of the service name") }),
     readOnly: false,
     destructive: false,
     idempotent: false,
@@ -3606,7 +3706,7 @@ var OPERATIONS = [
     method: "PATCH",
     path: "/api/v1/artists/{artist_id}/profiles",
     scopes: ["music:write", "videos:write"],
-    input: z13.object({ artist_id: artistId, order: z13.array(z13.string().max(60)).max(200).describe("Profile ids in order") }),
+    input: z14.object({ artist_id: artistId, order: z14.array(z14.string().max(60)).max(200).describe("Profile ids in order") }),
     readOnly: false,
     destructive: false,
     idempotent: true,
@@ -3622,7 +3722,7 @@ var OPERATIONS = [
     method: "PATCH",
     path: "/api/v1/artists/{artist_id}/profiles/{profile_id}",
     scopes: ["music:write", "videos:write"],
-    input: z13.object({ artist_id: artistId, profile_id: id2("profile"), url: z13.string().max(2e3).optional(), title: z13.string().max(80).nullable().optional(), state: z13.enum(["shown", "hidden"]).optional(), confirmed: z13.boolean().optional(), position: z13.number().int().min(0).optional() }),
+    input: z14.object({ artist_id: artistId, profile_id: id2("profile"), url: z14.string().max(2e3).optional(), title: z14.string().max(80).nullable().optional(), state: z14.enum(["shown", "hidden"]).optional(), confirmed: z14.boolean().optional(), position: z14.number().int().min(0).optional() }),
     readOnly: false,
     destructive: false,
     idempotent: true,
@@ -3639,7 +3739,7 @@ var OPERATIONS = [
     method: "DELETE",
     path: "/api/v1/artists/{artist_id}/profiles/{profile_id}",
     scopes: ["music:write", "videos:write"],
-    input: z13.object({ artist_id: artistId, profile_id: id2("profile") }),
+    input: z14.object({ artist_id: artistId, profile_id: id2("profile") }),
     readOnly: false,
     destructive: true,
     idempotent: true,
@@ -3655,7 +3755,7 @@ var OPERATIONS = [
     method: "POST",
     path: "/api/v1/artists/{artist_id}/profiles/discover",
     scopes: ["music:write", "videos:write"],
-    input: z13.object({ artist_id: artistId }),
+    input: z14.object({ artist_id: artistId }),
     readOnly: false,
     destructive: false,
     idempotent: true,
@@ -3671,7 +3771,7 @@ var OPERATIONS = [
     method: "GET",
     path: "/api/v1/artists/{artist_id}/page",
     scopes: ["music:read", "videos:read"],
-    input: z13.object({ artist_id: artistId }),
+    input: z14.object({ artist_id: artistId }),
     readOnly: true,
     destructive: false,
     idempotent: true,
@@ -3704,7 +3804,7 @@ var OPERATIONS = [
     method: "GET",
     path: "/api/v1/artists/{artist_id}/page/preview",
     scopes: ["music:read", "videos:read"],
-    input: z13.object({ artist_id: artistId }),
+    input: z14.object({ artist_id: artistId }),
     readOnly: true,
     destructive: false,
     idempotent: true,
@@ -3720,7 +3820,7 @@ var OPERATIONS = [
     method: "POST",
     path: "/api/v1/artists/{artist_id}/page/publish",
     scopes: ["music:write", "videos:write"],
-    input: z13.object({ artist_id: artistId }),
+    input: z14.object({ artist_id: artistId }),
     readOnly: false,
     destructive: false,
     idempotent: true,
@@ -3736,7 +3836,7 @@ var OPERATIONS = [
     method: "POST",
     path: "/api/v1/artists/{artist_id}/page/unpublish",
     scopes: ["music:write", "videos:write"],
-    input: z13.object({ artist_id: artistId }),
+    input: z14.object({ artist_id: artistId }),
     readOnly: false,
     destructive: true,
     idempotent: true,
@@ -3752,7 +3852,7 @@ var OPERATIONS = [
     method: "GET",
     path: "/api/v1/artists/{artist_id}/page/stats",
     scopes: ["music:read", "videos:read"],
-    input: z13.object({ artist_id: artistId, days: z13.number().int().min(1).max(365).optional().describe("The period in days (default 30)") }),
+    input: z14.object({ artist_id: artistId, days: z14.number().int().min(1).max(365).optional().describe("The period in days (default 30)") }),
     readOnly: true,
     destructive: false,
     idempotent: true,
@@ -3768,7 +3868,7 @@ var OPERATIONS = [
     method: "POST",
     path: "/api/v1/artists/{artist_id}/handle",
     scopes: ["music:write", "videos:write"],
-    input: z13.object({ artist_id: artistId, handle: z13.string().min(3).max(31).describe("The address, without kinetune.com/@"), take_from_profile: z13.boolean().optional().describe("Move your own username here") }),
+    input: z14.object({ artist_id: artistId, handle: z14.string().min(3).max(31).describe("The address, without kinetune.com/@"), take_from_profile: z14.boolean().optional().describe("Move your own username here") }),
     readOnly: false,
     destructive: false,
     idempotent: true,
@@ -3785,7 +3885,7 @@ var OPERATIONS = [
     method: "GET",
     path: "/api/v1/handles/{handle}",
     scopes: ["music:read", "videos:read"],
-    input: z13.object({ handle: z13.string().min(1).max(60).describe("The address to check"), artist_id: artistId.optional() }),
+    input: z14.object({ handle: z14.string().min(1).max(60).describe("The address to check"), artist_id: artistId.optional() }),
     readOnly: true,
     destructive: false,
     idempotent: true,
@@ -3803,7 +3903,7 @@ var OPERATIONS = [
     method: "GET",
     path: "/api/v1/characters",
     scopes: ["music:read", "videos:read"],
-    input: z13.object({
+    input: z14.object({
       artist_id: artistId.optional().describe("Only this artist's character"),
       owner_artist_id: artistId.optional().describe("Only those in this artist's kit: their own character and the people kept for them"),
       for_artist_id: artistId.optional().describe("Those a video of this artist's songs can show: theirs first, then those other artists shared")
@@ -3823,7 +3923,7 @@ var OPERATIONS = [
     method: "GET",
     path: "/api/v1/characters/{character_id}/face-check",
     scopes: ["music:read", "videos:read"],
-    input: z13.object({ character_id: z13.string().min(1).describe("The character id (kit_\u2026)"), model: z13.enum(MUSIC_VIDEO_MODEL_IDS).describe("The music video model") }),
+    input: z14.object({ character_id: z14.string().min(1).describe("The character id (kit_\u2026)"), model: z14.enum(MUSIC_VIDEO_MODEL_IDS).describe("The music video model") }),
     readOnly: true,
     destructive: false,
     idempotent: true,
@@ -3839,10 +3939,10 @@ var OPERATIONS = [
     method: "POST",
     path: "/api/v1/characters/{character_id}/face-check",
     scopes: ["music:write", "videos:write"],
-    input: z13.object({
-      character_id: z13.string().min(1).describe("The character id (kit_\u2026)"),
-      model: z13.enum(MUSIC_VIDEO_MODEL_IDS).describe("The music video model it is for"),
-      consent: z13.literal(true).describe("The person agreed to the face check")
+    input: z14.object({
+      character_id: z14.string().min(1).describe("The character id (kit_\u2026)"),
+      model: z14.enum(MUSIC_VIDEO_MODEL_IDS).describe("The music video model it is for"),
+      consent: z14.literal(true).describe("The person agreed to the face check")
     }),
     readOnly: false,
     destructive: false,
@@ -3859,7 +3959,7 @@ var OPERATIONS = [
     method: "DELETE",
     path: "/api/v1/characters/{character_id}/face-check",
     scopes: ["music:write", "videos:write"],
-    input: z13.object({ character_id: z13.string().min(1).describe("The character id (kit_\u2026)"), model: z13.enum(MUSIC_VIDEO_MODEL_IDS).optional().describe("The music video model it was for; left out, every face check of this person") }),
+    input: z14.object({ character_id: z14.string().min(1).describe("The character id (kit_\u2026)"), model: z14.enum(MUSIC_VIDEO_MODEL_IDS).optional().describe("The music video model it was for; left out, every face check of this person") }),
     readOnly: false,
     destructive: true,
     idempotent: true,
@@ -3871,15 +3971,16 @@ var OPERATIONS = [
     group: "artists",
     title: "Start a character",
     summary: "Photos of a person to draw a sheet from, a finished sheet to add, the camera's six shots, or a made-up person described in words",
-    description: `mode generate: 1 to 6 photos of one person (any angles); they are read (a clear face is needed, someone else is set aside) and given a base outfit line, which can be edited before drawing (priced in credits). mode add: one finished sheet, read (one person, a clear face, the views it shows, any text on it) and kept as it is, free. mode camera: the six shots of Take from camera, in its order (the face from the front, the head turned left and right, the whole body from the front, the side and the back), or the three head shots when the body is skipped, each cut out and laid out as the standard sheet, which then goes the way of mode add (free; the shots themselves are not kept). mode describe: a made-up person from a description (description: looks, age, build, hair, style; no photos), read first (one person of any age, made up: never a real or famous person, 422 otherwise) and given a base outfit line, then drawn like photos (priced in credits) and kept as AI-made. Photos, sheets and shots only with the rights to use these images (rights_confirmed). Uploads are kept until the character is kept, or a day; a sheet drawn and paid for, 30 days (among the sheets waiting to be kept). modes generate and describe need an active plan (402 plan_required without one); modes add and camera work without one. A workspace starts at most 30 characters an hour and 50 a day (6 and 10 without a plan; 429 past them). Both need room in storage (402 storage_full when it would not fit).`,
+    description: `Spends credits for the reading, in every mode: get_options credits.character_read (camera for mode camera, read for the others), charged when it is read, also when the reading finds what stops it. mode generate: 1 to 6 photos of one person (any angles); they are read (a clear face is needed, someone else is set aside) and given a base outfit line, which can be edited before drawing (priced in credits). mode add: one finished sheet, read (one person, a clear face, the views it shows, any text on it) and kept as it is, nothing drawn. mode camera: the six shots of Take from camera, in its order (the face from the front, the head turned left and right, the whole body from the front, the side and the back), or the three head shots when the body is skipped, each cut out and laid out as the standard sheet, which then goes the way of mode add (the shots themselves are not kept). mode describe: a made-up person from a description (description: looks, age, build, hair, style; no photos), read first (one person of any age, made up: never a real or famous person, 422 otherwise) and given a base outfit line, then drawn like photos (priced in credits) and kept as AI-made. Photos, sheets and shots only with the rights to use these images (rights_confirmed). Uploads are kept until the character is kept, or a day; a sheet drawn and paid for, 30 days (among the sheets waiting to be kept). Needs an active plan (402 plan_required without one). A workspace starts at most 30 characters an hour and 50 a day (429 past them). Needs room in storage (402 storage_full when it would not fit).`,
     method: "POST",
     path: "/api/v1/character-requests",
     scopes: ["music:write", "videos:write"],
-    input: z13.object({
-      mode: z13.enum(["generate", "add", "camera", "describe"]).optional().describe("generate (default): draw a sheet from photos; add: a finished sheet; camera: the camera shots in order (six, or the three head shots); describe: a made-up person from description"),
-      description: z13.string().trim().min(CHARACTER_DESCRIPTION_MIN).max(CHARACTER_DESCRIPTION_MAX).optional().describe("mode describe: who they are, in words (looks, age, build, hair, style); a made-up person of any age, never a real or famous person"),
-      photo_urls: z13.array(httpsUrl("a photo")).min(1).max(6).optional().describe("Public https URLs of the photos, or of the one sheet (files on your computer: an upload's file_url for each, or the CLI uploads them)"),
-      rights_confirmed: z13.literal(true).optional().describe("You have the rights to use these images of this person (needed with photos, a sheet or camera shots; not for describe)")
+    input: z14.object({
+      mode: z14.enum(["generate", "add", "camera", "describe"]).optional().describe("generate (default): draw a sheet from photos; add: a finished sheet; camera: the camera shots in order (six, or the three head shots); describe: a made-up person from description"),
+      description: z14.string().trim().min(CHARACTER_DESCRIPTION_MIN).max(CHARACTER_DESCRIPTION_MAX).optional().describe("mode describe: who they are, in words (looks, age, build, hair, style); a made-up person of any age, never a real or famous person"),
+      photo_urls: z14.array(httpsUrl("a photo")).min(1).max(6).optional().describe("Public https URLs of the photos, or of the one sheet (files on your computer: an upload's file_url for each, or the CLI uploads them)"),
+      rights_confirmed: z14.literal(true).optional().describe("You have the rights to use these images of this person (needed with photos, a sheet or camera shots; not for describe)"),
+      credits: PRICE_AGREED
     }),
     files: [{ field: "photos", urlField: "photo_urls", multiple: true, accept: ["image/jpeg", "image/png", "image/webp"], description: "Photos of the person, or the one sheet" }],
     readOnly: false,
@@ -3897,7 +3998,7 @@ var OPERATIONS = [
     method: "GET",
     path: "/api/v1/character-requests",
     scopes: ["music:read", "videos:read"],
-    input: z13.object({}),
+    input: z14.object({}),
     readOnly: true,
     destructive: false,
     idempotent: true,
@@ -3913,7 +4014,7 @@ var OPERATIONS = [
     method: "GET",
     path: "/api/v1/character-requests/{request_id}",
     scopes: ["music:read", "videos:read"],
-    input: z13.object({ request_id: z13.string().min(1).describe("The request id (charreq_\u2026)") }),
+    input: z14.object({ request_id: z14.string().min(1).describe("The request id (charreq_\u2026)") }),
     readOnly: true,
     destructive: false,
     idempotent: true,
@@ -3929,11 +4030,11 @@ var OPERATIONS = [
     method: "POST",
     path: "/api/v1/character-requests/{request_id}/draw",
     scopes: ["music:write", "videos:write"],
-    input: z13.object({
-      request_id: z13.string().min(1).describe("The request id (charreq_\u2026)"),
-      credits: z13.number().int().positive().describe("price.credits, as shown to the user"),
-      outfit: z13.string().trim().max(220).optional().describe("The base outfit line"),
-      note: z13.string().trim().max(500).optional().describe("What to change, when drawing again")
+    input: z14.object({
+      request_id: z14.string().min(1).describe("The request id (charreq_\u2026)"),
+      credits: z14.number().int().positive().describe("price.credits, as shown to the user"),
+      outfit: z14.string().trim().max(220).optional().describe("The base outfit line"),
+      note: z14.string().trim().max(500).optional().describe("What to change, when drawing again")
     }),
     readOnly: false,
     destructive: false,
@@ -3950,15 +4051,15 @@ var OPERATIONS = [
     method: "POST",
     path: "/api/v1/character-requests/{request_id}/keep",
     scopes: ["music:write", "videos:write"],
-    input: z13.object({
-      request_id: z13.string().min(1).describe("The request id (charreq_\u2026)"),
+    input: z14.object({
+      request_id: z14.string().min(1).describe("The request id (charreq_\u2026)"),
       artist_id: artistId.optional().describe("It is this artist"),
       owner_artist_id: artistId.optional().describe("Cast only: the artist whose kit they go in (a project in a Creator workspace)"),
-      shared: z13.boolean().optional().describe("Offer them to every other artist's videos too (default false)"),
-      name: z13.string().trim().min(1).max(60).optional().describe("A cast member's name"),
-      handle: z13.string().regex(/^[a-z0-9-]{1,40}$/).optional().describe("The @handle, without @"),
-      replace: z13.boolean().optional().describe("Replace the artist's character"),
-      ai_made: z13.boolean().optional().describe("An AI-made person who looks like no real person (true), or a real person (false)")
+      shared: z14.boolean().optional().describe("Offer them to every other artist's videos too (default false)"),
+      name: z14.string().trim().min(1).max(60).optional().describe("A cast member's name"),
+      handle: z14.string().regex(/^[a-z0-9-]{1,40}$/).optional().describe("The @handle, without @"),
+      replace: z14.boolean().optional().describe("Replace the artist's character"),
+      ai_made: z14.boolean().optional().describe("An AI-made person who looks like no real person (true), or a real person (false)")
     }),
     readOnly: false,
     destructive: true,
@@ -3975,7 +4076,7 @@ var OPERATIONS = [
     method: "DELETE",
     path: "/api/v1/character-requests/{request_id}",
     scopes: ["music:write", "videos:write"],
-    input: z13.object({ request_id: z13.string().min(1).describe("The request id (charreq_\u2026)") }),
+    input: z14.object({ request_id: z14.string().min(1).describe("The request id (charreq_\u2026)") }),
     readOnly: false,
     destructive: true,
     idempotent: true,
@@ -3991,13 +4092,13 @@ var OPERATIONS = [
     method: "GET",
     path: "/api/v1/kit",
     scopes: ["music:read", "videos:read"],
-    input: z13.object({
+    input: z14.object({
       artist_id: artistId.optional().describe("What a brief for this artist\u2019s song can mention: theirs and those shared"),
       owner_artist_id: artistId.optional().describe("Only the pieces in this artist\u2019s kit"),
-      kind: z13.enum(KIT_KINDS).optional().describe("outfit, place or prop"),
-      q: z13.string().max(100).optional().describe("Part of the name, @handle or description"),
-      limit: z13.number().int().min(1).max(100).optional().describe("Pieces per page, 1-100 (default: every piece)"),
-      offset: z13.number().int().min(0).optional().describe("How many pieces to skip")
+      kind: z14.enum(KIT_KINDS).optional().describe("outfit, place or prop"),
+      q: z14.string().max(100).optional().describe("Part of the name, @handle or description"),
+      limit: z14.number().int().min(1).max(100).optional().describe("Pieces per page, 1-100 (default: every piece)"),
+      offset: z14.number().int().min(0).optional().describe("How many pieces to skip")
     }),
     readOnly: true,
     destructive: false,
@@ -4014,18 +4115,18 @@ var OPERATIONS = [
     method: "POST",
     path: "/api/v1/kit",
     scopes: ["music:write", "videos:write"],
-    input: z13.object({
-      kind: z13.enum(KIT_KINDS).describe("outfit (an artist\u2019s), place or prop"),
-      name: z13.string().trim().min(1).max(60).describe("What it is called, e.g. Blue set"),
+    input: z14.object({
+      kind: z14.enum(KIT_KINDS).describe("outfit (an artist\u2019s), place or prop"),
+      name: z14.string().trim().min(1).max(60).describe("What it is called, e.g. Blue set"),
       artist_id: artistId.optional().describe("The artist an outfit belongs to (outfits only)"),
       owner_artist_id: artistId.optional().describe("A place or prop: the artist whose kit it goes in (a project in a Creator workspace)"),
-      shared: z13.boolean().optional().describe("Offer it to every other artist\u2019s songs too (default false)"),
+      shared: z14.boolean().optional().describe("Offer it to every other artist\u2019s songs too (default false)"),
       handle: KitHandleSchema.optional().describe("Its @handle (default: from the name)"),
-      description: z13.string().trim().max(300).optional().describe("What it is, for the director (a stock photo\u2019s caption by default)"),
+      description: z14.string().trim().max(300).optional().describe("What it is, for the director (a stock photo\u2019s caption by default)"),
       crop: CropRectSchema.optional().describe('The rectangle to keep, in fractions of the image: {"x","y","w","h"}; the whole image when omitted'),
       file_url: httpsUrl("the image").optional().describe("A public https URL of the image (a file on your computer: an upload's file_url, or the CLI uploads it)"),
       stock_id: StockIdSchema.optional().describe("A stock photo id (from a stock search) instead of an image"),
-      rights_confirmed: z13.literal(true).optional().describe("You have the rights to use the image (needed for an upload or file_url)")
+      rights_confirmed: z14.literal(true).optional().describe("You have the rights to use the image (needed for an upload or file_url)")
     }),
     files: [{ field: "file", urlField: "file_url", accept: ["image/jpeg", "image/png", "image/webp"], description: "The image of the piece" }],
     readOnly: false,
@@ -4044,7 +4145,7 @@ var OPERATIONS = [
     method: "GET",
     path: "/api/v1/kit/{kit_id}",
     scopes: ["music:read", "videos:read"],
-    input: z13.object({ kit_id: id2("kit piece") }),
+    input: z14.object({ kit_id: id2("kit piece") }),
     readOnly: true,
     destructive: false,
     idempotent: true,
@@ -4060,15 +4161,15 @@ var OPERATIONS = [
     method: "PATCH",
     path: "/api/v1/kit/{kit_id}",
     scopes: ["music:write", "videos:write"],
-    input: z13.object({
+    input: z14.object({
       kit_id: id2("kit piece"),
-      name: z13.string().trim().min(1).max(60).optional(),
+      name: z14.string().trim().min(1).max(60).optional(),
       handle: KitHandleSchema.optional(),
-      description: z13.string().trim().max(300).nullable().optional(),
+      description: z14.string().trim().max(300).nullable().optional(),
       crop: CropRectSchema.optional().describe("The new rectangle, in fractions of the source image"),
-      ai_made: z13.boolean().optional().describe("A character only: an AI-made person (true) or a real one (false)"),
-      shared: z13.boolean().optional().describe("Offer it to every other artist\u2019s songs too (true), or only its own artist\u2019s (false)"),
-      kept: z13.literal(true).optional().describe("A pending piece (another angle of a place, or a storyboard's picture): true keeps it in the kit. Deleting it leaves it out")
+      ai_made: z14.boolean().optional().describe("A character only: an AI-made person (true) or a real one (false)"),
+      shared: z14.boolean().optional().describe("Offer it to every other artist\u2019s songs too (true), or only its own artist\u2019s (false)"),
+      kept: z14.literal(true).optional().describe("A pending piece (another angle of a place, or a storyboard's picture): true keeps it in the kit. Deleting it leaves it out")
     }),
     readOnly: false,
     destructive: false,
@@ -4085,7 +4186,7 @@ var OPERATIONS = [
     method: "DELETE",
     path: "/api/v1/kit/{kit_id}",
     scopes: ["music:write", "videos:write"],
-    input: z13.object({ kit_id: id2("kit piece") }),
+    input: z14.object({ kit_id: id2("kit piece") }),
     readOnly: false,
     destructive: true,
     idempotent: true,
@@ -4101,11 +4202,11 @@ var OPERATIONS = [
     method: "POST",
     path: "/api/v1/kit/{kit_id}/angles",
     scopes: ["videos:write"],
-    input: z13.object({
+    input: z14.object({
       kit_id: id2("place (kit piece)"),
-      angles: z13.array(z13.enum(KIT_ANGLES)).min(1).max(KIT_ANGLES.length).optional().describe(`Which angles, one or more of ${KIT_ANGLES.join(", ")} (default: three-quarter, side and low). New values may be added`),
-      confirm: z13.boolean().optional().describe("true: draw them (spends credits); left out: only the price"),
-      credits: z13.number().int().positive().optional().describe("With confirm: the total price shown, so a changed price is refused")
+      angles: z14.array(z14.enum(KIT_ANGLES)).min(1).max(KIT_ANGLES.length).optional().describe(`Which angles, one or more of ${KIT_ANGLES.join(", ")} (default: three-quarter, side and low). New values may be added`),
+      confirm: z14.boolean().optional().describe("true: draw them (spends credits); left out: only the price"),
+      credits: z14.number().int().positive().optional().describe("With confirm: the total price shown, so a changed price is refused")
     }),
     readOnly: false,
     destructive: false,
@@ -4123,14 +4224,14 @@ var OPERATIONS = [
     method: "POST",
     path: "/api/v1/kit/describe",
     scopes: ["videos:write"],
-    input: z13.object({
+    input: z14.object({
       owner_artist_id: artistId.describe("The artist whose kit it goes in"),
-      kind: z13.enum(KIT_KINDS).describe("outfit, place or prop"),
-      name: z13.string().trim().min(1).max(KIT_NAME_MAX).describe("What it is called, e.g. Night diner"),
-      description: z13.string().trim().min(KIT_DESCRIBE_MIN).max(KIT_DESCRIBE_MAX).describe("What it looks like, in plain words: colours, materials, details. Kept as its description for the director"),
-      shared: z13.boolean().optional().describe("Offer it to every other artist\u2019s songs too (default false)"),
-      confirm: z13.boolean().optional().describe("true: draw it (spends credits); left out: only the price"),
-      credits: z13.number().int().positive().optional().describe("With confirm: the price shown, so a changed price is refused")
+      kind: z14.enum(KIT_KINDS).describe("outfit, place or prop"),
+      name: z14.string().trim().min(1).max(KIT_NAME_MAX).describe("What it is called, e.g. Night diner"),
+      description: z14.string().trim().min(KIT_DESCRIBE_MIN).max(KIT_DESCRIBE_MAX).describe("What it looks like, in plain words: colours, materials, details. Kept as its description for the director"),
+      shared: z14.boolean().optional().describe("Offer it to every other artist\u2019s songs too (default false)"),
+      confirm: z14.boolean().optional().describe("true: draw it (spends credits); left out: only the price"),
+      credits: z14.number().int().positive().optional().describe("With confirm: the price shown, so a changed price is refused")
     }),
     readOnly: false,
     destructive: false,
@@ -4149,14 +4250,14 @@ var OPERATIONS = [
     method: "GET",
     path: "/api/v1/songs",
     scopes: ["music:read", "videos:read"],
-    input: z13.object({
+    input: z14.object({
       artist_id: artistId.optional().describe("Only this artist\u2019s songs"),
       ...search("Part of the song title or artist name"),
-      status: z13.enum(["pending", "processing", "ready", "failed"]).optional().describe("Only songs whose analysis has this status (ready = usable for videos)"),
-      sort: z13.enum(["title", "newest"]).optional().describe("title (default): by artist then title; newest: latest uploads first"),
-      include: z13.enum(["videos"]).optional().describe("videos: each song also answers videos, its lyric videos, Canvases, music videos and motion videos by kind (ready and in_production counts, the newest ready one's latest_video_id, poster_url and web_url (its 720p MP4), and your own draft of that kind or null), to see what a song still needs"),
-      source: z13.enum(["made", "uploaded"]).optional().describe("made: only songs Kinetune made; uploaded: only songs uploaded or imported"),
-      counts: z13.boolean().optional().describe("true: also answer counts: songs (the artist's when artist_id is given), made, uploaded, and artists")
+      status: z14.enum(["pending", "processing", "ready", "failed"]).optional().describe("Only songs whose analysis has this status (ready = usable for videos)"),
+      sort: z14.enum(["title", "newest"]).optional().describe("title (default): by artist then title; newest: latest uploads first"),
+      include: z14.enum(["videos"]).optional().describe("videos: each song also answers videos, its lyric videos, Canvases, music videos and motion videos by kind (ready and in_production counts, the newest ready one's latest_video_id, poster_url and web_url (its 720p MP4), and your own draft of that kind or null), to see what a song still needs"),
+      source: z14.enum(["made", "uploaded"]).optional().describe("made: only songs Kinetune made; uploaded: only songs uploaded or imported"),
+      counts: z14.boolean().optional().describe("true: also answer counts: songs (the artist's when artist_id is given), made, uploaded, and artists")
     }),
     readOnly: true,
     destructive: false,
@@ -4169,18 +4270,18 @@ var OPERATIONS = [
     group: "songs",
     title: "Upload a song",
     summary: "Add a song: master audio, and square cover art if it has one",
-    description: `Audio: MP3, WAV or M4A up to 250 MB. Cover (optional): a square JPEG or PNG, 1000\u20136000 px (3000\xD73000 recommended), up to 20 MB; it is kept at 1536, 640 and 160 px, not as uploaded. Without one the song has no cover (cover_art null) and every video still works; a cover can be added later. The song is analyzed next (lyrics, beats, sections): analysis.status is "ready" once done, usually about a minute. lyrics, given here or set later, make the videos spell every word right. The file\u2019s tags fill what is left out: its title, ISRC, embedded lyrics and embedded cover (a square one, 1000 px or more). The same song already in the workspace (the same audio file, or the same ISRC) is refused with 409, code duplicate, and its song_id. A released song of a linked artist can be imported instead of uploaded. ${NEEDS_PLAN}`,
+    description: `Audio: MP3, WAV or M4A up to 250 MB. Cover (optional): a square JPEG or PNG, 1000\u20136000 px (3000\xD73000 recommended), up to 20 MB; it is kept at 1536, 640 and 160 px, not as uploaded. Without one the song has no cover (cover_art null) and every video still works; a cover can be added later. The song is analyzed next (lyrics, beats, sections): analysis.status is "ready" once done, usually about a minute. lyrics, given here or set later, make the videos spell every word right. The file\u2019s tags fill what is left out: its title, ISRC, embedded lyrics and embedded cover (a square one, 1000 px or more). The same song already in the workspace (the same audio file, or the same ISRC) is refused with 409, code duplicate, and its song_id. A released song of a linked artist can be imported instead of uploaded. ${NEEDS_PLAN} ${SONG_LIMIT}`,
     method: "POST",
     path: "/api/v1/songs",
     scopes: ["music:write", "videos:write"],
-    input: z13.object({
+    input: z14.object({
       artist_id: artistId.optional().describe("The artist id. An artist workspace may leave it out: its songs are its artist's"),
-      title: z13.string().trim().min(1).max(300).optional().describe("The song title; left out, the file\u2019s title tag, then its file name"),
-      language: z13.string().regex(/^[a-z]{2,3}$/).optional().describe('Lyrics language (ISO 639-1, e.g. "en"); detected when omitted'),
+      title: z14.string().trim().min(1).max(300).optional().describe("The song title; left out, the file\u2019s title tag, then its file name"),
+      language: z14.string().regex(/^[a-z]{2,3}$/).optional().describe('Lyrics language (ISO 639-1, e.g. "en"); detected when omitted'),
       audio_url: httpsUrl("the master audio").optional(),
       cover_art_url: httpsUrl("the square cover art").optional().describe("Optional: a public https URL of the square cover art (a file on your computer: an upload's file_url, or the CLI uploads it). Left out, the song has no cover art"),
-      lyrics: z13.string().max(1e5).optional().describe(`Optional. ${LYRICS} once the song is analyzed (the song's analysis.lyrics.status "mismatch")`),
-      instrumental: z13.boolean().optional().meta({ deprecated: true, "x-sunset": "2027-04-30" }).describe("Deprecated: the analysis hears whether a song has vocals (the song's instrumental). true still skips transcription: lyric videos have no words and music videos never lip-sync (no lyrics with it). Stops working on 2027-04-30.")
+      lyrics: z14.string().max(1e5).optional().describe(`Optional. ${LYRICS} once the song is analyzed (the song's analysis.lyrics.status "mismatch")`),
+      instrumental: z14.boolean().optional().meta({ deprecated: true, "x-sunset": "2027-04-30" }).describe("Deprecated: the analysis hears whether a song has vocals (the song's instrumental). true still skips transcription: lyric videos have no words and music videos never lip-sync (no lyrics with it). Stops working on 2027-04-30.")
     }),
     files: [
       { field: "audio", urlField: "audio_url", accept: ["audio/mpeg", "audio/wav", "audio/mp4"], description: "Master audio (MP3, WAV or M4A)" },
@@ -4202,7 +4303,7 @@ var OPERATIONS = [
     method: "GET",
     path: "/api/v1/artists/{artist_id}/releases",
     scopes: ["music:read", "videos:read"],
-    input: z13.object({ artist_id: artistId, q: z13.string().max(100).optional().describe("Part of a title or release name") }),
+    input: z14.object({ artist_id: artistId, q: z14.string().max(100).optional().describe("Part of a title or release name") }),
     readOnly: true,
     destructive: false,
     idempotent: true,
@@ -4214,14 +4315,14 @@ var OPERATIONS = [
     group: "songs",
     title: "Import released songs",
     summary: "Bring in released songs of a linked artist by their track ids, without uploading",
-    description: `Each track (a released song\u2019s id) becomes an import: Kinetune fetches the song\u2019s audio (about half a minute each), then the song is made with the release\u2019s title and cover and analyzed like an upload; each import has a status (queued, fetching, done with song_id, or failed with why). A song we can\u2019t fetch fails, and the import then takes the file instead. Songs already in the workspace or being imported are skipped (skipped: track_id and reason). Up to 50 at once, and a daily number per workspace (429 daily_limit). Only the user\u2019s own songs: those they own or have the rights to. ${NEEDS_PLAN} Without a plan, the user\u2019s free song of the month covers one import.`,
+    description: `Each track (a released song\u2019s id) becomes an import: Kinetune fetches the song\u2019s audio (about half a minute each), then the song is made with the release\u2019s title and cover and analyzed like an upload; each import has a status (queued, fetching, done with song_id, or failed with why). A song we can\u2019t fetch fails, and the import then takes the file instead. Songs already in the workspace or being imported are skipped (skipped: track_id and reason). Up to 50 at once, and a daily number per workspace (429 daily_limit). Only the user\u2019s own songs: those they own or have the rights to. ${NEEDS_PLAN} ${SONG_LIMIT} When the whole pick doesn\u2019t fit, none is started and the answer says how many do. Without a plan, the user\u2019s free song of the month covers one import.`,
     method: "POST",
     path: "/api/v1/song-imports",
     scopes: ["music:write", "videos:write"],
-    input: z13.object({
+    input: z14.object({
       artist_id: artistId,
-      track_ids: z13.array(z13.string().regex(/^\d{1,15}$/)).min(1).max(50).describe("The released songs\u2019 ids"),
-      distinct_track_ids: z13.array(z13.string()).max(50).optional().describe("Selected releases the user confirmed are distinct from possible duplicates")
+      track_ids: z14.array(z14.string().regex(/^\d{1,15}$/)).min(1).max(50).describe("The released songs\u2019 ids"),
+      distinct_track_ids: z14.array(z14.string()).max(50).optional().describe("Selected releases the user confirmed are distinct from possible duplicates")
     }),
     readOnly: false,
     destructive: false,
@@ -4239,7 +4340,7 @@ var OPERATIONS = [
     method: "GET",
     path: "/api/v1/song-imports",
     scopes: ["music:read", "videos:read"],
-    input: z13.object({ artist_id: artistId.optional().describe("Only this artist\u2019s imports"), status: z13.enum(["queued", "fetching", "failed", "done"]).optional().describe("Only imports with this status") }),
+    input: z14.object({ artist_id: artistId.optional().describe("Only this artist\u2019s imports"), status: z14.enum(["queued", "fetching", "failed", "done"]).optional().describe("Only imports with this status") }),
     readOnly: true,
     destructive: false,
     idempotent: true,
@@ -4255,7 +4356,7 @@ var OPERATIONS = [
     method: "GET",
     path: "/api/v1/song-imports/{import_id}",
     scopes: ["music:read", "videos:read"],
-    input: z13.object({ import_id: z13.string().min(1).max(120).describe("The import id (import_\u2026)") }),
+    input: z14.object({ import_id: z14.string().min(1).max(120).describe("The import id (import_\u2026)") }),
     readOnly: true,
     destructive: false,
     idempotent: true,
@@ -4271,7 +4372,7 @@ var OPERATIONS = [
     method: "POST",
     path: "/api/v1/song-imports/{import_id}/audio",
     scopes: ["music:write", "videos:write"],
-    input: z13.object({ import_id: z13.string().min(1).max(120).describe("The import id (import_\u2026)"), audio_url: httpsUrl("the song\u2019s audio").optional() }),
+    input: z14.object({ import_id: z14.string().min(1).max(120).describe("The import id (import_\u2026)"), audio_url: httpsUrl("the song\u2019s audio").optional() }),
     files: [{ field: "audio", urlField: "audio_url", accept: ["audio/mpeg", "audio/wav", "audio/mp4"], description: "The song\u2019s audio (MP3, WAV or M4A)" }],
     readOnly: false,
     destructive: false,
@@ -4288,7 +4389,7 @@ var OPERATIONS = [
     method: "DELETE",
     path: "/api/v1/song-imports/{import_id}",
     scopes: ["music:write", "videos:write"],
-    input: z13.object({ import_id: z13.string().min(1).max(120).describe("The import id (import_\u2026)") }),
+    input: z14.object({ import_id: z14.string().min(1).max(120).describe("The import id (import_\u2026)") }),
     readOnly: false,
     destructive: true,
     idempotent: true,
@@ -4304,7 +4405,7 @@ var OPERATIONS = [
     method: "GET",
     path: "/api/v1/songs/{song_id}",
     scopes: ["music:read", "videos:read"],
-    input: z13.object({ song_id: songId }),
+    input: z14.object({ song_id: songId }),
     readOnly: true,
     destructive: false,
     idempotent: true,
@@ -4316,14 +4417,15 @@ var OPERATIONS = [
     group: "songs",
     title: "Rename a song",
     summary: "Change a song\u2019s title",
-    description: `A new title changes nothing else. instrumental is deprecated: the analysis hears whether a song has vocals (the song's instrumental; instrumental_by says whether the analysis heard none or it was marked). Switching it still analyzes the song again (an instrumental isn't transcribed; its own lyrics are kept, set aside) until analysis.status is "ready". When the analysis missed a song's vocals, transcribing it with vocals: true finds its words.`,
+    description: `A new title changes nothing else. instrumental is deprecated: the analysis hears whether a song has vocals (the song's instrumental; instrumental_by says whether the analysis heard none or it was marked). true still analyzes the song again (an instrumental isn't transcribed; its own lyrics are kept, set aside) until analysis.status is "ready", free. false transcribes a song already analyzed and spends credits, like transcribing it with vocals: true. When the analysis missed a song's vocals, transcribing it with vocals: true finds its words.`,
     method: "PATCH",
     path: "/api/v1/songs/{song_id}",
     scopes: ["music:write", "videos:write"],
-    input: z13.object({
+    input: z14.object({
       song_id: songId,
-      title: z13.string().trim().min(1).max(300).optional().describe("The new title"),
-      instrumental: z13.boolean().optional().meta({ deprecated: true, "x-sunset": "2027-04-30" }).describe("Deprecated: the analysis hears whether a song has vocals. true: a song without vocals (never transcribed, never lip-synced). Stops working on 2027-04-30.")
+      title: z14.string().trim().min(1).max(300).optional().describe("The new title"),
+      instrumental: z14.boolean().optional().meta({ deprecated: true, "x-sunset": "2027-04-30" }).describe("Deprecated: the analysis hears whether a song has vocals. true: a song without vocals (never transcribed, never lip-synced). Stops working on 2027-04-30."),
+      credits: z14.number().int().min(0).max(1e5).optional().meta({ deprecated: true, "x-sunset": "2027-04-30" }).describe("With instrumental false: the transcription price shown (vocals true)")
     }),
     readOnly: false,
     destructive: true,
@@ -4340,7 +4442,7 @@ var OPERATIONS = [
     method: "POST",
     path: "/api/v1/songs/{song_id}/cover",
     scopes: ["music:write", "videos:write"],
-    input: z13.object({ song_id: songId, cover_art_url: httpsUrl("the square cover art").optional().describe("A public https URL of the new cover (the CLI uploads a file)") }),
+    input: z14.object({ song_id: songId, cover_art_url: httpsUrl("the square cover art").optional().describe("A public https URL of the new cover (the CLI uploads a file)") }),
     files: [{ field: "cover_art", urlField: "cover_art_url", accept: ["image/jpeg", "image/png"], description: "Square cover art (JPEG or PNG)" }],
     readOnly: false,
     destructive: true,
@@ -4358,14 +4460,14 @@ var OPERATIONS = [
     method: "POST",
     path: "/api/v1/song-lyrics",
     scopes: ["music:write"],
-    input: z13.object({
-      artist_id: z13.string().min(1).describe("The artist (or project) the song is for"),
-      idea: z13.string().trim().min(3).max(SONG_IDEA_MAX).describe("What the song is about, in the user\u2019s words"),
-      language: z13.string().regex(/^[a-z]{2,3}$/).optional().describe("ISO 639-1 code (default: the idea\u2019s language)"),
-      model: z13.enum(SONG_MODEL_IDS).optional().describe("The model the song will be made with (sizes the lyrics)"),
-      style: z13.string().trim().max(SONG_STYLE_MAX).optional().describe("The style, when the user has one"),
-      pick: z13.object({ style: z13.boolean().optional().describe("The director picks the style, replacing the user\u2019s"), voice: z13.boolean().optional().describe("The director picks female or male, for a new voice") }).strict().optional().describe("What the director also picks"),
-      credits: z13.number().int().min(0).describe("song.write_lyrics.credits from the options")
+    input: z14.object({
+      artist_id: z14.string().min(1).describe("The artist (or project) the song is for"),
+      idea: z14.string().trim().min(3).max(SONG_IDEA_MAX).describe("What the song is about, in the user\u2019s words"),
+      language: z14.string().regex(/^[a-z]{2,3}$/).optional().describe("ISO 639-1 code (default: the idea\u2019s language)"),
+      model: z14.enum(SONG_MODEL_IDS).optional().describe("The model the song will be made with (sizes the lyrics)"),
+      style: z14.string().trim().max(SONG_STYLE_MAX).optional().describe("The style, when the user has one"),
+      pick: z14.object({ style: z14.boolean().optional().describe("The director picks the style, replacing the user\u2019s"), voice: z14.boolean().optional().describe("The director picks female or male, for a new voice") }).strict().optional().describe("What the director also picks"),
+      credits: z14.number().int().min(0).describe("song.write_lyrics.credits from the options")
     }),
     readOnly: false,
     destructive: false,
@@ -4383,15 +4485,15 @@ var OPERATIONS = [
     method: "POST",
     path: "/api/v1/song-creations/quote",
     scopes: ["music:read", "music:write"],
-    input: z13.object({
-      artist_id: z13.string().min(1).describe("The artist (or project) the song is for"),
-      model: z13.enum(SONG_MODEL_IDS).optional().describe("A song model from the options' song.models (default: song.default_model)"),
-      lyrics: z13.object({ source: z13.enum(["mine", "written", "none"]).describe("mine: the user\u2019s lyrics; written: lyrics Kinetune wrote; none: an instrumental"), text: z13.string().max(5e3).optional().describe("The lyrics, sections in square brackets") }).describe("The lyrics, or none for an instrumental"),
-      title: z13.string().trim().max(SONG_TITLE_MAX).optional().describe("The song\u2019s title (default: from the lyrics, else Untitled)"),
-      style: z13.string().trim().min(1).max(SONG_STYLE_MAX).describe("Genre, mood, tempo, instruments; never another artist\u2019s name"),
-      voice: z13.object({ use: z13.enum(["artist", "new"]).optional().describe("artist: the artist\u2019s own Voice (only models with voice-clone); new: a new voice (default)"), gender: z13.enum(SONG_VOICE_GENDERS).optional().describe("A new voice: female, male or any (default)") }).optional().describe("Whose voice sings (ignored for an instrumental)"),
-      length: z13.union([z13.literal("auto"), z13.number().int()]).optional().describe("Seconds, one of the model\u2019s lengths, or auto (default)"),
-      takes: z13.number().int().min(SONG_TAKES.min).max(SONG_TAKES.max).optional().describe("How many takes, 1 to 4 (default 2)")
+    input: z14.object({
+      artist_id: z14.string().min(1).describe("The artist (or project) the song is for"),
+      model: z14.enum(SONG_MODEL_IDS).optional().describe("A song model from the options' song.models (default: song.default_model)"),
+      lyrics: z14.object({ source: z14.enum(["mine", "written", "none"]).describe("mine: the user\u2019s lyrics; written: lyrics Kinetune wrote; none: an instrumental"), text: z14.string().max(5e3).optional().describe("The lyrics, sections in square brackets") }).describe("The lyrics, or none for an instrumental"),
+      title: z14.string().trim().max(SONG_TITLE_MAX).optional().describe("The song\u2019s title (default: from the lyrics, else Untitled)"),
+      style: z14.string().trim().min(1).max(SONG_STYLE_MAX).describe("Genre, mood, tempo, instruments; never another artist\u2019s name"),
+      voice: z14.object({ use: z14.enum(["artist", "new"]).optional().describe("artist: the artist\u2019s own Voice (only models with voice-clone); new: a new voice (default)"), gender: z14.enum(SONG_VOICE_GENDERS).optional().describe("A new voice: female, male or any (default)") }).optional().describe("Whose voice sings (ignored for an instrumental)"),
+      length: z14.union([z14.literal("auto"), z14.number().int()]).optional().describe("Seconds, one of the model\u2019s lengths, or auto (default)"),
+      takes: z14.number().int().min(SONG_TAKES.min).max(SONG_TAKES.max).optional().describe("How many takes, 1 to 4 (default 2)")
     }),
     readOnly: true,
     destructive: false,
@@ -4408,16 +4510,16 @@ var OPERATIONS = [
     method: "POST",
     path: "/api/v1/song-creations",
     scopes: ["music:write"],
-    input: z13.object({
-      artist_id: z13.string().min(1).describe("The artist (or project) the song is for"),
-      model: z13.enum(SONG_MODEL_IDS).optional().describe("A song model from the options' song.models"),
-      lyrics: z13.object({ source: z13.enum(["mine", "written", "none"]).describe("mine, written (by Kinetune) or none (an instrumental)"), text: z13.string().max(5e3).optional().describe("The lyrics, sections in square brackets") }).describe("The lyrics, or none"),
-      title: z13.string().trim().max(SONG_TITLE_MAX).optional().describe("The song\u2019s title"),
-      style: z13.string().trim().min(1).max(SONG_STYLE_MAX).describe("Genre, mood, tempo, instruments; never another artist\u2019s name"),
-      voice: z13.object({ use: z13.enum(["artist", "new"]).optional().describe("artist (the artist\u2019s Voice) or new (default)"), gender: z13.enum(SONG_VOICE_GENDERS).optional().describe("A new voice: female, male or any") }).optional().describe("Whose voice sings"),
-      length: z13.union([z13.literal("auto"), z13.number().int()]).optional().describe("Seconds, one of the model\u2019s lengths, or auto (always auto in the artist\u2019s voice on a model without voice-length)"),
-      takes: z13.number().int().min(SONG_TAKES.min).max(SONG_TAKES.max).optional().describe("How many takes, 1 to 4 (default 2)"),
-      credits: z13.number().int().min(0).describe("credits from the new song's quote")
+    input: z14.object({
+      artist_id: z14.string().min(1).describe("The artist (or project) the song is for"),
+      model: z14.enum(SONG_MODEL_IDS).optional().describe("A song model from the options' song.models"),
+      lyrics: z14.object({ source: z14.enum(["mine", "written", "none"]).describe("mine, written (by Kinetune) or none (an instrumental)"), text: z14.string().max(5e3).optional().describe("The lyrics, sections in square brackets") }).describe("The lyrics, or none"),
+      title: z14.string().trim().max(SONG_TITLE_MAX).optional().describe("The song\u2019s title"),
+      style: z14.string().trim().min(1).max(SONG_STYLE_MAX).describe("Genre, mood, tempo, instruments; never another artist\u2019s name"),
+      voice: z14.object({ use: z14.enum(["artist", "new"]).optional().describe("artist (the artist\u2019s Voice) or new (default)"), gender: z14.enum(SONG_VOICE_GENDERS).optional().describe("A new voice: female, male or any") }).optional().describe("Whose voice sings"),
+      length: z14.union([z14.literal("auto"), z14.number().int()]).optional().describe("Seconds, one of the model\u2019s lengths, or auto (always auto in the artist\u2019s voice on a model without voice-length)"),
+      takes: z14.number().int().min(SONG_TAKES.min).max(SONG_TAKES.max).optional().describe("How many takes, 1 to 4 (default 2)"),
+      credits: z14.number().int().min(0).describe("credits from the new song's quote")
     }),
     readOnly: false,
     destructive: true,
@@ -4435,7 +4537,7 @@ var OPERATIONS = [
     method: "GET",
     path: "/api/v1/song-creations/{creation_id}",
     scopes: ["music:read", "videos:read"],
-    input: z13.object({ creation_id: z13.string().min(1).describe("The creation id (songmake_\u2026)") }),
+    input: z14.object({ creation_id: z14.string().min(1).describe("The creation id (songmake_\u2026)") }),
     readOnly: true,
     destructive: false,
     idempotent: true,
@@ -4451,7 +4553,7 @@ var OPERATIONS = [
     method: "GET",
     path: "/api/v1/song-creations",
     scopes: ["music:read", "videos:read"],
-    input: z13.object({ artist_id: z13.string().optional().describe("Only this artist\u2019s"), limit: z13.number().int().min(1).max(50).optional().describe("How many (default 20)"), cursor: z13.string().optional().describe("next_cursor from the page before") }),
+    input: z14.object({ artist_id: z14.string().optional().describe("Only this artist\u2019s"), limit: z14.number().int().min(1).max(50).optional().describe("How many (default 20)"), cursor: z14.string().optional().describe("next_cursor from the page before") }),
     readOnly: true,
     destructive: false,
     idempotent: true,
@@ -4467,7 +4569,7 @@ var OPERATIONS = [
     method: "GET",
     path: "/api/v1/artists/{artist_id}/song-draft",
     scopes: ["music:read", "music:write"],
-    input: z13.object({ artist_id: z13.string().min(1).describe("The artist (or project) the draft is for") }),
+    input: z14.object({ artist_id: z14.string().min(1).describe("The artist (or project) the draft is for") }),
     readOnly: true,
     destructive: false,
     idempotent: true,
@@ -4483,19 +4585,19 @@ var OPERATIONS = [
     method: "PATCH",
     path: "/api/v1/artists/{artist_id}/song-draft",
     scopes: ["music:write"],
-    input: z13.object({
-      artist_id: z13.string().min(1).describe("The artist (or project) the draft is for"),
-      form: z13.object({
-        model: z13.enum(SONG_MODEL_IDS).optional().describe("A song model from the options' song.models"),
-        lyrics_source: z13.enum(["mine", "written", "none"]).optional().describe("mine, written (by Kinetune) or none (an instrumental)"),
-        idea: z13.string().max(SONG_IDEA_MAX).optional().describe("What the song is about, for writing lyrics"),
-        lyrics: z13.string().max(5e3).optional().describe("The lyrics, sections in square brackets"),
-        title: z13.string().max(SONG_TITLE_MAX).optional().describe("The song\u2019s title"),
-        style: z13.array(z13.string().max(80)).max(12).optional().describe("Style words: genre, mood, tempo, instruments"),
-        voice: z13.object({ use: z13.enum(["artist", "new"]).optional().describe("artist (the artist\u2019s Voice) or new"), gender: z13.enum(SONG_VOICE_GENDERS).optional().describe("A new voice: female, male or any") }).optional().describe("Whose voice sings"),
-        length: z13.union([z13.literal("auto"), z13.number().int()]).optional().describe("Seconds, one of the model\u2019s lengths, or auto (always auto in the artist\u2019s voice on a model without voice-length)"),
-        takes: z13.number().int().min(SONG_TAKES.min).max(SONG_TAKES.max).optional().describe("How many takes, 1 to 4"),
-        write_id: z13.string().optional().describe("The kept write the lyrics came from (the draft's writes[].id)")
+    input: z14.object({
+      artist_id: z14.string().min(1).describe("The artist (or project) the draft is for"),
+      form: z14.object({
+        model: z14.enum(SONG_MODEL_IDS).optional().describe("A song model from the options' song.models"),
+        lyrics_source: z14.enum(["mine", "written", "none"]).optional().describe("mine, written (by Kinetune) or none (an instrumental)"),
+        idea: z14.string().max(SONG_IDEA_MAX).optional().describe("What the song is about, for writing lyrics"),
+        lyrics: z14.string().max(5e3).optional().describe("The lyrics, sections in square brackets"),
+        title: z14.string().max(SONG_TITLE_MAX).optional().describe("The song\u2019s title"),
+        style: z14.array(z14.string().max(80)).max(12).optional().describe("Style words: genre, mood, tempo, instruments"),
+        voice: z14.object({ use: z14.enum(["artist", "new"]).optional().describe("artist (the artist\u2019s Voice) or new"), gender: z14.enum(SONG_VOICE_GENDERS).optional().describe("A new voice: female, male or any") }).optional().describe("Whose voice sings"),
+        length: z14.union([z14.literal("auto"), z14.number().int()]).optional().describe("Seconds, one of the model\u2019s lengths, or auto (always auto in the artist\u2019s voice on a model without voice-length)"),
+        takes: z14.number().int().min(SONG_TAKES.min).max(SONG_TAKES.max).optional().describe("How many takes, 1 to 4"),
+        write_id: z14.string().optional().describe("The kept write the lyrics came from (the draft's writes[].id)")
       }).describe("The Create a song fields")
     }),
     readOnly: false,
@@ -4513,7 +4615,7 @@ var OPERATIONS = [
     method: "DELETE",
     path: "/api/v1/artists/{artist_id}/song-draft",
     scopes: ["music:write"],
-    input: z13.object({ artist_id: z13.string().min(1).describe("The artist (or project) the draft is for") }),
+    input: z14.object({ artist_id: z14.string().min(1).describe("The artist (or project) the draft is for") }),
     readOnly: false,
     destructive: true,
     idempotent: true,
@@ -4529,7 +4631,7 @@ var OPERATIONS = [
     method: "GET",
     path: "/api/v1/artists/{artist_id}/voice",
     scopes: ["music:read"],
-    input: z13.object({ artist_id: z13.string().min(1).describe("The artist id") }),
+    input: z14.object({ artist_id: z14.string().min(1).describe("The artist id") }),
     readOnly: true,
     destructive: false,
     idempotent: true,
@@ -4545,17 +4647,17 @@ var OPERATIONS = [
     method: "POST",
     path: "/api/v1/artists/{artist_id}/voice",
     scopes: ["music:write"],
-    input: z13.object({
-      artist_id: z13.string().min(1).describe("The artist id"),
-      source: z13.enum(["song", "take", "upload"]).describe("Where the voice comes from"),
-      song_id: z13.string().optional().describe("source song or take: the song"),
-      upload_url: z13.string().url().optional().describe("source upload: 15-30 s of the voice alone (an upload\u2019s file_url)"),
-      ai_made: z13.boolean().describe("true: an AI-made voice; false: a real person\u2019s (needs consent)"),
-      consent: z13.object({
-        confirmed: z13.boolean().describe("The user says it is their own voice or they have the singer\u2019s written permission"),
-        phrase_url: z13.string().url().optional().describe("A recording of the singer reading the current phrase (an upload\u2019s file_url)")
+    input: z14.object({
+      artist_id: z14.string().min(1).describe("The artist id"),
+      source: z14.enum(["song", "take", "upload"]).describe("Where the voice comes from"),
+      song_id: z14.string().optional().describe("source song or take: the song"),
+      upload_url: z14.string().url().optional().describe("source upload: 15-30 s of the voice alone (an upload\u2019s file_url)"),
+      ai_made: z14.boolean().describe("true: an AI-made voice; false: a real person\u2019s (needs consent)"),
+      consent: z14.object({
+        confirmed: z14.boolean().describe("The user says it is their own voice or they have the singer\u2019s written permission"),
+        phrase_url: z14.string().url().optional().describe("A recording of the singer reading the current phrase (an upload\u2019s file_url)")
       }).optional().describe("A real voice\u2019s consent"),
-      credits: z13.number().int().min(0).describe("The voice\u2019s credits for this source")
+      credits: z14.number().int().min(0).describe("The voice\u2019s credits for this source")
     }),
     readOnly: false,
     destructive: true,
@@ -4572,7 +4674,7 @@ var OPERATIONS = [
     method: "DELETE",
     path: "/api/v1/artists/{artist_id}/voice",
     scopes: ["music:write"],
-    input: z13.object({ artist_id: z13.string().min(1).describe("The artist id") }),
+    input: z14.object({ artist_id: z14.string().min(1).describe("The artist id") }),
     readOnly: false,
     destructive: true,
     idempotent: true,
@@ -4588,7 +4690,7 @@ var OPERATIONS = [
     method: "GET",
     path: "/api/v1/songs/{song_id}/covers",
     scopes: ["music:read", "videos:read"],
-    input: z13.object({ song_id: songId }),
+    input: z14.object({ song_id: songId }),
     readOnly: true,
     destructive: false,
     idempotent: true,
@@ -4604,7 +4706,7 @@ var OPERATIONS = [
     method: "GET",
     path: "/api/v1/cover-requests/quote",
     scopes: ["music:read", "videos:read"],
-    input: z13.object({ count: z13.number().int().min(COVER_COUNT.min).max(COVER_COUNT.max).optional().describe("How many covers (1 to 4, default 1)") }),
+    input: z14.object({ count: z14.number().int().min(COVER_COUNT.min).max(COVER_COUNT.max).optional().describe("How many covers (1 to 4, default 1)") }),
     readOnly: true,
     destructive: false,
     idempotent: true,
@@ -4620,17 +4722,17 @@ var OPERATIONS = [
     method: "POST",
     path: "/api/v1/cover-requests",
     scopes: ["music:write", "videos:write"],
-    input: z13.object({
+    input: z14.object({
       song_id: songId,
-      count: z13.number().int().min(COVER_COUNT.min).max(COVER_COUNT.max).optional().describe("How many covers, each a different idea (1 to 4, default 1)"),
-      style: z13.enum(COVER_STYLE_IDS).optional().describe("How it is made (default auto: the director picks)"),
-      vibes: z13.array(z13.enum(COVER_VIBE_IDS)).max(COVER_VIBES_MAX).optional().describe("Up to two moods or worlds"),
-      artist: z13.enum(COVER_ARTIST_MODES).optional().describe("Who is on it: auto (the director decides), always (the artist), never (no one). With the artist, a song about two people may also show the other person, always invented"),
-      idea: z13.string().trim().max(COVER_IDEA_MAX).optional().describe("The user's idea, in their words"),
-      words: z13.enum(COVER_WORDS).optional().describe("Words on the cover, spelled exactly as the song: none (default), title, artist_title"),
-      outfit: z13.string().regex(/^kit_[0-9a-f-]{36}$/).optional().describe("With artist always: a kept outfit of the artist's (an id from list_song_covers outfits) they wear on every cover. Leave it out and the director designs a new look for the song: clothes, accessories, hair and make-up, never one from their other covers"),
+      count: z14.number().int().min(COVER_COUNT.min).max(COVER_COUNT.max).optional().describe("How many covers, each a different idea (1 to 4, default 1)"),
+      style: z14.enum(COVER_STYLE_IDS).optional().describe("How it is made (default auto: the director picks)"),
+      vibes: z14.array(z14.enum(COVER_VIBE_IDS)).max(COVER_VIBES_MAX).optional().describe("Up to two moods or worlds"),
+      artist: z14.enum(COVER_ARTIST_MODES).optional().describe("Who is on it: auto (the director decides), always (the artist), never (no one). With the artist, a song about two people may also show the other person, always invented"),
+      idea: z14.string().trim().max(COVER_IDEA_MAX).optional().describe("The user's idea, in their words"),
+      words: z14.enum(COVER_WORDS).optional().describe("Words on the cover, spelled exactly as the song: none (default), title, artist_title"),
+      outfit: z14.string().regex(/^kit_[0-9a-f-]{36}$/).optional().describe("With artist always: a kept outfit of the artist's (an id from list_song_covers outfits) they wear on every cover. Leave it out and the director designs a new look for the song: clothes, accessories, hair and make-up, never one from their other covers"),
       look: CoverLookSchema.optional().describe("The artist's lettering for this round: the typeface and the colours (hex) the words are set in. It never sets the picture's colours: the outfit, background and palette come from the song"),
-      credits: z13.number().int().positive().describe("The credits quoted for this count")
+      credits: z14.number().int().positive().describe("The credits quoted for this count")
     }),
     readOnly: false,
     destructive: false,
@@ -4648,7 +4750,7 @@ var OPERATIONS = [
     method: "GET",
     path: "/api/v1/cover-requests/{request_id}",
     scopes: ["music:read", "videos:read"],
-    input: z13.object({ request_id: z13.string().min(1).describe("The round id (coverreq_\u2026)") }),
+    input: z14.object({ request_id: z14.string().min(1).describe("The round id (coverreq_\u2026)") }),
     readOnly: true,
     destructive: false,
     idempotent: true,
@@ -4664,11 +4766,11 @@ var OPERATIONS = [
     method: "POST",
     path: "/api/v1/cover-requests/{request_id}/draw",
     scopes: ["music:write", "videos:write"],
-    input: z13.object({
-      request_id: z13.string().min(1).describe("The round the cover came from (coverreq_\u2026)"),
-      cover_id: z13.string().min(1).describe("The cover to redraw (cover_\u2026)"),
-      note: z13.string().trim().min(1).max(COVER_NOTE_MAX).describe("What to change, in the user's words"),
-      credits: z13.number().int().positive().describe("redraw_credits from the covers quote")
+    input: z14.object({
+      request_id: z14.string().min(1).describe("The round the cover came from (coverreq_\u2026)"),
+      cover_id: z14.string().min(1).describe("The cover to redraw (cover_\u2026)"),
+      note: z14.string().trim().min(1).max(COVER_NOTE_MAX).describe("What to change, in the user's words"),
+      credits: z14.number().int().positive().describe("redraw_credits from the covers quote")
     }),
     readOnly: false,
     destructive: false,
@@ -4685,7 +4787,7 @@ var OPERATIONS = [
     method: "POST",
     path: "/api/v1/songs/{song_id}/covers/{cover_id}/use",
     scopes: ["music:write", "videos:write"],
-    input: z13.object({ song_id: songId, cover_id: z13.string().min(1).describe("The cover id (cover_\u2026)") }),
+    input: z14.object({ song_id: songId, cover_id: z14.string().min(1).describe("The cover id (cover_\u2026)") }),
     readOnly: false,
     destructive: false,
     idempotent: true,
@@ -4701,7 +4803,7 @@ var OPERATIONS = [
     method: "DELETE",
     path: "/api/v1/songs/{song_id}/covers/{cover_id}",
     scopes: ["music:write", "videos:write"],
-    input: z13.object({ song_id: songId, cover_id: z13.string().min(1).describe("The cover id (cover_\u2026)") }),
+    input: z14.object({ song_id: songId, cover_id: z14.string().min(1).describe("The cover id (cover_\u2026)") }),
     readOnly: false,
     destructive: true,
     idempotent: true,
@@ -4717,7 +4819,7 @@ var OPERATIONS = [
     method: "DELETE",
     path: "/api/v1/songs/{song_id}",
     scopes: ["music:write", "videos:write"],
-    input: z13.object({ song_id: songId }),
+    input: z14.object({ song_id: songId }),
     readOnly: false,
     destructive: true,
     idempotent: true,
@@ -4733,7 +4835,7 @@ var OPERATIONS = [
     method: "GET",
     path: "/api/v1/songs/{song_id}/analysis",
     scopes: ["music:read", "videos:read"],
-    input: z13.object({ song_id: songId, min_seconds: z13.number().min(8).max(600).optional().describe("The parts for a video at least this long: a music video 15 (its clips are cut no shorter). Default 8, a lyric video") }),
+    input: z14.object({ song_id: songId, min_seconds: z14.number().min(8).max(600).optional().describe("The parts for a video at least this long: a music video 15 (its clips are cut no shorter). Default 8, a lyric video") }),
     readOnly: true,
     destructive: false,
     idempotent: true,
@@ -4749,7 +4851,7 @@ var OPERATIONS = [
     method: "POST",
     path: "/api/v1/songs/{song_id}/analysis",
     scopes: ["music:write", "videos:write"],
-    input: z13.object({ song_id: songId }),
+    input: z14.object({ song_id: songId }),
     readOnly: false,
     destructive: false,
     idempotent: true,
@@ -4765,7 +4867,7 @@ var OPERATIONS = [
     method: "POST",
     path: "/api/v1/songs/{song_id}/lyrics",
     scopes: ["music:write", "videos:write"],
-    input: z13.object({ song_id: songId, lyrics: z13.string().min(1).max(1e5).describe("The lyrics: text, or an SRT, WebVTT or LRC file\u2019s contents") }),
+    input: z14.object({ song_id: songId, lyrics: z14.string().min(1).max(1e5).describe("The lyrics: text, or an SRT, WebVTT or LRC file\u2019s contents") }),
     textFiles: ["lyrics"],
     readOnly: false,
     destructive: true,
@@ -4782,7 +4884,7 @@ var OPERATIONS = [
     method: "DELETE",
     path: "/api/v1/songs/{song_id}/lyrics",
     scopes: ["music:write", "videos:write"],
-    input: z13.object({ song_id: songId }),
+    input: z14.object({ song_id: songId }),
     readOnly: false,
     destructive: true,
     idempotent: true,
@@ -4798,12 +4900,12 @@ var OPERATIONS = [
     method: "POST",
     path: "/api/v1/songs/{song_id}/words",
     scopes: ["music:write", "videos:write"],
-    input: z13.object({ song_id: songId, words: z13.array(z13.object({
-      text: z13.string().min(1).max(60),
-      start: z13.number().min(0).describe("Seconds into the song"),
-      end: z13.number().describe("Seconds into the song, after start"),
-      line: z13.boolean().optional().describe("true on the first word of a line"),
-      backing: z13.boolean().optional().describe("Sung by other voices, not the lead (kept from the analysis)")
+    input: z14.object({ song_id: songId, words: z14.array(z14.object({
+      text: z14.string().min(1).max(60),
+      start: z14.number().min(0).describe("Seconds into the song"),
+      end: z14.number().describe("Seconds into the song, after start"),
+      line: z14.boolean().optional().describe("true on the first word of a line"),
+      backing: z14.boolean().optional().describe("Sung by other voices, not the lead (kept from the analysis)")
     }).strict()).min(1).max(5e3).describe("Every word of the song, in order") }),
     readOnly: false,
     destructive: true,
@@ -4816,11 +4918,11 @@ var OPERATIONS = [
     group: "songs",
     title: "Price of transcribing a song again",
     summary: "What listening to a song again costs, in credits",
-    description: "credits: what transcribing this song again costs now (it follows the song\u2019s length and the transcription model in use).",
+    description: "credits: what transcribing this song again costs now (it follows the song\u2019s length and the transcription model in use). vocals true: finding the words of a song heard or marked as instrumental.",
     method: "GET",
     path: "/api/v1/songs/{song_id}/transcription",
     scopes: ["music:read", "videos:read"],
-    input: z13.object({ song_id: songId }),
+    input: z14.object({ song_id: songId, vocals: z14.boolean().optional().describe("true: the price of vocals true, for a song without words") }),
     readOnly: true,
     destructive: false,
     idempotent: true,
@@ -4836,11 +4938,11 @@ var OPERATIONS = [
     method: "POST",
     path: "/api/v1/songs/{song_id}/transcription",
     scopes: ["music:write", "videos:write"],
-    input: z13.object({
+    input: z14.object({
       song_id: songId,
-      credits: z13.number().int().min(0).optional().describe("The transcription price shown"),
-      language: z13.string().max(20).nullable().optional().describe('The language it is sung in, e.g. "fr"; omitted: the one the analysis found'),
-      vocals: z13.boolean().optional().describe("true: the user says a song the analysis heard as instrumental has vocals; it is listened to for its words, and once some are heard it is a song with vocals (nothing is charged if none are)")
+      credits: z14.number().int().min(0).optional().describe("The transcription price shown"),
+      language: z14.string().max(20).nullable().optional().describe('The language it is sung in, e.g. "fr"; omitted: the one the analysis found'),
+      vocals: z14.boolean().optional().describe("true: the user says a song heard or marked as instrumental has vocals; it is listened to for its words, and once some are heard it is a song with vocals (nothing is charged if none are). At the price of vocals true")
     }),
     readOnly: false,
     destructive: true,
@@ -4857,15 +4959,15 @@ var OPERATIONS = [
     method: "PATCH",
     path: "/api/v1/songs/{song_id}/brief",
     scopes: ["music:write", "videos:write"],
-    input: z13.object({
+    input: z14.object({
       song_id: songId,
-      theme: z13.string().max(SONG_BRIEF_LIMITS.theme).optional().describe("What the song is about, in a sentence"),
-      tone: z13.string().max(SONG_BRIEF_LIMITS.tone).nullable().optional().describe("Its register, in a few words (tender, comic parody, defiant\u2026)"),
-      story: z13.string().max(SONG_BRIEF_LIMITS.story).nullable().optional().describe("The story or situation under the words: who it is about, what happens"),
-      setting: z13.string().max(SONG_BRIEF_LIMITS.setting).nullable().optional().describe("An era, a place or a scene it evokes"),
-      mood_arc: z13.array(z13.object({
-        section: z13.string().min(1).max(SONG_BRIEF_LIMITS.section).describe("The section, as the brief names it (Verse 1, Chorus 2\u2026)"),
-        feeling: z13.string().max(SONG_BRIEF_LIMITS.feeling).describe("The feeling there, in a few words")
+      theme: z14.string().max(SONG_BRIEF_LIMITS.theme).optional().describe("What the song is about, in a sentence"),
+      tone: z14.string().max(SONG_BRIEF_LIMITS.tone).nullable().optional().describe("Its register, in a few words (tender, comic parody, defiant\u2026)"),
+      story: z14.string().max(SONG_BRIEF_LIMITS.story).nullable().optional().describe("The story or situation under the words: who it is about, what happens"),
+      setting: z14.string().max(SONG_BRIEF_LIMITS.setting).nullable().optional().describe("An era, a place or a scene it evokes"),
+      mood_arc: z14.array(z14.object({
+        section: z14.string().min(1).max(SONG_BRIEF_LIMITS.section).describe("The section, as the brief names it (Verse 1, Chorus 2\u2026)"),
+        feeling: z14.string().max(SONG_BRIEF_LIMITS.feeling).describe("The feeling there, in a few words")
       })).max(SONG_BRIEF_LIMITS.sections).optional().describe("How the feeling moves through the song, section by section: replaces the whole list")
     }),
     readOnly: false,
@@ -4880,12 +4982,12 @@ var OPERATIONS = [
     id: "songs.remake_brief",
     group: "songs",
     title: "Rewrite a song\u2019s brief from the song",
-    summary: "Drop the user\u2019s correction and read the song again",
-    description: "Writes the brief again from the song as it is now (its lyrics and analysis), in the background: the answer has status writing, and brief.status is ready once written, usually within half a minute. The user\u2019s correction (brief.edited) is dropped. Free; a few times a day per song (429 past that). 409 while the song is being analysed.",
+    summary: "Drop the user\u2019s correction and read the song again (spends credits)",
+    description: "Writes the brief again from the song as it is now (its lyrics and analysis), in the background: the answer has status writing, and brief.status is ready once written, usually within half a minute. The user\u2019s correction (brief.edited) is dropped. Spends credits: the brief\u2019s rewrite_credits, charged once it is written; a few times a day per song (429 past that). 409 while the song is being analysed.",
     method: "POST",
     path: "/api/v1/songs/{song_id}/brief",
     scopes: ["music:write", "videos:write"],
-    input: z13.object({ song_id: songId }),
+    input: z14.object({ song_id: songId, credits: PRICE_AGREED }),
     readOnly: false,
     destructive: true,
     idempotent: false,
@@ -4903,7 +5005,7 @@ var OPERATIONS = [
     method: "GET",
     path: "/api/v1/songs/{song_id}/video-draft",
     scopes: ["videos:read", "videos:write"],
-    input: z13.object({ song_id: songId, type: z13.enum(["lyric-video", "canvas"]).optional().describe("lyric-video (default) or canvas") }),
+    input: z14.object({ song_id: songId, type: z14.enum(["lyric-video", "canvas"]).optional().describe("lyric-video (default) or canvas") }),
     readOnly: true,
     destructive: false,
     idempotent: true,
@@ -4920,7 +5022,7 @@ var OPERATIONS = [
     method: "PATCH",
     path: "/api/v1/songs/{song_id}/video-draft",
     scopes: ["videos:write"],
-    input: z13.object({ song_id: songId, ...VideoDraftEditShape.shape }).superRefine(checkVideoDraftEdit),
+    input: z14.object({ song_id: songId, ...VideoDraftEditShape.shape }).superRefine(checkVideoDraftEdit),
     readOnly: false,
     destructive: true,
     idempotent: false,
@@ -4938,7 +5040,7 @@ var OPERATIONS = [
     method: "GET",
     path: "/api/v1/songs/{song_id}/draft",
     scopes: ["videos:read", "videos:write"],
-    input: z13.object({ song_id: songId, type: z13.enum(["lyric-video", "canvas"]).optional().describe("lyric-video (default) or canvas") }),
+    input: z14.object({ song_id: songId, type: z14.enum(["lyric-video", "canvas"]).optional().describe("lyric-video (default) or canvas") }),
     readOnly: true,
     destructive: false,
     idempotent: true,
@@ -4954,7 +5056,7 @@ var OPERATIONS = [
     method: "GET",
     path: "/api/v1/clips",
     scopes: ["videos:read", "videos:write", "library:read"],
-    input: z13.object({ moods: z13.string().trim().max(260).optional().describe('Mood ids, comma-separated, e.g. "city,golden"'), folders: z13.string().trim().max(300).optional().describe("Folder ids, comma-separated") }),
+    input: z14.object({ moods: z14.string().trim().max(260).optional().describe('Mood ids, comma-separated, e.g. "city,golden"'), folders: z14.string().trim().max(300).optional().describe("Folder ids, comma-separated") }),
     readOnly: true,
     destructive: false,
     idempotent: true,
@@ -4971,13 +5073,13 @@ var OPERATIONS = [
     method: "GET",
     path: "/api/v1/clip-moods/{mood_id}",
     scopes: ["videos:read", "videos:write", "library:read"],
-    input: z13.object({
+    input: z14.object({
       mood_id: ClipMoodIdSchema.describe(`A Stock collection id (the options' clip_moods), e.g. "city"`),
-      shape: z13.enum(CLIP_BROWSE_SHAPES.map((s) => s.value)).optional().describe("both (default), tall or wide"),
-      energy: z13.enum(VISUAL_ENERGIES.map((e) => e.value)).optional().describe("all (default), calm, medium or bold: the collection's own thirds"),
-      sort: z13.enum(CLIP_SORTS.map((s) => s.value)).optional().describe("best (default, liveliest first), newest or length (longest first)"),
-      offset: z13.number().int().min(0).max(1e5).optional().describe("Where the page starts (next_offset of the last page); default 0"),
-      limit: z13.number().int().min(1).max(120).optional().describe("Clips a page, 1\u2013120; default 60")
+      shape: z14.enum(CLIP_BROWSE_SHAPES.map((s) => s.value)).optional().describe("both (default), tall or wide"),
+      energy: z14.enum(VISUAL_ENERGIES.map((e) => e.value)).optional().describe("all (default), calm, medium or bold: the collection's own thirds"),
+      sort: z14.enum(CLIP_SORTS.map((s) => s.value)).optional().describe("best (default, liveliest first), newest or length (longest first)"),
+      offset: z14.number().int().min(0).max(1e5).optional().describe("Where the page starts (next_offset of the last page); default 0"),
+      limit: z14.number().int().min(1).max(120).optional().describe("Clips a page, 1\u2013120; default 60")
     }),
     readOnly: true,
     destructive: false,
@@ -4995,12 +5097,12 @@ var OPERATIONS = [
     method: "GET",
     path: "/api/v1/clips/{clip_id}/rebound",
     scopes: ["videos:read", "videos:write"],
-    input: z13.object({
-      clip_id: z13.string().regex(/^clip_[0-9a-f-]{36}$/).describe("A clip id (clip_\u2026, from a Stock collection, a folder or the clip list)"),
-      at: z13.number().min(0).max(600).optional().describe("Where in the clip it starts, in seconds; default 0"),
-      half: z13.number().min(1.5).max(4).describe("How long it plays forward, 1.5\u20134 seconds (the loop is twice that)"),
-      speed: z13.number().min(0.25).max(2).optional().describe("0.25\u20132; default 1"),
-      steady: z13.boolean().optional().describe("true: from the clip's stabilised copy (a Canvas with steady on)")
+    input: z14.object({
+      clip_id: z14.string().regex(/^clip_[0-9a-f-]{36}$/).describe("A clip id (clip_\u2026, from a Stock collection, a folder or the clip list)"),
+      at: z14.number().min(0).max(600).optional().describe("Where in the clip it starts, in seconds; default 0"),
+      half: z14.number().min(1.5).max(4).describe("How long it plays forward, 1.5\u20134 seconds (the loop is twice that)"),
+      speed: z14.number().min(0.25).max(2).optional().describe("0.25\u20132; default 1"),
+      steady: z14.boolean().optional().describe("true: from the clip's stabilised copy (a Canvas with steady on)")
     }),
     readOnly: true,
     destructive: false,
@@ -5017,7 +5119,7 @@ var OPERATIONS = [
     method: "GET",
     path: "/api/v1/clips/{clip_id}/steady",
     scopes: ["videos:read", "videos:write"],
-    input: z13.object({ clip_id: z13.string().regex(/^clip_[0-9a-f-]{36}$/).describe("A clip id (clip_\u2026, from a Stock collection, a folder or the clip list)") }),
+    input: z14.object({ clip_id: z14.string().regex(/^clip_[0-9a-f-]{36}$/).describe("A clip id (clip_\u2026, from a Stock collection, a folder or the clip list)") }),
     readOnly: true,
     destructive: false,
     idempotent: true,
@@ -5033,10 +5135,10 @@ var OPERATIONS = [
     method: "GET",
     path: "/api/v1/clips/{clip_id}/loop",
     scopes: ["videos:read", "videos:write"],
-    input: z13.object({
-      clip_id: z13.string().regex(/^clip_[0-9a-f-]{36}$/).describe("A clip id (clip_\u2026, from a Stock collection, a folder or the clip list)"),
-      span: z13.number().min(0.5).max(60).describe("How much of the clip the window plays before the loop point, in seconds of the clip"),
-      seam: z13.number().min(0).max(4).optional().describe("How much more it plays into the crossfade, in seconds of the clip; default 0.75")
+    input: z14.object({
+      clip_id: z14.string().regex(/^clip_[0-9a-f-]{36}$/).describe("A clip id (clip_\u2026, from a Stock collection, a folder or the clip list)"),
+      span: z14.number().min(0.5).max(60).describe("How much of the clip the window plays before the loop point, in seconds of the clip"),
+      seam: z14.number().min(0).max(4).optional().describe("How much more it plays into the crossfade, in seconds of the clip; default 0.75")
     }),
     readOnly: true,
     destructive: false,
@@ -5053,9 +5155,9 @@ var OPERATIONS = [
     method: "GET",
     path: "/api/v1/clips/{clip_id}/similar",
     scopes: ["videos:read", "videos:write", "library:read"],
-    input: z13.object({
-      clip_id: z13.string().regex(/^clip_[0-9a-f-]{36}$/).describe("A clip id (clip_\u2026, from a Stock collection, a folder or the clip list)"),
-      limit: z13.number().int().min(1).max(48).optional().describe("How many, 1\u201348; default 24")
+    input: z14.object({
+      clip_id: z14.string().regex(/^clip_[0-9a-f-]{36}$/).describe("A clip id (clip_\u2026, from a Stock collection, a folder or the clip list)"),
+      limit: z14.number().int().min(1).max(48).optional().describe("How many, 1\u201348; default 24")
     }),
     readOnly: true,
     destructive: false,
@@ -5072,7 +5174,7 @@ var OPERATIONS = [
     method: "DELETE",
     path: "/api/v1/clips/{clip_id}",
     scopes: ["videos:write", "library:write"],
-    input: z13.object({ clip_id: z13.string().regex(/^clip_[0-9a-f-]{36}$/).describe("A clip id (clip_\u2026)") }),
+    input: z14.object({ clip_id: z14.string().regex(/^clip_[0-9a-f-]{36}$/).describe("A clip id (clip_\u2026)") }),
     readOnly: false,
     destructive: true,
     idempotent: true,
@@ -5088,7 +5190,7 @@ var OPERATIONS = [
     method: "POST",
     path: "/api/v1/clips/move",
     scopes: ["videos:write", "library:write"],
-    input: z13.object({ clip_ids: z13.array(z13.string().max(80)).min(1).max(200).describe("Clip ids (clip_\u2026), 1\u2013200"), folder_id: z13.string().max(80).describe("The folder to move them into (folder_\u2026)") }),
+    input: z14.object({ clip_ids: z14.array(z14.string().max(80)).min(1).max(200).describe("Clip ids (clip_\u2026), 1\u2013200"), folder_id: z14.string().max(80).describe("The folder to move them into (folder_\u2026)") }),
     readOnly: false,
     destructive: false,
     idempotent: true,
@@ -5105,7 +5207,7 @@ var OPERATIONS = [
     method: "POST",
     path: "/api/v1/clips/analyze",
     scopes: ["videos:write", "library:write"],
-    input: z13.object({ clip_ids: z13.array(z13.string().max(80)).min(1).max(200).describe("The clips the preview shows (clip_\u2026), 1\u2013200"), behind: z13.boolean().optional().describe("Words go behind the subject: the mattes are made too") }),
+    input: z14.object({ clip_ids: z14.array(z14.string().max(80)).min(1).max(200).describe("The clips the preview shows (clip_\u2026), 1\u2013200"), behind: z14.boolean().optional().describe("Words go behind the subject: the mattes are made too") }),
     readOnly: false,
     destructive: false,
     idempotent: true,
@@ -5122,20 +5224,20 @@ var OPERATIONS = [
     method: "POST",
     path: "/api/v1/clips/generate",
     scopes: ["videos:write"],
-    input: z13.object({
-      prompt: z13.string().trim().min(3).max(500).optional().describe('What it shows, e.g. "a diner at 3am, rain on the window". Optional with from'),
-      kind: z13.enum(["image", "video"]),
-      shape: z13.enum(["tall", "wide"]).optional().describe("Default tall"),
-      count: z13.number().int().min(1).max(4).optional().describe("Default 1"),
+    input: z14.object({
+      prompt: z14.string().trim().min(3).max(500).optional().describe('What it shows, e.g. "a diner at 3am, rain on the window". Optional with from'),
+      kind: z14.enum(["image", "video"]),
+      shape: z14.enum(["tall", "wide"]).optional().describe("Default tall"),
+      count: z14.number().int().min(1).max(4).optional().describe("Default 1"),
       song_id: songId.optional().describe("The song it is for (with from or with)"),
-      from: z13.enum(["song", "cover"]).optional().describe("Start from the song (its brief) or the cover's world"),
-      with: z13.string().max(60).optional().describe("none (default), artist (the song's artist's character) or a cast character's kit id (kit_\u2026)"),
-      model: z13.string().optional().describe("Video only: the video model, one of the ids in the options' video_models.clips (by its real name, each with its price for one clip). Left out: the default, the first listed"),
-      quality: z13.enum(["standard", "high"]).optional().describe("Video only, before models were named: standard is the default model, high the dearest offered. Ignored with model"),
-      loop: z13.boolean().optional().describe("Video only: made to loop (starts and ends on the same frame)"),
-      style: z13.enum(GENERATE_STYLES).optional().describe("How it moves and feels: calm, cinematic, dreamy or intense (shapes the motion, camera and pace). Left out: as the prompt says"),
-      folder_id: z13.string().regex(/^folder_[0-9a-f-]{36}$/).optional().describe("The clip folder they land in (folder_\u2026, from list_clip_folders). Left out: your AI folder"),
-      credits: z13.number().int().min(1).optional().describe("The quoted credits: makes them; left out, only the price")
+      from: z14.enum(["song", "cover"]).optional().describe("Start from the song (its brief) or the cover's world"),
+      with: z14.string().max(60).optional().describe("none (default), artist (the song's artist's character) or a cast character's kit id (kit_\u2026)"),
+      model: z14.string().optional().describe("Video only: the video model, one of the ids in the options' video_models.clips (by its real name, each with its price for one clip). Left out: the default, the first listed"),
+      quality: z14.enum(["standard", "high"]).optional().describe("Video only, before models were named: standard is the default model, high the dearest offered. Ignored with model"),
+      loop: z14.boolean().optional().describe("Video only: made to loop (starts and ends on the same frame)"),
+      style: z14.enum(GENERATE_STYLES).optional().describe("How it moves and feels: calm, cinematic, dreamy or intense (shapes the motion, camera and pace). Left out: as the prompt says"),
+      folder_id: z14.string().regex(/^folder_[0-9a-f-]{36}$/).optional().describe("The clip folder they land in (folder_\u2026, from list_clip_folders). Left out: your AI folder"),
+      credits: z14.number().int().min(1).optional().describe("The quoted credits: makes them; left out, only the price")
     }),
     readOnly: false,
     destructive: false,
@@ -5152,7 +5254,7 @@ var OPERATIONS = [
     method: "POST",
     path: "/api/v1/clip-imports/{import_id}",
     scopes: ["videos:write"],
-    input: z13.object({ import_id: z13.string().regex(/^import_[0-9a-f-]{36}$/).describe("The import id (import_\u2026)") }),
+    input: z14.object({ import_id: z14.string().regex(/^import_[0-9a-f-]{36}$/).describe("The import id (import_\u2026)") }),
     fixed: { action: "retry" },
     readOnly: false,
     destructive: false,
@@ -5169,7 +5271,7 @@ var OPERATIONS = [
     method: "DELETE",
     path: "/api/v1/clip-imports/{import_id}",
     scopes: ["videos:write"],
-    input: z13.object({ import_id: z13.string().regex(/^import_[0-9a-f-]{36}$/).describe("The import id (import_\u2026)") }),
+    input: z14.object({ import_id: z14.string().regex(/^import_[0-9a-f-]{36}$/).describe("The import id (import_\u2026)") }),
     readOnly: false,
     destructive: true,
     idempotent: true,
@@ -5185,7 +5287,7 @@ var OPERATIONS = [
     method: "GET",
     path: "/api/v1/clip-folders",
     scopes: ["videos:read", "videos:write", "library:read"],
-    input: z13.object({}),
+    input: z14.object({}),
     readOnly: true,
     destructive: false,
     idempotent: true,
@@ -5201,7 +5303,7 @@ var OPERATIONS = [
     method: "POST",
     path: "/api/v1/clip-folders",
     scopes: ["videos:write", "library:write"],
-    input: z13.object({ name: z13.string().trim().min(1).max(60).describe('Its name, e.g. "On stage"') }),
+    input: z14.object({ name: z14.string().trim().min(1).max(60).describe('Its name, e.g. "On stage"') }),
     readOnly: false,
     destructive: false,
     idempotent: false,
@@ -5217,7 +5319,7 @@ var OPERATIONS = [
     method: "GET",
     path: "/api/v1/clip-folders/{folder_id}",
     scopes: ["videos:read", "videos:write", "library:read"],
-    input: z13.object({ folder_id: z13.string().regex(/^folder_[0-9a-f-]{36}$/).describe("A clip folder id (folder_\u2026)") }),
+    input: z14.object({ folder_id: z14.string().regex(/^folder_[0-9a-f-]{36}$/).describe("A clip folder id (folder_\u2026)") }),
     readOnly: true,
     destructive: false,
     idempotent: true,
@@ -5233,7 +5335,7 @@ var OPERATIONS = [
     method: "PATCH",
     path: "/api/v1/clip-folders/{folder_id}",
     scopes: ["videos:write", "library:write"],
-    input: z13.object({ folder_id: z13.string().regex(/^folder_[0-9a-f-]{36}$/).describe("A clip folder id (folder_\u2026)"), name: z13.string().trim().min(1).max(60) }),
+    input: z14.object({ folder_id: z14.string().regex(/^folder_[0-9a-f-]{36}$/).describe("A clip folder id (folder_\u2026)"), name: z14.string().trim().min(1).max(60) }),
     readOnly: false,
     destructive: false,
     idempotent: true,
@@ -5249,7 +5351,7 @@ var OPERATIONS = [
     method: "DELETE",
     path: "/api/v1/clip-folders/{folder_id}",
     scopes: ["videos:write", "library:write"],
-    input: z13.object({ folder_id: z13.string().regex(/^folder_[0-9a-f-]{36}$/).describe("A clip folder id (folder_\u2026)") }),
+    input: z14.object({ folder_id: z14.string().regex(/^folder_[0-9a-f-]{36}$/).describe("A clip folder id (folder_\u2026)") }),
     readOnly: false,
     destructive: true,
     idempotent: true,
@@ -5265,12 +5367,12 @@ var OPERATIONS = [
     method: "POST",
     path: "/api/v1/clip-folders/{folder_id}/imports",
     scopes: ["videos:write", "library:write"],
-    input: z13.object({
-      folder_id: z13.string().regex(/^folder_[0-9a-f-]{36}$/).describe("A clip folder id (folder_\u2026)"),
-      url: z13.string().url().max(2e3).optional().describe("A YouTube, TikTok or Instagram link"),
+    input: z14.object({
+      folder_id: z14.string().regex(/^folder_[0-9a-f-]{36}$/).describe("A clip folder id (folder_\u2026)"),
+      url: z14.string().url().max(2e3).optional().describe("A YouTube, TikTok or Instagram link"),
       file_url: httpsUrl("a video or photo").optional(),
       stock_id: StockIdSchema.optional().describe("A stock video id (a stock search of kind video)"),
-      video_id: z13.string().uuid().optional().describe("One of your delivered music videos (type music-video, status completed)")
+      video_id: z14.string().uuid().optional().describe("One of your delivered music videos (type music-video, status completed)")
     }),
     readOnly: false,
     destructive: false,
@@ -5287,7 +5389,7 @@ var OPERATIONS = [
     method: "GET",
     path: "/api/v1/canvas-presets",
     scopes: ["videos:read", "videos:write"],
-    input: z13.object({}),
+    input: z14.object({}),
     readOnly: true,
     destructive: false,
     idempotent: true,
@@ -5303,7 +5405,7 @@ var OPERATIONS = [
     method: "POST",
     path: "/api/v1/canvas-presets",
     scopes: ["videos:write"],
-    input: z13.object({ name: z13.string().trim().min(1).max(60).describe('Its name, e.g. "Night drive"'), look: CanvasLookSchema }),
+    input: z14.object({ name: z14.string().trim().min(1).max(60).describe('Its name, e.g. "Night drive"'), look: CanvasLookSchema }),
     readOnly: false,
     destructive: true,
     idempotent: false,
@@ -5320,7 +5422,7 @@ var OPERATIONS = [
     method: "PATCH",
     path: "/api/v1/canvas-presets/{preset_id}",
     scopes: ["videos:write"],
-    input: z13.object({ preset_id: z13.string().regex(/^preset_[0-9a-f-]{36}$/).describe("A Canvas preset id (preset_\u2026)"), name: z13.string().trim().min(1).max(60) }),
+    input: z14.object({ preset_id: z14.string().regex(/^preset_[0-9a-f-]{36}$/).describe("A Canvas preset id (preset_\u2026)"), name: z14.string().trim().min(1).max(60) }),
     readOnly: false,
     destructive: false,
     idempotent: true,
@@ -5336,7 +5438,7 @@ var OPERATIONS = [
     method: "DELETE",
     path: "/api/v1/canvas-presets/{preset_id}",
     scopes: ["videos:write"],
-    input: z13.object({ preset_id: z13.string().regex(/^preset_[0-9a-f-]{36}$/).describe("A Canvas preset id (preset_\u2026)") }),
+    input: z14.object({ preset_id: z14.string().regex(/^preset_[0-9a-f-]{36}$/).describe("A Canvas preset id (preset_\u2026)") }),
     readOnly: false,
     destructive: true,
     idempotent: true,
@@ -5352,12 +5454,12 @@ var OPERATIONS = [
     method: "GET",
     path: "/api/v1/stock",
     scopes: ["videos:read", "videos:write", "library:read"],
-    input: z13.object({
-      kind: z13.enum(["photo", "video"]).describe("photo or video"),
-      q: z13.string().trim().min(1).max(100).describe('Search words, e.g. "foggy pine forest"'),
-      orientation: z13.enum(["portrait", "landscape"]).optional().describe("Default portrait"),
-      page: z13.number().int().min(1).max(50).optional().describe("Default 1; next_page says whether there are more"),
-      seconds: z13.number().int().min(5).max(8).optional().describe("Clips for a Canvas of this length (5\u20138)")
+    input: z14.object({
+      kind: z14.enum(["photo", "video"]).describe("photo or video"),
+      q: z14.string().trim().min(1).max(100).describe('Search words, e.g. "foggy pine forest"'),
+      orientation: z14.enum(["portrait", "landscape"]).optional().describe("Default portrait"),
+      page: z14.number().int().min(1).max(50).optional().describe("Default 1; next_page says whether there are more"),
+      seconds: z14.number().int().min(5).max(8).optional().describe("Clips for a Canvas of this length (5\u20138)")
     }),
     readOnly: true,
     destructive: false,
@@ -5426,17 +5528,57 @@ var OPERATIONS = [
     group: "videos",
     title: "Read a storyboard being written",
     summary: "A storyboard the director is writing (asked for with wait false): its shots as they are written",
-    description: "status: writing, ready or failed. phase: writing, revising (rewriting it to pass the checks), finishing or drawing (the pieces its shots use: places and their angles, people in their outfits, designed props, each drawn and checked; pictures: done and total). title and concept once written; shots: every shot's start_seconds, end_seconds, section and lyrics from the start, and its summary once written (null until then). Once ready, plan_id is the storyboard; once failed, error says why (nothing is charged). price.credits: what it costs, held while written; once ready, what was charged (the pieces not drawn come off). One whose writing was cut off reads as failed. The song's storyboards being written are also listed among its music video drafts (writing).",
+    description: "status: writing, ready or failed. phase: writing, revising (rewriting it to pass the checks), finishing, drawing (the pieces its shots use: places and their angles, people in their outfits, designed props, each drawn and checked; pictures: done and total), changing (only some shots of an earlier version are rewritten: changing lists them, every other one stays) or, once failed, refused (what was asked can't be done so: error says why). New values may be added. title and concept once written; shots: every shot's start_seconds, end_seconds, section and lyrics from the start, and its summary once written (null until then). Once ready, plan_id is the storyboard; once failed, error says why (nothing is charged). price.credits: what it costs, held while written; once ready, what was charged (the pieces not drawn come off). One whose writing was cut off reads as failed. The song's storyboards being written are also listed among its music video drafts (writing).",
     method: "GET",
     path: "/api/v1/music-video-plan-writes/{write_id}",
     scopes: ["videos:read", "videos:write"],
-    input: z13.object({ write_id: z13.string().regex(/^write_[0-9a-f-]{36}$/).describe("The storyboard being written (write_\u2026), from one asked for with wait false") }),
+    input: z14.object({ write_id: z14.string().regex(/^write_[0-9a-f-]{36}$/).describe("The storyboard being written (write_\u2026), from one asked for with wait false") }),
     readOnly: true,
     destructive: false,
     idempotent: true,
     cli: ["plans", "writing"],
     mcp: "get_music_video_plan_write",
     example: { write_id: "write_\u2026" }
+  },
+  {
+    id: "music_video_plans.change_shots",
+    group: "videos",
+    title: "Change some shots of a storyboard",
+    summary: "Changes only the shots named of a storyboard not filmed yet, each from its own note; every other shot stays word for word (spends credits)",
+    description: `Before filming. The director rewrites only the shots in shots (up to ${MAX_SHOT_CHANGES}), each from its own note, and returns the next version of the storyboard: every other shot, and the places, outfits, people, props and drawn pictures, are exactly the ones it had, so nothing is drawn again. Spends credits: credits is the price of changing these shots (music_video_plans.change_shots_price: tell the person and get their yes first); another price answers 409 with the current one. Held first, charged once the new version is saved, nothing when a note is refused, it fails or is cut off. Going back to the version before costs nothing. Counted with the storyboards an hour. shot is the shot's number as a viewer sees it (1 to shot_count: each clip's first shot, then each cut inside it, in order; show_music_video_plan numbers them so). A shot keeps its time, its words and its length, and can move to another of the storyboard's places. A note that asks for what one shot can't change alone (other clothes, a new place or person, another length) answers 422 saying which, and nothing changes or is charged: that takes a whole rewrite (plan_music_video with revise). changed in the answer says each shot's note and what it was before; the version it came from stays (list_music_video_versions). About a minute (wait false answers at once with the storyboard being written, phase changing). For a delivered video, revise_music_video_shot. ${NEEDS_PLAN}`,
+    method: "POST",
+    path: "/api/v1/music-video-plans/{plan_id}/shots",
+    scopes: ["videos:write"],
+    input: z14.object({
+      plan_id: MusicVideoPlanIdSchema.describe("The storyboard (plan_\u2026)"),
+      shots: z14.array(z14.object({ shot: z14.number().int().min(1).describe("The shot's number in the storyboard (1 to shot_count)"), note: z14.string().trim().min(1).max(SHOT_NOTE_MAX).describe("What should change in it, in the person's words") })).min(1).max(MAX_SHOT_CHANGES).describe("The shots to change, each once, each with its own note"),
+      credits: z14.number().int().min(0).optional().describe("The price shown for these shots (price.credits). Left out, the answer is 400 with the price and nothing is changed"),
+      wait: z14.boolean().optional().describe("true (default): answer with the new version once written (about a minute). false: answer at once (202) with the storyboard being written; read it until status is ready (plan_id) or failed (error)")
+    }),
+    readOnly: false,
+    destructive: false,
+    idempotent: false,
+    cli: ["plans", "change-shots"],
+    mcp: "change_music_video_plan_shots",
+    output: { name: "MusicVideoPlan", schema: MusicVideoPlanSchema },
+    example: { plan_id: "plan_\u2026", shots: [{ shot: 14, note: "Full body, dancing, the camera moving with her" }, { shot: 16, note: "The same, from behind" }], credits: 20 }
+  },
+  {
+    id: "music_video_plans.change_shots_price",
+    group: "videos",
+    title: "Price changing some shots of a storyboard",
+    summary: "What changing these shots of a storyboard costs, before anything is rewritten",
+    description: `price.credits: what music_video_plans.change_shots charges for these shots together, whatever their notes say. The director is called once for each part of the storyboard they are in, so shots of the same part cost less together. Send it as credits.`,
+    method: "GET",
+    path: "/api/v1/music-video-plans/{plan_id}/shots",
+    scopes: ["videos:read"],
+    input: z14.object({ plan_id: MusicVideoPlanIdSchema.describe("The storyboard (plan_\u2026)"), shots: z14.string().regex(/^\d{1,4}(,\d{1,4})*$/).describe(`The shots to change, by number, comma-separated, e.g. "4,7" (up to ${MAX_SHOT_CHANGES})`) }),
+    readOnly: true,
+    destructive: false,
+    idempotent: true,
+    cli: ["plans", "change-shots-price"],
+    mcp: "price_music_video_plan_shots",
+    example: { plan_id: "plan_\u2026", shots: "14,16" }
   },
   {
     id: "music_video_plans.swap_place",
@@ -5447,7 +5589,7 @@ var OPERATIONS = [
     method: "PATCH",
     path: "/api/v1/music-video-plans/{plan_id}/places/{place}",
     scopes: ["videos:write"],
-    input: z13.object({ plan_id: MusicVideoPlanIdSchema.describe("The plan id (plan_\u2026)"), place: z13.number().int().min(1).describe("The place's number (places[].index)"), stock_id: StockIdSchema.describe("A stock photo id (from a stock search)") }),
+    input: z14.object({ plan_id: MusicVideoPlanIdSchema.describe("The plan id (plan_\u2026)"), place: z14.number().int().min(1).describe("The place's number (places[].index)"), stock_id: StockIdSchema.describe("A stock photo id (from a stock search)") }),
     readOnly: false,
     destructive: false,
     idempotent: true,
@@ -5464,7 +5606,7 @@ var OPERATIONS = [
     method: "GET",
     path: "/api/v1/music-video-plans/{plan_id}/model",
     scopes: ["videos:read", "videos:write"],
-    input: z13.object({ plan_id: MusicVideoPlanIdSchema.describe("The plan id (plan_\u2026)"), model: z13.enum(MUSIC_VIDEO_MODEL_IDS).describe("The model to check (the options' music_video.models[].id)") }),
+    input: z14.object({ plan_id: MusicVideoPlanIdSchema.describe("The plan id (plan_\u2026)"), model: z14.enum(MUSIC_VIDEO_MODEL_IDS).describe("The model to check (the options' music_video.models[].id)") }),
     readOnly: true,
     destructive: false,
     idempotent: true,
@@ -5481,7 +5623,7 @@ var OPERATIONS = [
     method: "POST",
     path: "/api/v1/music-video-plans/{plan_id}/model",
     scopes: ["videos:write"],
-    input: z13.object({ plan_id: MusicVideoPlanIdSchema.describe("The plan id (plan_\u2026)"), model: z13.enum(MUSIC_VIDEO_MODEL_IDS).describe("The model to make it with") }),
+    input: z14.object({ plan_id: MusicVideoPlanIdSchema.describe("The plan id (plan_\u2026)"), model: z14.enum(MUSIC_VIDEO_MODEL_IDS).describe("The model to make it with") }),
     readOnly: false,
     destructive: false,
     idempotent: true,
@@ -5500,7 +5642,7 @@ var OPERATIONS = [
     method: "GET",
     path: "/api/v1/music-video-plans/{plan_id}/versions",
     scopes: ["videos:read"],
-    input: z13.object({ plan_id: MusicVideoPlanIdSchema.describe("Any version of the storyboard (plan_\u2026)") }),
+    input: z14.object({ plan_id: MusicVideoPlanIdSchema.describe("Any version of the storyboard (plan_\u2026)") }),
     readOnly: true,
     destructive: false,
     idempotent: true,
@@ -5516,7 +5658,7 @@ var OPERATIONS = [
     method: "DELETE",
     path: "/api/v1/music-video-plans/{plan_id}/versions/{version_id}",
     scopes: ["videos:write"],
-    input: z13.object({ plan_id: MusicVideoPlanIdSchema.describe("Any version of the storyboard (plan_\u2026)"), version_id: MusicVideoPlanIdSchema.describe("The version to delete (versions[].id)") }),
+    input: z14.object({ plan_id: MusicVideoPlanIdSchema.describe("Any version of the storyboard (plan_\u2026)"), version_id: MusicVideoPlanIdSchema.describe("The version to delete (versions[].id)") }),
     readOnly: false,
     destructive: true,
     idempotent: true,
@@ -5529,11 +5671,11 @@ var OPERATIONS = [
     group: "videos",
     title: "List a storyboard's pictures",
     summary: "Every picture a storyboard draws (places, angles, outfits on its people, designed props), with each once drawn",
-    description: "What a storyboard's shots are made from that is drawn, each one picture: its places drawn from words, its stock photos relit to the light their place is filmed in (places[].relit) and the angles of its places (kind place or angle: place, places[].index; angle), the outfits drawn on its people (kind outfit: the performer in outfits[].index, null for world.wardrobe; kind person: people[].index), and the props the director designed (kind prop: props[].index, those with designed true). key names each (place:3, outfit:1, outfit:world, person:1, prop:2); credits what drawing it costs now; image_url and thumbnail_url once drawn (signed for 7 days; null until then); kit_item_id the piece it waits as in the artist's kit. undrawn: the keys not drawn yet; credits: what drawing them all costs. Writing the storyboard draws and checks them (as many as its price's pieces), so once it is saved they are normally all drawn; any still undrawn (one that failed, or past that at most) is drawn while the video is made, in its quote. One drawn is reused by the video, a later version, a revision and another model while what it shows is unchanged. Every drawn picture also waits in the song artist's kit (pending) until the user keeps it (kept true on the piece) or leaves it out (deleting it).",
+    description: "What a storyboard's shots are made from that is drawn, each one picture: its places drawn from words, its stock photos relit to the light their place is filmed in (places[].relit) and the angles of its places (kind place or angle: place, places[].index; angle), the outfits drawn on its people (kind outfit: the performer in outfits[].index, null for world.wardrobe; kind person: people[].index), and the props the director designed (kind prop: props[].index, those with designed true). key names each (place:3, outfit:1, outfit:world, person:1, prop:2); credits what drawing it costs now; image_url and thumbnail_url once drawn (signed for 7 days; null until then); kit_item_id the piece it waits as in the artist's kit. refused true: the picture model's safety filter wouldn't draw it, in a plainer version either (ask for another look in a note; the storyboard can't be priced while an outfit is). undrawn: the keys not drawn yet; credits: what drawing them all costs. Writing the storyboard draws and checks them (as many as its price's pieces), so once it is saved they are normally all drawn; any still undrawn (one that failed, or past that at most) is drawn while the video is made, in its quote. One drawn is reused by the video, a later version, a revision and another model while what it shows is unchanged. Every drawn picture also waits in the song artist's kit (pending) until the user keeps it (kept true on the piece) or leaves it out (deleting it).",
     method: "GET",
     path: "/api/v1/music-video-plans/{plan_id}/pictures",
     scopes: ["videos:read"],
-    input: z13.object({ plan_id: MusicVideoPlanIdSchema.describe("The plan id (plan_\u2026)") }),
+    input: z14.object({ plan_id: MusicVideoPlanIdSchema.describe("The plan id (plan_\u2026)") }),
     readOnly: true,
     destructive: false,
     idempotent: true,
@@ -5549,12 +5691,12 @@ var OPERATIONS = [
     method: "POST",
     path: "/api/v1/music-video-plans/{plan_id}/pictures",
     scopes: ["videos:write"],
-    input: z13.object({
+    input: z14.object({
       plan_id: MusicVideoPlanIdSchema.describe("The plan id (plan_\u2026)"),
-      pictures: z13.array(z13.string().regex(/^(place|outfit|person|prop):(\d+|world)$/)).min(1).max(40).optional().describe("The pictures to draw (pictures[].key: place:3, outfit:1, outfit:world, person:1, prop:2); left out: every one not drawn yet"),
-      redraw: z13.boolean().optional().describe("true: draw the ones named again (paid again)"),
-      confirm: z13.boolean().optional().describe("true: draw them (spends credits); left out: only the price"),
-      credits: z13.number().int().min(0).optional().describe("With confirm: the total price shown")
+      pictures: z14.array(z14.string().regex(/^(place|outfit|person|prop):(\d+|world)$/)).min(1).max(40).optional().describe("The pictures to draw (pictures[].key: place:3, outfit:1, outfit:world, person:1, prop:2); left out: every one not drawn yet"),
+      redraw: z14.boolean().optional().describe("true: draw the ones named again (paid again)"),
+      confirm: z14.boolean().optional().describe("true: draw them (spends credits); left out: only the price"),
+      credits: z14.number().int().min(0).optional().describe("With confirm: the total price shown")
     }),
     readOnly: false,
     destructive: false,
@@ -5572,7 +5714,7 @@ var OPERATIONS = [
     method: "DELETE",
     path: "/api/v1/music-video-plans/{plan_id}/angles/{place}",
     scopes: ["videos:write"],
-    input: z13.object({ plan_id: MusicVideoPlanIdSchema.describe("The plan id (plan_\u2026)"), place: z13.number().int().min(1).describe("The angle's number (places[].index)") }),
+    input: z14.object({ plan_id: MusicVideoPlanIdSchema.describe("The plan id (plan_\u2026)"), place: z14.number().int().min(1).describe("The angle's number (places[].index)") }),
     readOnly: false,
     destructive: false,
     idempotent: false,
@@ -5582,15 +5724,32 @@ var OPERATIONS = [
   },
   /* Casting */
   {
+    id: "music_video_castings.quote",
+    group: "videos",
+    title: "Price of casting a music video",
+    summary: "What the director proposing the cast costs, before anything is asked",
+    description: "credits: what cast_music_video costs for this brief now; 0 when no director call is made (cast_mode exact, nobody on screen, no room in a shot, or an idea that names its people). casting_id: the casting of this same brief that stands already, or null: read it with get_music_video_casting instead, nothing is paid again. The same brief as the casting.",
+    method: "POST",
+    path: "/api/v1/music-video-castings/quote",
+    scopes: ["videos:write"],
+    input: musicVideoPlanInput.omit({ revise: true, credits: true }),
+    readOnly: true,
+    destructive: false,
+    idempotent: true,
+    cli: ["casting", "quote"],
+    mcp: "quote_music_video_cast",
+    example: { song_id: "song_\u2026", category: "story", direction: "She leaves him at the station" }
+  },
+  {
     id: "music_video_castings.create",
     group: "videos",
     title: "Cast a music video",
-    summary: "The director proposes who else is in it: up to 3 new people, each drawn as a character sheet only after a yes",
-    description: `Optional, after the idea and before the storyboard (nobody appears on screen without a character sheet). Free (a limited number an hour), a few seconds: returns a casting whose people (at most ${CASTING_MAX_PEOPLE}, never more than the model's room in a shot beside the performer and the people already given) each have a role, a first name, what they do (does), a description their sheet is drawn from, and about how many shots they are in. With cast_mode exact, nobody on screen or no room, it proposes nobody (status ready, people []), without a director call. price.per_person is each person's sheet price (price.credits for all). Anyone can be dropped, a description edited, or a kit character put in that role; the people kept are drawn on their own (spends credits) or inside the video's order with casting_id. Same brief as a storyboard. Needs an active plan (402 plan_required without one).`,
+    summary: "The director proposes who else is in it: up to 3 new people, each drawn as a character sheet only after a yes (spends credits)",
+    description: `Optional, after the idea and before the storyboard (nobody appears on screen without a character sheet). Spends credits: price it first (quote_music_video_cast), tell the user and send the credits after their go; cast_mode exact keeps it to who was picked, free. A few seconds: returns a casting whose people (at most ${CASTING_MAX_PEOPLE}, never more than the model's room in a shot beside the performer and the people already given) each have a role, a first name, what they do (does), a description their sheet is drawn from, and about how many shots they are in. With cast_mode exact, nobody on screen or no room, it proposes nobody (status ready, people []), without a director call. price.per_person is what each person's sheet costs, reading their description included (price.credits for all). Anyone can be dropped, a description edited, or a kit character put in that role; the people kept are drawn on their own (spends credits) or inside the video's order with casting_id. Same brief as a storyboard. Needs an active plan (402 plan_required without one).`,
     method: "POST",
     path: "/api/v1/music-video-castings",
     scopes: ["videos:write"],
-    input: musicVideoPlanInput.omit({ revise: true, credits: true }),
+    input: musicVideoPlanInput.omit({ revise: true }).extend({ credits: PRICE_AGREED }),
     readOnly: false,
     destructive: false,
     idempotent: false,
@@ -5607,7 +5766,7 @@ var OPERATIONS = [
     method: "GET",
     path: "/api/v1/music-video-castings/{casting_id}",
     scopes: ["videos:read"],
-    input: z13.object({ casting_id: CastingIdSchema.describe("The casting id (casting_\u2026)") }),
+    input: z14.object({ casting_id: CastingIdSchema.describe("The casting id (casting_\u2026)") }),
     readOnly: true,
     destructive: false,
     idempotent: true,
@@ -5623,7 +5782,7 @@ var OPERATIONS = [
     method: "POST",
     path: "/api/v1/music-video-castings/{casting_id}/draw",
     scopes: ["videos:write"],
-    input: z13.object({
+    input: z14.object({
       casting_id: CastingIdSchema.describe("The casting id"),
       credits: CastingDrawSchema.shape.credits.describe("The price shown: price.per_person \xD7 the people drawn"),
       people: CastingDrawSchema.shape.people.describe('The people kept: [{"index":1},{"index":2,"description":"\u2026"},{"index":3,"character":"mia-torres"}]; [] keeps it to the artist')
@@ -5643,7 +5802,7 @@ var OPERATIONS = [
     method: "DELETE",
     path: "/api/v1/music-video-castings/{casting_id}",
     scopes: ["videos:write"],
-    input: z13.object({ casting_id: CastingIdSchema.describe("The casting id (casting_\u2026)") }),
+    input: z14.object({ casting_id: CastingIdSchema.describe("The casting id (casting_\u2026)") }),
     readOnly: false,
     destructive: true,
     idempotent: true,
@@ -5659,7 +5818,7 @@ var OPERATIONS = [
     method: "DELETE",
     path: "/api/v1/music-video-plans/{plan_id}",
     scopes: ["videos:write"],
-    input: z13.object({ plan_id: MusicVideoPlanIdSchema.describe("The plan id (plan_\u2026)") }),
+    input: z14.object({ plan_id: MusicVideoPlanIdSchema.describe("The plan id (plan_\u2026)") }),
     readOnly: false,
     destructive: true,
     idempotent: true,
@@ -5675,11 +5834,11 @@ var OPERATIONS = [
     method: "GET",
     path: "/api/v1/music-video-plans",
     scopes: ["videos:read"],
-    input: z13.object({
+    input: z14.object({
       song_id: songId.describe("The song"),
-      model: z13.enum(MUSIC_VIDEO_MODEL_IDS).optional().describe("The model the storyboard is for (default: the default model); it sets how many shots are priced"),
-      start_seconds: z13.number().min(0).optional().describe("With end_seconds: the part of the song it is for (default: the whole song)"),
-      end_seconds: z13.number().positive().optional().describe("With start_seconds"),
+      model: z14.enum(MUSIC_VIDEO_MODEL_IDS).optional().describe("The model the storyboard is for (default: the default model); it sets how many shots are priced"),
+      start_seconds: z14.number().min(0).optional().describe("With end_seconds: the part of the song it is for (default: the whole song)"),
+      end_seconds: z14.number().positive().optional().describe("With start_seconds"),
       category: MusicVideoCategorySchema.optional().describe("The kind of video: its pace sets how many shots a viewer sees (default: performance)")
     }),
     readOnly: true,
@@ -5697,7 +5856,7 @@ var OPERATIONS = [
     method: "GET",
     path: "/api/v1/music-video-ideas",
     scopes: ["videos:read"],
-    input: z13.object({ song_id: songId.describe("The song") }),
+    input: z14.object({ song_id: songId.describe("The song") }),
     readOnly: true,
     destructive: false,
     idempotent: true,
@@ -5731,7 +5890,7 @@ var OPERATIONS = [
     method: "GET",
     path: "/api/v1/music-video-ideas/{ideas_id}",
     scopes: ["videos:read", "videos:write"],
-    input: z13.object({ ideas_id: ideasId }),
+    input: z14.object({ ideas_id: ideasId }),
     readOnly: true,
     destructive: false,
     idempotent: true,
@@ -5749,13 +5908,13 @@ var OPERATIONS = [
     method: "DELETE",
     path: "/api/v1/music-video-ideas/{ideas_id}/{index}",
     scopes: ["videos:write"],
-    input: z13.object({ ideas_id: ideasId, index: z13.number().int().positive().describe("Its place among them (ideas[].index, 1-based)") }),
+    input: z14.object({ ideas_id: ideasId, index: z14.number().int().positive().describe("Its place among them (ideas[].index, 1-based)") }),
     readOnly: false,
     destructive: true,
     idempotent: true,
     cli: ["plans", "delete-idea"],
     mcp: "delete_music_video_idea",
-    output: { name: "DeletedMusicVideoIdea", schema: z13.object({ ideas_id: z13.string(), index: z13.number().int(), deleted: z13.literal(true) }) },
+    output: { name: "DeletedMusicVideoIdea", schema: z14.object({ ideas_id: z14.string(), index: z14.number().int(), deleted: z14.literal(true) }) },
     example: { ideas_id: "mvideas_\u2026", index: 2 }
   },
   {
@@ -5767,7 +5926,7 @@ var OPERATIONS = [
     method: "GET",
     path: "/api/v1/music-video-plans/{plan_id}",
     scopes: ["videos:read"],
-    input: z13.object({ plan_id: MusicVideoPlanIdSchema.describe("The plan id (plan_\u2026)") }),
+    input: z14.object({ plan_id: MusicVideoPlanIdSchema.describe("The plan id (plan_\u2026)") }),
     readOnly: true,
     destructive: false,
     idempotent: true,
@@ -5785,7 +5944,7 @@ var OPERATIONS = [
     method: "GET",
     path: "/api/v1/music-video-plans/{plan_id}/frames",
     scopes: ["videos:read"],
-    input: z13.object({ plan_id: MusicVideoPlanIdSchema.describe("The plan id (plan_\u2026)") }),
+    input: z14.object({ plan_id: MusicVideoPlanIdSchema.describe("The plan id (plan_\u2026)") }),
     readOnly: true,
     destructive: false,
     idempotent: true,
@@ -5802,7 +5961,7 @@ var OPERATIONS = [
     method: "GET",
     path: "/api/v1/music-video-plans/{plan_id}/storyboard",
     scopes: ["videos:read", "videos:write"],
-    input: z13.object({ plan_id: MusicVideoPlanIdSchema.describe("The plan id (plan_\u2026)") }),
+    input: z14.object({ plan_id: MusicVideoPlanIdSchema.describe("The plan id (plan_\u2026)") }),
     readOnly: true,
     destructive: false,
     idempotent: true,
@@ -5837,7 +5996,7 @@ var OPERATIONS = [
     method: "GET",
     path: "/api/v1/motion-video-plans",
     scopes: ["videos:read"],
-    input: z13.object({ song_id: songId.describe("The song") }),
+    input: z14.object({ song_id: songId.describe("The song") }),
     readOnly: true,
     destructive: false,
     idempotent: true,
@@ -5871,7 +6030,7 @@ var OPERATIONS = [
     method: "GET",
     path: "/api/v1/motion-video-plans/{plan_id}",
     scopes: ["videos:read", "videos:write"],
-    input: z13.object({ plan_id: motionPlanId }),
+    input: z14.object({ plan_id: motionPlanId }),
     readOnly: true,
     destructive: false,
     idempotent: true,
@@ -5924,13 +6083,13 @@ var OPERATIONS = [
     method: "DELETE",
     path: "/api/v1/motion-video-plans/{plan_id}/ideas/{index}",
     scopes: ["videos:write"],
-    input: z13.object({ plan_id: motionPlanId.describe("The plan the idea was written in (ideas[].plan_id)"), index: z13.number().int().positive().describe("Its place in that plan (ideas[].index, 1-based)") }),
+    input: z14.object({ plan_id: motionPlanId.describe("The plan the idea was written in (ideas[].plan_id)"), index: z14.number().int().positive().describe("Its place in that plan (ideas[].index, 1-based)") }),
     readOnly: false,
     destructive: true,
     idempotent: true,
     cli: ["motion", "delete-idea"],
     mcp: "delete_motion_video_idea",
-    output: { name: "DeletedMotionVideoIdea", schema: z13.object({ plan_id: z13.string(), index: z13.number().int(), deleted: z13.literal(true) }) },
+    output: { name: "DeletedMotionVideoIdea", schema: z14.object({ plan_id: z14.string(), index: z14.number().int(), deleted: z14.literal(true) }) },
     example: { plan_id: "mplan_\u2026", index: 2 }
   },
   {
@@ -5942,7 +6101,7 @@ var OPERATIONS = [
     method: "GET",
     path: "/api/v1/motion-video-plans/{plan_id}/versions",
     scopes: ["videos:read"],
-    input: z13.object({ plan_id: motionPlanId.describe("Any version of the storyboard (mplan_\u2026)") }),
+    input: z14.object({ plan_id: motionPlanId.describe("Any version of the storyboard (mplan_\u2026)") }),
     readOnly: true,
     destructive: false,
     idempotent: true,
@@ -5958,7 +6117,7 @@ var OPERATIONS = [
     method: "DELETE",
     path: "/api/v1/motion-video-plans/{plan_id}/versions/{version_id}",
     scopes: ["videos:write"],
-    input: z13.object({ plan_id: motionPlanId.describe("Any version of the storyboard (mplan_\u2026)"), version_id: motionPlanId.describe("The version to delete (versions[].id)") }),
+    input: z14.object({ plan_id: motionPlanId.describe("Any version of the storyboard (mplan_\u2026)"), version_id: motionPlanId.describe("The version to delete (versions[].id)") }),
     readOnly: false,
     destructive: true,
     idempotent: true,
@@ -5992,7 +6151,7 @@ var OPERATIONS = [
     method: "POST",
     path: "/api/v1/motion-video-plans/{plan_id}/casting",
     scopes: ["videos:write"],
-    input: z13.object({ plan_id: MotionVideoPlanIdSchema.describe("The plan whose idea is cast (mplan_\u2026)"), idea: MotionCastingRequestSchema.shape.idea.describe("The idea, by its index (1 is the first)") }),
+    input: z14.object({ plan_id: MotionVideoPlanIdSchema.describe("The plan whose idea is cast (mplan_\u2026)"), idea: MotionCastingRequestSchema.shape.idea.describe("The idea, by its index (1 is the first)") }),
     readOnly: false,
     destructive: false,
     idempotent: false,
@@ -6063,7 +6222,7 @@ var OPERATIONS = [
     method: "GET",
     path: "/api/v1/motion-video-plans/{plan_id}/preview",
     scopes: ["videos:read", "videos:write"],
-    input: z13.object({ plan_id: motionPlanId }),
+    input: z14.object({ plan_id: motionPlanId }),
     readOnly: true,
     destructive: false,
     idempotent: true,
@@ -6165,17 +6324,17 @@ var OPERATIONS = [
     method: "GET",
     path: "/api/v1/videos",
     scopes: ["videos:read"],
-    input: z13.object({
+    input: z14.object({
       song_id: songId.optional().describe("Only this song\u2019s videos"),
       except_song_id: songId.optional().describe("Every song\u2019s videos but this one\u2019s (a lyric video\u2019s music videos of other songs)"),
       artist_id: artistId.optional().describe("Only videos of this artist\u2019s songs"),
-      type: z13.enum(["lyric-video", "canvas", "music-video", "motion-video"]).optional().describe("Only videos of this type (motion-video: motion videos)"),
-      status: z13.enum(["queued", "processing", "completed", "failed", "cancelled"]).optional().describe("Only videos in this state (completed: delivered)"),
-      in_folder: z13.string().regex(/^folder_[0-9a-f-]{36}$/).optional().describe("A clip folder id: each music video says in_folder, whether it is already cut into that folder (import_clips video_id)"),
-      quote_id: z13.string().uuid().optional().describe("Only the videos this quote made (none until it is used)"),
-      q: z13.string().trim().min(1).max(100).optional().describe("Search the song title, artist name or video id"),
-      limit: z13.number().int().min(1).max(100).optional(),
-      cursor: z13.string().min(1).max(200).optional().describe("next_cursor from the previous page")
+      type: z14.enum(["lyric-video", "canvas", "music-video", "motion-video"]).optional().describe("Only videos of this type (motion-video: motion videos)"),
+      status: z14.enum(["queued", "processing", "completed", "failed", "cancelled"]).optional().describe("Only videos in this state (completed: delivered)"),
+      in_folder: z14.string().regex(/^folder_[0-9a-f-]{36}$/).optional().describe("A clip folder id: each music video says in_folder, whether it is already cut into that folder (import_clips video_id)"),
+      quote_id: z14.string().uuid().optional().describe("Only the videos this quote made (none until it is used)"),
+      q: z14.string().trim().min(1).max(100).optional().describe("Search the song title, artist name or video id"),
+      limit: z14.number().int().min(1).max(100).optional(),
+      cursor: z14.string().min(1).max(200).optional().describe("next_cursor from the previous page")
     }),
     readOnly: true,
     destructive: false,
@@ -6192,7 +6351,7 @@ var OPERATIONS = [
     method: "GET",
     path: "/api/v1/videos/{video_id}",
     scopes: ["videos:read"],
-    input: z13.object({ video_id: videoId }),
+    input: z14.object({ video_id: videoId }),
     readOnly: true,
     destructive: false,
     idempotent: true,
@@ -6201,31 +6360,15 @@ var OPERATIONS = [
     output: { name: "Video", schema: VideoSchema }
   },
   {
-    id: "videos.cancel",
-    group: "videos",
-    title: "Cancel a video",
-    summary: "Stop a queued or processing video (credits released)",
-    description: "",
-    method: "POST",
-    path: "/api/v1/videos/{video_id}/cancel",
-    scopes: ["videos:write"],
-    input: z13.object({ video_id: videoId }),
-    readOnly: false,
-    destructive: true,
-    idempotent: true,
-    cli: ["videos", "cancel"],
-    mcp: "cancel_video"
-  },
-  {
     id: "videos.revision_prices",
     group: "videos",
     title: "Price a music video revision",
     summary: "What revising each shot of a delivered music video costs, before anything is rewritten",
-    description: "For a music video whose revisable_until is still ahead. shots: each shot's credits (its rewrite and the shots it makes again, remakes: a shot that the next one carries straight on from makes that one again too); base_credits: the revision's setup, paid once whatever is changed; outro_credits: finishing the video again with another outro and no shot made (an order with refinish). A revision of several shots costs base_credits plus theirs; the exact price is the quote of the revision's plan.",
+    description: "For a music video whose revisable_until is still ahead. rewrite_credits: the director rewriting one shot from its note, paid when it is asked (revise_music_video_shot), once for each shot. shots: each shot's credits (the shots it makes again, remakes: a shot that the next one carries straight on from makes that one again too); base_credits: the revision's setup, paid once whatever is changed; outro_credits: finishing the video again with another outro and no shot made (an order with refinish). Filming several shots costs base_credits plus theirs; the exact price is the quote of the revision's plan.",
     method: "GET",
     path: "/api/v1/videos/{video_id}/revisions",
     scopes: ["videos:read"],
-    input: z13.object({ video_id: videoId }),
+    input: z14.object({ video_id: videoId }),
     readOnly: true,
     destructive: false,
     idempotent: true,
@@ -6241,7 +6384,7 @@ var OPERATIONS = [
     method: "GET",
     path: "/api/v1/videos/{video_id}/edit",
     scopes: ["videos:read", "videos:write"],
-    input: z13.object({ video_id: videoId }),
+    input: z14.object({ video_id: videoId }),
     readOnly: true,
     destructive: false,
     idempotent: true,
@@ -6274,7 +6417,7 @@ var OPERATIONS = [
     method: "POST",
     path: "/api/v1/music-video-merges",
     scopes: ["videos:write"],
-    input: z13.object({ video_ids: MusicVideoMergeSchema.shape.video_ids.describe("The music videos to merge (2 to 8), any order: they are placed by where each starts in the song") }),
+    input: z14.object({ video_ids: MusicVideoMergeSchema.shape.video_ids.describe("The music videos to merge (2 to 8), any order: they are placed by where each starts in the song") }),
     readOnly: false,
     destructive: false,
     idempotent: true,
@@ -6286,16 +6429,17 @@ var OPERATIONS = [
     id: "videos.revise_shot",
     group: "videos",
     title: "Revise a music video shot",
-    summary: "The director rewrites one shot of a delivered music video from a note, or several shots each from its own note (free)",
-    description: "For a music video whose revisable_until is still ahead. Free (counted with the plans an hour), about half a minute. Several shots go in one call as shots (up to 12), each with its own note: one plan, one new version. Returns a plan whose revision names the video, the shots asked (asked) and the shots made again (shots): those asked, and each next one when it carries straight on from one of them. Its quote (song_id, plan_id and the video's quality) charges only the shots made again; the others are reused. Ordering it makes the revision as a new video; the original never changes.",
+    summary: "The director rewrites one shot of a delivered music video from a note, or several shots each from its own note (spends credits)",
+    description: "For a music video whose revisable_until is still ahead. Spends credits: price_music_video_revision rewrite_credits for each shot asked, given back when the director fails (and counted with the plans an hour); about half a minute. Several shots go in one call as shots (up to 12), each with its own note: one plan, one new version. Returns a plan whose revision names the video, the shots asked (asked) and the shots made again (shots): those asked, and each next one when it carries straight on from one of them. Its quote (song_id, plan_id and the video's quality) charges the shots made again, the rewrite already paid; the others are reused. Ordering it makes the revision as a new video; the original never changes.",
     method: "POST",
     path: "/api/v1/videos/{video_id}/revisions",
     scopes: ["videos:write"],
-    input: z13.object({
+    input: z14.object({
       video_id: videoId,
-      shot: z13.number().int().min(1).optional().describe("The shot to change (its index in the plan's shots); with note. Or shots instead"),
-      note: z13.string().trim().min(1).max(1e3).optional().describe("What should change, in the artist's words"),
-      shots: z13.array(z13.object({ shot: z13.number().int().min(1), note: z13.string().trim().min(1).max(1e3) })).min(1).max(12).optional().describe("Several shots, each with its own note (instead of shot and note): all rewritten into one plan, one new version")
+      shot: z14.number().int().min(1).optional().describe("The shot to change (its index in the plan's shots); with note. Or shots instead"),
+      note: z14.string().trim().min(1).max(1e3).optional().describe("What should change, in the artist's words"),
+      shots: z14.array(z14.object({ shot: z14.number().int().min(1), note: z14.string().trim().min(1).max(1e3) })).min(1).max(12).optional().describe("Several shots, each with its own note (instead of shot and note): all rewritten into one plan, one new version"),
+      credits: PRICE_AGREED
     }),
     readOnly: false,
     destructive: false,
@@ -6314,7 +6458,7 @@ var OPERATIONS = [
     method: "POST",
     path: "/api/v1/videos/{video_id}/look",
     scopes: ["videos:write"],
-    input: z13.object({ video_id: videoId }),
+    input: z14.object({ video_id: videoId }),
     readOnly: false,
     destructive: false,
     idempotent: true,
@@ -6330,12 +6474,12 @@ var OPERATIONS = [
     method: "GET",
     path: "/api/v1/music-video-looks",
     scopes: ["videos:read"],
-    input: z13.object({
-      scope: z13.enum(["all", "community", "mine"]).optional(),
-      q: z13.string().max(100).optional().describe("Search names and descriptions"),
-      sort: z13.enum(["newest", "popular"]).optional(),
-      limit: z13.number().int().min(1).max(100).optional(),
-      offset: z13.number().int().min(0).optional()
+    input: z14.object({
+      scope: z14.enum(["all", "community", "mine"]).optional(),
+      q: z14.string().max(100).optional().describe("Search names and descriptions"),
+      sort: z14.enum(["newest", "popular"]).optional(),
+      limit: z14.number().int().min(1).max(100).optional(),
+      offset: z14.number().int().min(0).optional()
     }),
     readOnly: true,
     destructive: false,
@@ -6352,7 +6496,7 @@ var OPERATIONS = [
     method: "GET",
     path: "/api/v1/music-video-looks/{look_id}",
     scopes: ["videos:read"],
-    input: z13.object({ look_id: MusicVideoLookIdSchema.describe("The Look id (mvlook_\u2026)") }),
+    input: z14.object({ look_id: MusicVideoLookIdSchema.describe("The Look id (mvlook_\u2026)") }),
     readOnly: true,
     destructive: false,
     idempotent: true,
@@ -6368,7 +6512,7 @@ var OPERATIONS = [
     method: "DELETE",
     path: "/api/v1/music-video-looks/{look_id}",
     scopes: ["videos:write"],
-    input: z13.object({ look_id: MusicVideoLookIdSchema.describe("The Look id") }),
+    input: z14.object({ look_id: MusicVideoLookIdSchema.describe("The Look id") }),
     readOnly: false,
     destructive: true,
     idempotent: true,
@@ -6384,7 +6528,7 @@ var OPERATIONS = [
     method: "POST",
     path: "/api/v1/videos/{video_id}/retry",
     scopes: ["videos:write"],
-    input: z13.object({ video_id: videoId }),
+    input: z14.object({ video_id: videoId }),
     readOnly: false,
     destructive: false,
     idempotent: false,
@@ -6400,7 +6544,7 @@ var OPERATIONS = [
     method: "POST",
     path: "/api/v1/videos/{video_id}/unmark",
     scopes: ["videos:write"],
-    input: z13.object({ video_id: videoId }),
+    input: z14.object({ video_id: videoId }),
     readOnly: false,
     destructive: true,
     idempotent: false,
@@ -6417,7 +6561,7 @@ var OPERATIONS = [
     method: "DELETE",
     path: "/api/v1/videos/{video_id}",
     scopes: ["videos:write"],
-    input: z13.object({ video_id: videoId }),
+    input: z14.object({ video_id: videoId }),
     readOnly: false,
     destructive: true,
     idempotent: true,
@@ -6433,7 +6577,7 @@ var OPERATIONS = [
     method: "GET",
     path: "/api/v1/video-drafts",
     scopes: ["videos:read", "videos:write"],
-    input: z13.object({}),
+    input: z14.object({}),
     readOnly: true,
     destructive: false,
     idempotent: true,
@@ -6449,11 +6593,11 @@ var OPERATIONS = [
     method: "DELETE",
     path: "/api/v1/video-drafts",
     scopes: ["videos:write"],
-    input: z13.object({
-      id: z13.uuid().optional().describe("The draft id (list_video_drafts)"),
-      all: z13.literal(true).optional().describe("Without id: every draft, narrowed by song_id or type"),
+    input: z14.object({
+      id: z14.uuid().optional().describe("The draft id (list_video_drafts)"),
+      all: z14.literal(true).optional().describe("Without id: every draft, narrowed by song_id or type"),
       song_id: songId.optional().describe("With all: only this song's drafts"),
-      type: z13.enum(["lyric-video", "canvas", "music-video", "motion-video"]).optional().describe("With all: only drafts of this kind")
+      type: z14.enum(["lyric-video", "canvas", "music-video", "motion-video"]).optional().describe("With all: only drafts of this kind")
     }),
     readOnly: false,
     destructive: true,
@@ -6471,11 +6615,11 @@ var OPERATIONS = [
     method: "POST",
     path: "/api/v1/videos/{video_id}/share",
     scopes: ["videos:write"],
-    input: z13.object({
+    input: z14.object({
       video_id: videoId,
-      rights_confirmed: z13.literal(true).optional().describe("The user confirmed they have the right to show the artist and everyone in it publicly (required for a music video)"),
-      socials: z13.boolean().optional().describe("The user also lets Kinetune post it on its socials, crediting credit_handle (default false)"),
-      credit_handle: z13.string().trim().regex(/^@?[A-Za-z0-9_.]{1,30}$/).optional().describe("With socials: the @handle to credit (letters, digits, dots and underscores, up to 30), as the user gave it")
+      rights_confirmed: z14.literal(true).optional().describe("The user confirmed they have the right to show the artist and everyone in it publicly (required for a music video)"),
+      socials: z14.boolean().optional().describe("The user also lets Kinetune post it on its socials, crediting credit_handle (default false)"),
+      credit_handle: z14.string().trim().regex(/^@?[A-Za-z0-9_.]{1,30}$/).optional().describe("With socials: the @handle to credit (letters, digits, dots and underscores, up to 30), as the user gave it")
     }),
     readOnly: false,
     destructive: false,
@@ -6494,7 +6638,7 @@ var OPERATIONS = [
     method: "DELETE",
     path: "/api/v1/videos/{video_id}/share",
     scopes: ["videos:write"],
-    input: z13.object({ video_id: videoId }),
+    input: z14.object({ video_id: videoId }),
     readOnly: false,
     destructive: true,
     idempotent: true,
@@ -6512,10 +6656,10 @@ var OPERATIONS = [
     method: "POST",
     path: "/api/v1/ideas",
     scopes: ["videos:write", "music:write", "library:write"],
-    input: z13.object({
-      title: z13.string().trim().min(6).max(120).describe("The idea in one line, in the person's words"),
-      body: z13.string().trim().max(2e3).optional().describe("How they would use it: their release, the platform, why it matters"),
-      area: z13.enum(IDEA_AREAS).default("everything").describe(`What it is about: ${IDEA_AREAS.join(", ")} (everything: the whole app)`)
+    input: z14.object({
+      title: z14.string().trim().min(6).max(120).describe("The idea in one line, in the person's words"),
+      body: z14.string().trim().max(2e3).optional().describe("How they would use it: their release, the platform, why it matters"),
+      area: z14.enum(IDEA_AREAS).default("everything").describe(`What it is about: ${IDEA_AREAS.join(", ")} (everything: the whole app)`)
     }),
     readOnly: false,
     destructive: false,
@@ -6533,14 +6677,14 @@ var OPERATIONS = [
     method: "GET",
     path: "/api/v1/community/ideas",
     scopes: ["videos:read", "music:read", "library:read"],
-    input: z13.object({
-      q: z13.string().trim().max(100).optional().describe("Words in the title or details"),
-      sort: z13.enum(["top", "new"]).optional().describe("top (default: most voted) or new"),
-      status: z13.enum(["open", "under_review", "planned", "in_progress", "shipped", "declined"]).optional(),
-      area: z13.enum(IDEA_AREAS).optional(),
-      yours: z13.boolean().optional().describe("Only the ones the person suggested or voted for"),
-      limit: z13.number().int().min(1).max(100).optional(),
-      cursor: z13.string().min(1).max(200).optional().describe("next_cursor from the previous page")
+    input: z14.object({
+      q: z14.string().trim().max(100).optional().describe("Words in the title or details"),
+      sort: z14.enum(["top", "new"]).optional().describe("top (default: most voted) or new"),
+      status: z14.enum(["open", "under_review", "planned", "in_progress", "shipped", "declined"]).optional(),
+      area: z14.enum(IDEA_AREAS).optional(),
+      yours: z14.boolean().optional().describe("Only the ones the person suggested or voted for"),
+      limit: z14.number().int().min(1).max(100).optional(),
+      cursor: z14.string().min(1).max(200).optional().describe("next_cursor from the previous page")
     }),
     readOnly: true,
     destructive: false,
@@ -6557,7 +6701,7 @@ var OPERATIONS = [
     method: "GET",
     path: "/api/v1/community/ideas/{idea_id}",
     scopes: ["videos:read", "music:read", "library:read"],
-    input: z13.object({ idea_id: IDEA_ID }),
+    input: z14.object({ idea_id: IDEA_ID }),
     readOnly: true,
     destructive: false,
     idempotent: true,
@@ -6573,7 +6717,7 @@ var OPERATIONS = [
     method: "POST",
     path: "/api/v1/community/ideas/{idea_id}/vote",
     scopes: ["videos:write", "music:write", "library:write"],
-    input: z13.object({ idea_id: IDEA_ID }),
+    input: z14.object({ idea_id: IDEA_ID }),
     readOnly: false,
     destructive: false,
     idempotent: true,
@@ -6589,7 +6733,7 @@ var OPERATIONS = [
     method: "DELETE",
     path: "/api/v1/community/ideas/{idea_id}/vote",
     scopes: ["videos:write", "music:write", "library:write"],
-    input: z13.object({ idea_id: IDEA_ID }),
+    input: z14.object({ idea_id: IDEA_ID }),
     readOnly: false,
     destructive: false,
     idempotent: true,
@@ -6605,7 +6749,7 @@ var OPERATIONS = [
     method: "POST",
     path: "/api/v1/community/ideas/{idea_id}/follow",
     scopes: ["videos:write", "music:write", "library:write"],
-    input: z13.object({ idea_id: IDEA_ID }),
+    input: z14.object({ idea_id: IDEA_ID }),
     readOnly: false,
     destructive: false,
     idempotent: true,
@@ -6621,12 +6765,123 @@ var OPERATIONS = [
     method: "DELETE",
     path: "/api/v1/community/ideas/{idea_id}/follow",
     scopes: ["videos:write", "music:write", "library:write"],
-    input: z13.object({ idea_id: IDEA_ID }),
+    input: z14.object({ idea_id: IDEA_ID }),
     readOnly: false,
     destructive: false,
     idempotent: true,
     cli: ["ideas", "unfollow"],
     mcp: "unfollow_idea"
+  }
+];
+var STAFF_OPERATIONS = [
+  {
+    id: "videos.cancel",
+    group: "videos",
+    title: "Cancel a video",
+    summary: "Stop a queued or processing video (staff only)",
+    description: "A queued video stops at once, one being made within seconds. All the credits it holds go back to the workspace; what its AI has cost by then is not recovered. A finished video is left as it is. Ask the user first.",
+    method: "POST",
+    path: "/api/v1/videos/{video_id}/cancel",
+    scopes: ["videos:write"],
+    input: z14.object({ video_id: videoId }),
+    readOnly: false,
+    destructive: true,
+    idempotent: true,
+    cli: ["videos", "cancel"],
+    mcp: "cancel_video"
+  },
+  {
+    id: "music_video_references.check",
+    group: "videos",
+    title: "Check a video to follow",
+    summary: "Whether a YouTube video, or the person's own video file, can be studied, and the exact credits",
+    description: "video: its title, channel, length and how much of it is watched (studied_seconds: the first minutes of a long one; note says so). price.credits: what studying it costs, by length. reference: this workspace's study of it when it has one already (nothing more to pay: use it as it is). Their own file goes up first (create_upload, MP4, MOV or WebM), then file_url and a title here. A video that can't be studied (private, unlisted, live, blocked by age or region, too long) answers 400 with why. Free.",
+    method: "GET",
+    path: "/api/v1/music-video-references/check",
+    scopes: ["videos:read", "videos:write"],
+    input: z14.object({
+      url: VideoReferenceRequestSchema.shape.url.describe("The YouTube link"),
+      file_url: VideoReferenceRequestSchema.shape.file_url.describe("Or their own video file (create_upload's file_url)"),
+      title: VideoReferenceRequestSchema.shape.title.describe("What to call their file")
+    }),
+    readOnly: true,
+    destructive: false,
+    idempotent: true,
+    cli: ["references", "check"],
+    mcp: "check_reference_video",
+    example: { url: "https://www.youtube.com/watch?v=\u2026" }
+  },
+  {
+    id: "music_video_references.create",
+    group: "videos",
+    title: "Study a video to follow",
+    summary: "An AI watches a music video to make one like it (spends credits)",
+    description: `For "make a video like this, with my artist and my song". Check it first (check_reference_video), tell the user the price, and send it as credits only after their go. The study is how the video is made and how it looks: its signature, how it is filmed and cut, how it builds, its light, every place, outfit, object and key framing in enough detail to draw close ones. Then pass its id as reference to write_music_video_ideas, plan_music_video or quote_music_video. A workspace pays once per video and uses it on any song. study.suggests names the kind, style and way to meet the shots that suit it: use them for what the user hasn't chosen. Held while it is studied (a minute or two), charged once it is saved, nothing when it fails. Their own file is deleted once studied; a few stills of its places, outfits, objects and framings, with every face cropped out or covered, stay with the study until it is deleted (delete_reference_video). A YouTube video is never downloaded. Never say a file is theirs for them (rights_confirmed): ask.`,
+    method: "POST",
+    path: "/api/v1/music-video-references",
+    scopes: ["videos:write"],
+    input: z14.object({
+      url: VideoReferenceRequestSchema.shape.url.describe("The YouTube link"),
+      file_url: VideoReferenceRequestSchema.shape.file_url.describe("Or their own video file (create_upload's file_url)"),
+      title: VideoReferenceRequestSchema.shape.title.describe("What to call their file"),
+      rights_confirmed: VideoReferenceRequestSchema.shape.rights_confirmed.describe("Needed with file_url: true only once the user said the video is theirs or that they have the rights to it"),
+      credits: VideoReferenceRequestSchema.shape.credits.describe("The price the user agreed to (check_reference_video price.credits). A different price answers 409 with the current one; without enough credits, 402"),
+      wait: VideoReferenceRequestSchema.shape.wait.describe("true (default): answer with the study once done. false: answer at once (202, status writing); read it with get_reference_video until it is ready or failed")
+    }),
+    readOnly: false,
+    destructive: true,
+    idempotent: true,
+    cli: ["references", "study"],
+    mcp: "study_reference_video",
+    example: { url: "https://www.youtube.com/watch?v=\u2026", credits: 46 }
+  },
+  {
+    id: "music_video_references.get",
+    group: "videos",
+    title: "Read a studied video",
+    summary: "A video this workspace studied, or is studying",
+    description: "status: writing, ready or failed (error says why; nothing was charged). study: signature (what makes the video itself), moments (seconds of the video that show it), phases (how it builds: what happens, its share of the video, how fast it cuts), parts (camera, journey, light, places, clothes) and suggests. renew true: studied before studies saw this much; study_reference_video again makes it anew, free. With song_id, song_against: calmer or stronger when that song's energy isn't the video's (null: alike); the song then leads the pace unless reference.pace is video: say so in a line.",
+    method: "GET",
+    path: "/api/v1/music-video-references/{reference_id}",
+    scopes: ["videos:read", "videos:write"],
+    input: z14.object({ reference_id: VideoReferenceIdSchema.describe("The studied video (mvref_\u2026)"), song_id: z14.string().min(1).optional().describe("The song the video is for: adds song_against") }),
+    readOnly: true,
+    destructive: false,
+    idempotent: true,
+    cli: ["references", "get"],
+    mcp: "get_reference_video"
+  },
+  {
+    id: "music_video_references.delete",
+    group: "videos",
+    title: "Delete the study of their own video",
+    summary: "Deletes a study of the person's own video file, with the stills kept of it",
+    description: "Only a study made from a file (video.source file). Storyboards already written from it stay. A YouTube video answers 409: nothing but how it is made is kept, so just stop following it. Ask first.",
+    method: "DELETE",
+    path: "/api/v1/music-video-references/{reference_id}",
+    scopes: ["videos:write"],
+    input: z14.object({ reference_id: VideoReferenceIdSchema.describe("The studied video (mvref_\u2026)") }),
+    readOnly: false,
+    destructive: true,
+    idempotent: true,
+    cli: ["references", "delete"],
+    mcp: "delete_reference_video"
+  },
+  {
+    id: "music_video_references.list",
+    group: "videos",
+    title: "List studied videos",
+    summary: "The videos this workspace studied, free to use again on any song",
+    description: "Newest first.",
+    method: "GET",
+    path: "/api/v1/music-video-references",
+    scopes: ["videos:read", "videos:write"],
+    input: z14.object({}),
+    readOnly: true,
+    destructive: false,
+    idempotent: true,
+    cli: ["references", "list"],
+    mcp: "list_reference_videos"
   }
 ];
 var operationDescription = (op) => [op.deprecated ? deprecationNote(op.deprecated) : "", op.summary, op.description].filter(Boolean).join("\n\n");
@@ -6646,20 +6901,31 @@ function buildRequest(op, input, baseUrl) {
     if (value === void 0 || value === null || value === "") throw new Error(`${name} is required`);
     return encodeURIComponent(String(value));
   });
-  const rest = Object.fromEntries(Object.entries(input).filter(([k, v]) => !used.has(k) && v !== void 0));
+  const rest2 = Object.fromEntries(Object.entries(input).filter(([k, v]) => !used.has(k) && v !== void 0));
   const url = new URL(path, baseUrl.replace(/\/$/, "") + "/");
   if (op.method === "GET" || op.method === "DELETE") {
-    for (const [k, v] of Object.entries(rest)) url.searchParams.set(k, typeof v === "object" ? JSON.stringify(v) : String(v));
+    for (const [k, v] of Object.entries(rest2)) url.searchParams.set(k, typeof v === "object" ? JSON.stringify(v) : String(v));
     return { method: op.method, url: url.toString(), body: void 0 };
   }
-  return { method: op.method, url: url.toString(), body: { ...op.fixed, ...rest } };
+  return { method: op.method, url: url.toString(), body: { ...op.fixed, ...rest2 } };
 }
-function inputJsonSchema(op) {
-  return z13.toJSONSchema(op.input, { io: "input", unrepresentable: "any" });
+function inputJsonSchema(op, { staff = false } = {}) {
+  const schema = z14.toJSONSchema(op.input, { io: "input", unrepresentable: "any" });
+  for (const [name, field] of Object.entries(schema.properties ?? {})) if (field?.staffOnly) {
+    if (staff) {
+      const { staffOnly: _, ...rest2 } = field;
+      schema.properties[name] = rest2;
+    } else delete schema.properties[name];
+  }
+  for (const [name, field] of Object.entries(schema.properties ?? {})) if (Array.isArray(field?.staffValues)) {
+    const { staffValues, ...rest2 } = field;
+    schema.properties[name] = staff ? rest2 : { ...rest2, enum: rest2.enum.filter((v) => !staffValues.includes(v)) };
+  }
+  return schema;
 }
 function outputJsonSchema(schema) {
-  const { $schema: _, ...rest } = z13.toJSONSchema(schema, { io: "output", unrepresentable: "any" });
-  return rest;
+  const { $schema: _, ...rest2 } = z14.toJSONSchema(schema, { io: "output", unrepresentable: "any" });
+  return rest2;
 }
 var operationVariants = (op) => OPERATIONS.filter((o) => o.method === op.method && o.path === op.path);
 var openApiOperationId = (op) => {

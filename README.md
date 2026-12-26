@@ -25,6 +25,8 @@
 Every command prints JSON when piped, so the CLI fits scripts, CI and local AI agents (Claude Code, Codex, Cursor) as well as people. Every paid command quotes the exact credits first and waits for your yes.
 
 > [!TIP]
+> **7.0.0:** `kinetune videos cancel` is gone: once ordered, a video is made to its end. One that can't be made fails by itself and gives its credits back. Every step that asks the AI has its price: `casting propose` (`casting quote`), `characters start` (`credits.character_read` in `kinetune options`), `songs rewrite-brief` (`brief.rewrite_credits` in `songs get`) and `videos revise` (`rewrite_credits` in `videos revision-prices`) take `--credits N`; without it, they say the price and stop.
+>
 > **New in 6.8.0:** extend a delivered music video into the rest of its song: `--extends VIDEO_ID --side after` (or `before`) on `plans write-ideas`, `plan music-video`, `quote music-video` and `create music-video`. Its look, people, model and format are kept; join the parts with `videos merge`.
 >
 > **6.7.0:** `kinetune videos merge --video-ids ID,ID` joins two or more delivered music videos of one song as one project to edit (`kinetune videos get-edit PROJECT_ID`, `videos edit`), then made like any edited video.
@@ -193,7 +195,7 @@ kinetune songs clear-lyrics SONG_ID                                    # back to
 ```
 
 > [!NOTE]
-> **Vocals missed?** When the analysis heard a song as instrumental, listen again with vocals: `kinetune songs transcription-price SONG_ID` shows the credits, then `kinetune songs transcribe SONG_ID --vocals --credits N` finds the words (nothing is charged if none are heard).
+> **Vocals missed?** When the analysis heard a song as instrumental, listen again with vocals: `kinetune songs transcription-price SONG_ID --vocals` shows the credits, then `kinetune songs transcribe SONG_ID --vocals --credits N` finds the words (nothing is charged if none are heard).
 
 ### The song's brief
 
@@ -201,7 +203,7 @@ Every director reads the song's brief first: what it is about, its story, how th
 
 ```bash
 kinetune songs edit-brief SONG_ID --theme "A daughter talking to her late father about the life he missed"
-kinetune songs rewrite-brief SONG_ID                                   # drop your correction, read the song again
+kinetune songs rewrite-brief SONG_ID --credits N                       # drop your correction, read the song again
 ```
 
 ### Covers and files
@@ -271,6 +273,8 @@ kinetune plan music-video --song-id SONG_ID --credits 12 --category story --idea
 kinetune plan music-video --song-id SONG_ID --credits 12 --category cinematic --aspect-ratio 16:9 --trim '{"start_seconds":32,"end_seconds":96}'
 kinetune plan music-video --song-id SONG_ID --credits 12 --extends VIDEO_ID --side after --trim '{"start_seconds":96,"end_seconds":150}'   # the next part of a delivered one
 kinetune plan music-video --song-id SONG_ID --credits 12 --revise '{"plan_id":"PLAN_ID","note":"night instead of day, more city lights"}'
+kinetune plans change-shots-price PLAN_ID --shots 4         # what changing only those shots costs
+kinetune plans change-shots PLAN_ID --shots '[{"shot":4,"note":"full body, the camera moving with her"}]' --credits N   # only those shots
 kinetune plans get PLAN_ID
 kinetune plans storyboard PLAN_ID                          # every shot with the pieces it is made from (places, outfits, props)
 kinetune plans pictures PLAN_ID                            # those pieces, drawn and checked with the storyboard
@@ -287,14 +291,14 @@ kinetune videos wait VIDEO_ID --timeout 10800
 | **3. Plan** | The director's concept and its shots, in about a minute. Writing it costs credits, and so does every rewrite. |
 | **4. Test** | `--test` makes the first chorus (about 20 seconds) at the model's lowest quality (480p for most), to see the face, the look and the lip-sync. |
 | **5. Make** | Quote and create with the plan id: the video is made from exactly that plan. |
-| **6. Revise** | After delivery, change it shot by shot. Only the shots made again are charged. |
+| **6. Revise** | After delivery, change it shot by shot: the director's rewrite, then the shots made again. |
 
 <details>
 <summary><b>Characters, models and quality</b></summary>
 
 <br>
 
-- **Character.** Make it first: `kinetune characters start --photos ./nova-1.jpg ./nova-2.jpg --rights-confirmed`, then `characters draw` for the price it shows and `characters keep REQUEST_ID --artist-id ARTIST_ID`. Or add a finished sheet with `--mode add`, free. Cast someone made up from a few words with `kinetune characters start --mode describe --description "Late twenties, a short silver bob, freckles"` (drawn for credits like photos, kept AI-made).
+- **Character.** Make it first: `kinetune characters start --photos ./nova-1.jpg ./nova-2.jpg --rights-confirmed --credits N` (reading them: `credits.character_read` in `kinetune options`), then `characters draw` for the price it shows and `characters keep REQUEST_ID --artist-id ARTIST_ID`. Or add a finished sheet with `--mode add`, which is only read. Cast someone made up from a few words with `kinetune characters start --mode describe --description "Late twenties, a short silver bob, freckles" --credits N` (drawn for credits like photos, kept AI-made).
 - **Artist photos** (`kinetune artists photos …`) were removed in 2.0.0: every video keeps the artist from their character.
 - **Models.** `--model` picks one of Kinetune's music video models: `one-take` by default (MiniMax H3 Max: shots cut between the lines, 15 seconds to 10 minutes, about 5 minutes to make per minute of song), or `seedance-2-0`, `seedance-2-0-fast`, `seedance-2-0-mini`, `seedance-2-5` when offered to you. `GET /options` lists the ones offered to you with what each makes.
 - **Face check.** A real person in a model that needs a face check (`face_check` in `GET /options`) passes it first: `kinetune characters face-check start CHARACTER_ID --model seedance-2-5 --consent` once they agreed, which gives the page they open on their phone.
@@ -338,7 +342,8 @@ kinetune kit describe --owner-artist-id ARTIST_ID --kind place --name "Night din
 **The storyboard.** Plan it first: the director's concept and its shots (cut between the song's lines) with their lyrics, how each comes in (a cut, or carrying on in a continuous take) how it is framed (`camera`: size, angle and move), and the pieces its shots use, drawn and checked: each place empty and its set angles, each person dressed in their outfit, each designed prop alone. Every model makes each shot from its pieces; no opening frames are drawn. It takes a minute or two.
 
 - Writing it costs credits, and so does every rewrite: `kinetune plans list --song-id SONG_ID [--model …] [--category …] [--start-seconds N --end-seconds N]` shows the price for that model, kind and part of the song (`price.credits`: the direction plus the most its pieces cost, `price.pieces`: at most `pictures` places, angles and props at `picture_credits` each and `sheets` people in their outfits at `sheet_credits` each, every one with its picture check), sent as `--credits N` (charged once written, only the pieces drawn, one drawn for an earlier draft costing nothing; nothing if it fails).
-- Rewrite it with a note until it's right, then quote and create with its plan id: the video is made from exactly that plan, with no creative direction line in its quote, and no lines for the pieces the storyboard drew.
+- Change only some shots, at the price `kinetune plans change-shots-price PLAN_ID --shots 4,7` gives: `kinetune plans change-shots PLAN_ID --shots '[{"shot":4,"note":"full body"},{"shot":7,"note":"from behind"}]' --credits N` (up to 12, numbered as `plans storyboard` numbers them). It is the next version, with every other shot, place, outfit and picture exactly as it was; `changed` says what each shot was before. Charged once it is saved, nothing when a note is refused or it fails.
+- Rewrite all of it with a note until it's right, then quote and create with its plan id: the video is made from exactly that plan, with no creative direction line in its quote, and no lines for the pieces the storyboard drew.
 - Without `--plan-id`, the director plans the video while it is made.
 - Every rewrite is a version of the same storyboard: `kinetune plans versions PLAN_ID` lists them, `kinetune plans delete-version PLAN_ID VERSION_ID` deletes one (not one a video was made from; its pictures stay).
 
@@ -357,12 +362,12 @@ kinetune kit describe --owner-artist-id ARTIST_ID --kind place --name "Night din
 
 <br>
 
-While `revisable_until` (`videos get`) is ahead, change it shot by shot. `videos get` lists each shot with its seconds and `frame_url`, a picture of the shot as it came out. The director rewrites the shots you name, free, into a plan; quote and create it with the video's quality: only the shots made again are charged, and the revision is a new video.
+While `revisable_until` (`videos get`) is ahead, change it shot by shot. `videos get` lists each shot with its seconds and `frame_url`, a picture of the shot as it came out. The director rewrites the shots you name into a plan, for `rewrite_credits` each; quote and create it with the video's quality: only the shots made again are charged, and the revision is a new video.
 
 ```bash
-kinetune videos revision-prices VIDEO_ID                  # each shot's credits, and the setup paid once
-kinetune videos revise VIDEO_ID --shot 3 --note "closer on her face"
-kinetune videos revise VIDEO_ID --shots '[{"shot":3,"note":"closer on her face"},{"shot":7,"note":"night, not day"}]'
+kinetune videos revision-prices VIDEO_ID                  # the rewrite's, each shot's credits, and the setup paid once
+kinetune videos revise VIDEO_ID --shot 3 --note "closer on her face" --credits N
+kinetune videos revise VIDEO_ID --shots '[{"shot":3,"note":"closer on her face"},{"shot":7,"note":"night, not day"}]' --credits N
 kinetune quote music-video --song-id SONG_ID --plan-id PLAN_ID --quality 768p
 ```
 
