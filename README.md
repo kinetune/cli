@@ -25,6 +25,8 @@
 Every command prints JSON when piped, so the CLI fits scripts, CI and local AI agents (Claude Code, Codex, Cursor) as well as people. Every paid command quotes the exact credits first and waits for your yes.
 
 > [!TIP]
+> **New in 7.2.0:** five more visual styles: `--style felt`, `collage`, `epic-fantasy`, `miniature` or `3d-animation`, on AI music videos and Motion videos.
+>
 > **New in 7.1.0:** make a music video like one you love: `kinetune references study --url LINK`, then `--reference '{"id":"mvref_…"}'` on its ideas, storyboard, quote and video. `--fast-cuts` swaps places on the song's beat.
 >
 > **7.0.0:** `kinetune videos cancel` is gone: once ordered, a video is made to its end. One that can't be made fails by itself and gives its credits back. Every step that asks the AI has its price: `casting propose` (`casting quote`), `characters start` (`credits.character_read` in `kinetune options`), `songs rewrite-brief` (`brief.rewrite_credits` in `songs get`) and `videos revise` (`rewrite_credits` in `videos revision-prices`) take `--credits N`; without it, they say the price and stop.
@@ -306,7 +308,7 @@ kinetune videos wait VIDEO_ID --timeout 10800
 - **Face check.** A real person in a model that needs a face check (`face_check` in `GET /options`) passes it first: `kinetune characters face-check start CHARACTER_ID --model seedance-2-5 --consent` once they agreed, which gives the page they open on their phone.
 - **Price and quality.** The price follows the length (the whole song or a section) and the quality, one of those `GET /options` lists for the model (`480p`, `720p`, `768p`, `1080p`, `4k`). Left out, the model's default (768p for MiniMax H3 Max, 720p for Seedance); a sharper one is the same video for more credits.
 - **Kinds** (`--category`): `performance` (default), `cinematic`, `story`, `surreal` and the others `GET /options` lists.
-- **Visual styles** (`--style`): `natural`, `film`, `golden-hour`, `neon-night`, `noir`, `vintage`, `dreamy`, `super-8`, `vhs`, `documentary`, `glossy-pop`, `indie`, `cyberpunk`, `y2k`, `lofi`, `painterly`, `anime`, `clay` (some models make only some; `GET /options` lists each with its image). Leave `--style` out and the director picks one.
+- **Visual styles** (`--style`): `natural`, `film`, `golden-hour`, `neon-night`, `noir`, `vintage`, `dreamy`, `super-8`, `vhs`, `documentary`, `glossy-pop`, `indie`, `cyberpunk`, `y2k`, `lofi`, `painterly`, `anime`, `clay`, `felt`, `collage`, `epic-fantasy`, `miniature`, `3d-animation` (some models make only some; `GET /options` lists each with its image). Leave `--style` out and the director picks one.
 
 </details>
 
