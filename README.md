@@ -25,6 +25,8 @@
 Every command prints JSON when piped, so the CLI fits scripts, CI and local AI agents (Claude Code, Codex, Cursor) as well as people. Every paid command quotes the exact credits first and waits for your yes.
 
 > [!TIP]
+> **New in 7.3.0:** lyrics on a music video: add `"lyrics":{"style":"neon"}` to its edit (`kinetune videos get-edit`, `videos edit`). The words follow the song and never cover a face.
+>
 > **New in 7.2.0:** five more visual styles: `--style felt`, `collage`, `epic-fantasy`, `miniature` or `3d-animation`, on AI music videos and Motion videos.
 >
 > **New in 7.1.0:** make a music video like one you love: `kinetune references study --url LINK`, then `--reference '{"id":"mvref_…"}'` on its ideas, storyboard, quote and video. `--fast-cuts` swaps places on the song's beat.
