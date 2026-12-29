@@ -3,6 +3,7 @@ import {mkdir,readFile,writeFile} from 'node:fs/promises';
 import path from 'node:path';
 import {createInterface} from 'node:readline/promises';
 import {OPERATIONS,buildRequest,inputJsonSchema,openApiDocument,operation,operationDescription,pathFields,queueLabel,sentInput,type Operation,type VideoQueue} from './api-spec.js';
+import {neighbours,toolFor} from '@kinetune/api-spec/mcp-tools';
 import {Command,Option} from 'commander';
 import {WorkspaceNotSignedIn,chosenWorkspace,clearConfig,configFile,loadConfig,rememberSignIn,saveConfig,signInOf,urls,type Config} from './config';
 import {SignInExpired,accessToken,login,revoke} from './oauth';
@@ -119,10 +120,11 @@ function extendsFlag(video:string|undefined,side:string|undefined,given:unknown)
 
 // Options from the input schema: path fields are positional arguments, scalars are --flags, lists
 // repeat, and objects take JSON. Files (songs, photos for a character, images) take local paths or URLs.
+const cliFor=(tool:string)=>{const op=OPERATIONS.find(o=>o.mcp===tool);return op?`kinetune ${op.cli.join(' ')}`:tool==='wait_for_video'?'kinetune videos wait':'';};
 function addOperation(parent:Command,op:Operation){
   const schema=inputJsonSchema(op);const props=schema.properties??{};
   const positional=pathFields(op);const fileFields=new Map((op.files??[]).map(f=>[f.urlField,f]));
-  const cmd=parent.command(op.cli.at(-1)!).summary(op.deprecated?`(deprecated) ${op.summary}`:op.summary).description(operationDescription(op)+`\n\nMCP tool: ${op.mcp}   REST: ${op.method} ${op.path}`);
+  const cmd=parent.command(op.cli.at(-1)!).summary(op.deprecated?`(deprecated) ${op.summary}`:op.summary).description([operationDescription(op),neighbours(op,cliFor)].filter(Boolean).join('\n\n')+`\n\nMCP tool: ${toolFor(op)}   REST: ${op.method} ${op.path}`);
   for(const name of positional)cmd.argument(`<${name}>`,(props[name] as any)?.description??name);
   for(const [name,prop] of Object.entries(props)){
     if(positional.includes(name))continue;
@@ -326,7 +328,7 @@ export function program(){
     .action((words:string[])=>{
       const ops=words.length?OPERATIONS.filter(o=>o.cli.join(' ')===words.join(' ')):OPERATIONS;
       if(!ops.length)throw new UsageError(`No command "${words.join(' ')}"`);
-      const out=ops.map(o=>({command:`kinetune ${o.cli.join(' ')}`,mcp_tool:o.mcp,summary:o.summary,input:inputJsonSchema(o)}));
+      const out=ops.map(o=>({command:`kinetune ${o.cli.join(' ')}`,mcp_tool:toolFor(o),summary:o.summary,input:inputJsonSchema(o)}));
       forceJson=true;print(words.length?out[0]:out);
     });
   root.command('openapi').description('Print the OpenAPI 3.1 description of the API').action(async()=>{const config=await loadConfig();forceJson=true;print(openApiDocument({serverUrl:urls(config).api,authorizationServer:urls(config).app}));});
