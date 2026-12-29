@@ -25,7 +25,7 @@
 Every command prints JSON when piped, so the CLI fits scripts, CI and local AI agents (Claude Code, Codex, Cursor) as well as people. Every paid command quotes the exact credits first and waits for your yes.
 
 > [!TIP]
-> **New in 7.3.1:** `--help` says which command to use instead when two look alike, and what each one costs or deletes.
+> **New in 7.3.2:** `--help` says which command to use instead when two look alike, and what each one costs or deletes.
 >
 > **New in 7.3.0:** lyrics on a music video: add `"lyrics":{"style":"neon"}` to its edit (`kinetune videos get-edit`, `videos edit`). The words follow the song and never cover a face.
 >

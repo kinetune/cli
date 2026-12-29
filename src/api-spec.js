@@ -7221,15 +7221,92 @@ function openApiDocument(input) {
   };
 }
 var ref = (name) => ({ $ref: `#/components/schemas/${name}` });
+
+// ../../../../../../../../Users/prismosoft/Sites/kinetune/.worktrees/mcp-tools/saas/packages/api-spec/src/mcp-tools.ts
+import { z as z16 } from "zod";
+var shape = (id3) => operation(id3).input.shape;
+var optional = (id3, ...fields) => Object.fromEntries(fields.map((f) => {
+  const field = shape(id3)[f];
+  return [f, field.isOptional() ? field : field.optional().describe(field.description ?? "")];
+}));
+var anyPlan = z16.string().regex(/^m?plan_[0-9a-f-]{36}$/);
+var MERGED_TOOLS = {
+  get_clip_loop: {
+    title: "See how a clip loops",
+    summary: "Get a clip ready for a Canvas loop: its best loop point, or the clip as a Rebound or steadied",
+    description: "Read only, free, no AI. as picks the answer. loop (the default) finds where a drift loops best: for a window of span seconds that crossfades seam seconds into its start (in the clip's own time), it answers {start, score, measured}; start goes in the Canvas edit's clips[0].in, score is 0\u2013100, and a clip not measured yet answers start 0 and score null. rebound answers {url}: the clip played forward from at for half seconds, then backward, exactly as a Canvas with loop rebound plays it. steady answers {url}: the clip with handheld shake smoothed out, exactly as a Canvas with steady on plays it. The files are made on the first call (a few seconds) and their links last a day.",
+    input: z16.object({
+      ...shape("clips.loop"),
+      ...optional("clips.loop", "span"),
+      as: z16.enum(["loop", "rebound", "steady"]).optional().describe("loop (default: the best loop point; needs span), rebound (needs half) or steady"),
+      ...optional("clips.rebound", "at", "half", "speed", "steady")
+    }),
+    replaces: { get_clip_rebound: "as rebound", get_clip_steady: "as steady" },
+    route: (args) => args.as === "rebound" ? "get_clip_rebound" : args.as === "steady" ? "get_clip_steady" : "get_clip_loop"
+  },
+  get_artist_page: {
+    title: "Get the artist page",
+    summary: "Read an artist's page at kinetune.com/@handle: its draft and status, a preview as fans will see it, or its traffic",
+    description: "Read only, free. view picks the answer. draft (the default): status (no_handle: no address claimed yet; draft: never published; live; unpublished; in_review: a staff check before an artist with a large audience goes live; offline: the workspace is a Creator one), has_changes (the draft differs from what fans see), the draft as edited, and extras (the plan's page extras). preview: the draft filled in as fans will see it once published, every section with its releases, videos and links; nothing is published. stats: views, visitors, clicks and click rate by day, service, link and referrer, for the last days asked (30 when left out; up to a year with the page extras, max_days says the limit). For Artist and Label workspaces.",
+    input: z16.object({ ...shape("artists.page.get"), view: z16.enum(["draft", "preview", "stats"]).optional().describe("draft (default), preview or stats"), ...optional("artists.page.stats", "days") }),
+    replaces: { preview_artist_page: "view preview", get_artist_page_stats: "view stats" },
+    route: (args) => args.view === "preview" ? "preview_artist_page" : args.view === "stats" ? "get_artist_page_stats" : "get_artist_page"
+  },
+  vote_for_idea: {
+    title: "Vote for an idea",
+    summary: "Add the person's vote to an open Community idea, or take it back",
+    description: "vote true (the default) adds their one vote, false removes it; the same answer twice changes nothing. Only while the idea is open (409 once it shipped or was declined). Votes are public as a count, under the person's account. Following the idea is separate. Returns the idea's id, its votes and whether they voted. Free.",
+    input: z16.object({ ...shape("ideas.vote"), vote: z16.boolean().optional().describe("true (default): vote for it; false: take the vote back") }),
+    replaces: { remove_idea_vote: "vote false" },
+    route: (args) => args.vote === false ? "remove_idea_vote" : "vote_for_idea"
+  },
+  follow_idea: {
+    title: "Follow an idea",
+    summary: "Follow a Community idea, so the person gets an email when it ships, or stop following it",
+    description: "follow true (the default) sends one email when Kinetune ships the idea, under the Product news email topic (which the person can switch off in the app); false stops it. It never changes their vote, and the same answer twice changes nothing. Free.",
+    input: z16.object({ ...shape("ideas.follow"), follow: z16.boolean().optional().describe("true (default): follow it; false: stop following it") }),
+    replaces: { unfollow_idea: "follow false" },
+    route: (args) => args.follow === false ? "unfollow_idea" : "follow_idea"
+  },
+  list_music_video_versions: {
+    title: "List a storyboard's versions",
+    summary: "List every version of one storyboard, oldest first, for an AI music video or a motion video",
+    description: "Read only, free. Each rewrite, changed shot, other place photo, angle left out or model switch writes a new version of the same storyboard. versions: each with its id (a plan id, which quotes and orders take as plan_id), number, the note it was written from (null for the first), created_at, shots, and video (a video was made from it, so it stays). current: the number of the plan_id sent; null when a motion video plan has ideas only, no storyboard yet.",
+    input: z16.object({ plan_id: anyPlan.describe("Any version of the storyboard: plan_\u2026 (AI music video) or mplan_\u2026 (motion video)") }),
+    replaces: { list_motion_video_versions: "an mplan_\u2026 plan_id" },
+    route: (args) => String(args.plan_id).startsWith("mplan_") ? "list_motion_video_versions" : "list_music_video_versions"
+  },
+  delete_music_video_version: {
+    title: "Delete a version of a storyboard",
+    summary: "Delete one version of a storyboard for good, for an AI music video or a motion video; the others stay",
+    description: "It can't be undone, and nothing is refunded. Only a version no video was made from, and not while it is being written (409 otherwise). Versions written from it are then written from the one before it, and its pictures stay. Returns the versions left (current: plan_id's number, null when plan_id was the one deleted).",
+    input: z16.object({
+      plan_id: anyPlan.describe("Any version of the storyboard: plan_\u2026 (AI music video) or mplan_\u2026 (motion video)"),
+      version_id: anyPlan.describe("The version to delete (versions[].id)")
+    }),
+    replaces: { delete_motion_video_version: "an mplan_\u2026 plan_id" },
+    route: (args) => String(args.plan_id).startsWith("mplan_") ? "delete_motion_video_version" : "delete_music_video_version"
+  }
+};
+var REPLACED_TOOLS = Object.freeze(Object.fromEntries(
+  Object.entries(MERGED_TOOLS).flatMap(([by2, t]) => Object.entries(t.replaces).map(([name, how]) => [name, { by: by2, with: how }]))
+));
+var toolFor = (op) => {
+  const r = REPLACED_TOOLS[op.mcp];
+  return r ? `${r.by} (${r.with})` : op.mcp;
+};
+var neighbours = (op, name = (tool) => tool) => Object.entries(op.instead ?? {}).flatMap(([tool, when]) => name(tool) ? [`For ${when}, use ${name(tool)}.`] : []).join(" ");
 export {
   OPERATIONS,
   SCOPES,
   buildRequest,
   inputJsonSchema,
+  neighbours,
   openApiDocument,
   operation,
   operationDescription,
   pathFields,
   queueLabel,
-  sentInput
+  sentInput,
+  toolFor
 };

@@ -3,7 +3,7 @@ import {mkdir,readFile,writeFile} from 'node:fs/promises';
 import path from 'node:path';
 import {createInterface} from 'node:readline/promises';
 import {OPERATIONS,buildRequest,inputJsonSchema,openApiDocument,operation,operationDescription,pathFields,queueLabel,sentInput,type Operation,type VideoQueue} from './api-spec.js';
-import {neighbours,toolFor} from '@kinetune/api-spec/mcp-tools';
+import {neighbours,toolFor} from './api-spec.js';
 import {Command,Option} from 'commander';
 import {WorkspaceNotSignedIn,chosenWorkspace,clearConfig,configFile,loadConfig,rememberSignIn,saveConfig,signInOf,urls,type Config} from './config';
 import {SignInExpired,accessToken,login,revoke} from './oauth';
